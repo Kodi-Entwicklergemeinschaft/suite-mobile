@@ -11,7 +11,7 @@ abstract class OrganizerRepository {
   });
 
   Future<Either<Exception, OrganizerRecommendationsResponseModel>>
-      getRecommendations({int limit = 10});
+  getRecommendations({int limit = 10});
 
   Future<Either<Exception, OrganizerDetailModel>> getOrganizerDetail(
     String id, {

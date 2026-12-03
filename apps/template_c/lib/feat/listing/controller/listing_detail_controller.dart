@@ -104,9 +104,6 @@ class ListingDetailController extends Notifier<ListingDetailState> {
 
   /// Called by [FavouriteToggleService] to update this detail view locally.
   void updateFavStatus(bool isFav) {
-    state = state.copyWith(
-      listing: state.listing?.copyWith(isFavorite: isFav),
-    );
+    state = state.copyWith(listing: state.listing?.copyWith(isFavorite: isFav));
   }
-
 }

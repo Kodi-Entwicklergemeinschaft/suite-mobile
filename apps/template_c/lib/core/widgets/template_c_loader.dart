@@ -6,6 +6,8 @@ class TemplateCLoader extends StatelessWidget {
   final Color? color;
   final double borderRadius;
   final double? height;
+  final bool dimBackground;
+  final bool compact;
 
   const TemplateCLoader({
     super.key,
@@ -13,16 +15,25 @@ class TemplateCLoader extends StatelessWidget {
     this.color,
     this.borderRadius = 0,
     this.height,
+    this.dimBackground = true,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final resolvedColor = Theme.of(context).colorScheme.primary;
+    final resolvedColor = color ?? Theme.of(context).colorScheme.primary;
+
+    if (compact) {
+      return SpinKitFadingCircle(color: resolvedColor, size: size);
+    }
+
     return Container(
       height: height ?? MediaQuery.of(context).size.height,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.05),
+        color: dimBackground
+            ? Colors.black.withValues(alpha: 0.05)
+            : Colors.transparent,
         borderRadius: BorderRadius.circular(borderRadius),
       ),
       child: Center(

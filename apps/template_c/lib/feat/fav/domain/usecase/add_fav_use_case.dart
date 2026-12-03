@@ -23,4 +23,3 @@ class AddFavUseCase
     return repo.addFav(params);
   }
 }
-

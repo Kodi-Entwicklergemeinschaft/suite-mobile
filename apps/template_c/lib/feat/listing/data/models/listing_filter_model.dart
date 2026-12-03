@@ -17,6 +17,13 @@ class ListingFilterModel {
   final bool? isFeatured;
   final bool? isHighlighted;
   final bool? isInterested;
+
+  /// Strict "only events matching my selected interests" filter, sent as its
+  /// own `interestOnly` param. Unlike [isInterested] (which defaults to
+  /// `true` and was mistaken by some backend responses for "no filter"),
+  /// this has no default and is only sent when explicitly `true`.
+  final bool? interestOnly;
+
   final String? createdByUserId;
   final DateTime? eventStartFrom;
   final DateTime? eventStartTo;
@@ -51,6 +58,7 @@ class ListingFilterModel {
     this.isFeatured,
     this.isHighlighted,
     this.isInterested = true,
+    this.interestOnly,
     this.createdByUserId,
     // DateTime? eventStartFrom,
     this.eventStartFrom,
@@ -102,6 +110,7 @@ class ListingFilterModel {
         (subcategorySlugs != null && subcategorySlugs!.isNotEmpty);
     if (!hasSubcategoryFilter && isInterested != null)
       params['isInterested'] = isInterested;
+    if (interestOnly != null) params['interestOnly'] = interestOnly;
     if (createdByUserId != null && createdByUserId!.isNotEmpty)
       params['createdByUserId'] = createdByUserId;
     if (eventStartFrom != null)
@@ -138,6 +147,7 @@ class ListingFilterModel {
     bool? isFeatured,
     bool? isHighlighted,
     bool? isInterested,
+    bool? interestOnly,
     String? createdByUserId,
     DateTime? eventStartFrom,
     DateTime? eventStartTo,
@@ -168,6 +178,7 @@ class ListingFilterModel {
       isFeatured: isFeatured ?? this.isFeatured,
       isHighlighted: isHighlighted ?? this.isHighlighted,
       isInterested: isInterested ?? this.isInterested,
+      interestOnly: interestOnly ?? this.interestOnly,
       createdByUserId: createdByUserId ?? this.createdByUserId,
       eventStartFrom: eventStartFrom ?? this.eventStartFrom,
       eventStartTo: eventStartTo ?? this.eventStartTo,

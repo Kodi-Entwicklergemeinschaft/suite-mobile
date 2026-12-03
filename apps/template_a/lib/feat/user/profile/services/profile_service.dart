@@ -212,7 +212,7 @@ class ProfileService {
       return Left(Exception('User ID not found. Please re-login.'));
     }
     try {
-      dev.log('[ProfileService] Deleting account for userId: $userId');
+      dev.log('[ProfileService] Deleting account');
       final result = await _apiHelper.deleteRequest<LanguageResponseModel>(
         path: '${ApiEndpoints.profileBase}/$userId',
         create: () => LanguageResponseModel(),

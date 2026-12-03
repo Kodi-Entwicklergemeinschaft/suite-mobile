@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:locale/locale.dart';
+import 'package:theme/theme.dart';
+
+import 'contrast_text_selection_toolbar.dart';
 
 class CommonTextField extends StatefulWidget {
   final String? label;
@@ -25,6 +28,7 @@ class CommonTextField extends StatefulWidget {
   final bool filled;
   final bool showBorder;
   final Color? borderColor;
+  final double? borderWidth;
   final double borderRadius;
   final bool isDense;
   final EdgeInsets? contentPadding;
@@ -36,8 +40,12 @@ class CommonTextField extends StatefulWidget {
   final double? hintFontSize;
   final FontWeight? labelFontWeight;
   final FontWeight? hintFontWeight;
+  final AutovalidateMode autovalidateMode;
   final Color? textColor;
   final Color? cursorColor;
+  final double? textFontSize;
+  final FontWeight? textFontWeight;
+  final String? textFontFamily;
 
   const CommonTextField({
     super.key,
@@ -63,6 +71,7 @@ class CommonTextField extends StatefulWidget {
     this.filled = false,
     this.showBorder = true,
     this.borderColor,
+    this.borderWidth,
     this.borderRadius = 5,
     this.isDense = true,
     this.contentPadding,
@@ -74,8 +83,12 @@ class CommonTextField extends StatefulWidget {
     this.hintFontSize,
     this.labelFontWeight,
     this.hintFontWeight,
+    this.autovalidateMode = AutovalidateMode.onUnfocus,
     this.textColor,
     this.cursorColor,
+    this.textFontSize,
+    this.textFontWeight,
+    this.textFontFamily,
   });
 
   @override
@@ -105,7 +118,11 @@ class _CommonTextFieldState extends State<CommonTextField> {
             }
             setState(() {});
           },
-          child: Icon(Icons.clear, size: 20.r, color: widget.textColor ?? Theme.of(context).colorScheme.onSurface),
+          child: Icon(
+            Icons.clear,
+            size: 20.r,
+            color: widget.textColor ?? Theme.of(context).colorScheme.onSurface,
+          ),
         ),
       );
     }
@@ -143,6 +160,16 @@ class _CommonTextFieldState extends State<CommonTextField> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
+    final baseFamily = theme.textTheme.bodyMedium?.fontFamily;
+    final labelFontWeight = widget.labelFontWeight ?? FontWeight.w700;
+    final hintFontWeight = widget.hintFontWeight ?? FontWeight.w300;
+    final labelFamily =
+        FontResolver.resolveVariantFamily(baseFamily, labelFontWeight) ??
+            baseFamily;
+    final hintFamily =
+        FontResolver.resolveVariantFamily(baseFamily, hintFontWeight) ??
+            baseFamily;
+
     final bgColor = widget.fillColor ?? colors.surface;
     final txtColor = widget.textColor ?? colors.onSurface;
     final hintColor =
@@ -150,14 +177,16 @@ class _CommonTextFieldState extends State<CommonTextField> {
     final labelColor = widget.labelTextColor ?? colors.inverseSurface;
     final fcColor = widget.focusColor ?? colors.primary;
     final bColor = widget.borderColor ?? colors.inverseSurface.withOpacity(0.5);
+    final bWidth = (widget.borderWidth ?? 1.0).w;
 
     final borderRadius = BorderRadius.circular(widget.borderRadius.r);
     final focusedBorderRadius = BorderRadius.circular(widget.borderRadius.r);
 
     final border = OutlineInputBorder(
       borderRadius: borderRadius,
-      borderSide:
-          widget.showBorder ? BorderSide(color: bColor) : BorderSide.none,
+      borderSide: widget.showBorder
+          ? BorderSide(color: bColor, width: bWidth)
+          : BorderSide.none,
     );
 
     final focusedBorder = OutlineInputBorder(
@@ -171,20 +200,23 @@ class _CommonTextFieldState extends State<CommonTextField> {
 
     final enabledBorder = OutlineInputBorder(
       borderRadius: borderRadius,
-      borderSide:
-          widget.showBorder ? BorderSide(color: bColor) : BorderSide.none,
+      borderSide: widget.showBorder
+          ? BorderSide(color: bColor, width: bWidth)
+          : BorderSide.none,
     );
 
     final disabledBorder = OutlineInputBorder(
       borderRadius: borderRadius,
-      borderSide:
-          widget.showBorder ? BorderSide(color: bColor) : BorderSide.none,
+      borderSide: widget.showBorder
+          ? BorderSide(color: bColor, width: bWidth)
+          : BorderSide.none,
     );
 
     final errorBorder = OutlineInputBorder(
       borderRadius: borderRadius,
-      borderSide:
-          widget.showBorder ? BorderSide(color: colors.error) : BorderSide.none,
+      borderSide: widget.showBorder
+          ? BorderSide(color: colors.error, width: bWidth)
+          : BorderSide.none,
     );
 
     final focusedErrorBorder = OutlineInputBorder(
@@ -194,63 +226,92 @@ class _CommonTextFieldState extends State<CommonTextField> {
           : BorderSide.none,
     );
 
-    return TextFormField(
-      controller: widget.controller,
-      keyboardType: widget.keyboardType,
-      textInputAction: widget.textInputAction,
-      obscureText: widget.obscureText,
-      readOnly: widget.readOnly,
-      focusNode: widget.focusNode,
-      autovalidateMode: AutovalidateMode.onUnfocus,
-      cursorColor: widget.cursorColor ?? colors.secondary,
-      validator: widget.validator != null
-          ? (value) {
-              final result = widget.validator!(value);
-              return result?.tr;
-            }
-          : null,
-      onChanged: widget.onChanged,
-      onTap: widget.onTap,
-      onFieldSubmitted: widget.onSubmitted,
-      autofillHints: widget.autofillHints,
-      textAlignVertical: TextAlignVertical.center,
-      maxLines: widget.obscureText ? 1 : widget.maxLines,
-      minLines: widget.minLines,
-      cursorHeight: (12.0 * MediaQuery.textScalerOf(context).scale(1.0)).clamp(12.0, 40.0),
-      style: TextStyle(color: txtColor),
-      decoration: widget.decoration ??
-          InputDecoration(
-            labelText: widget.label,
-            hintText: widget.hintText,
-            filled: widget.filled,
-            fillColor: bgColor,
-            prefixIcon: widget.prefixIcon,
-            suffixIcon: _buildSuffixWidget(),
-            border: border,
-            enabledBorder: enabledBorder,
-            disabledBorder: disabledBorder,
-            focusedBorder: focusedBorder,
-            errorBorder: errorBorder,
-            focusedErrorBorder: focusedErrorBorder,
-            floatingLabelBehavior: FloatingLabelBehavior.always,
-            labelStyle: TextStyle(
-              color: labelColor,
-              fontWeight: widget.labelFontWeight ?? FontWeight.w700,
-              fontSize: widget.labelFontSize ?? 20.sp,
+    // A template's `AppFeatureColors.selected` wins: the contrast guess below
+    // reads `surface`, which template_a inverts against the page (dark mode
+    // picked navy handles on a navy page). Null keeps the guess.
+    final selectionColor = context.featureColors.selected;
+    final selectionTheme = contrastSelectionTheme(context, bgColor);
+
+    return TextSelectionTheme(
+      data: selectionColor == null
+          ? selectionTheme
+          : selectionTheme.copyWith(
+              selectionColor: selectionColor.withValues(alpha: 0.55),
+              selectionHandleColor: selectionColor,
             ),
-            hintStyle: TextStyle(
-              color: hintColor,
-              fontWeight: widget.hintFontWeight ?? FontWeight.w300,
-              fontSize: widget.hintFontSize ?? 14.sp,
+      child: TextFormField(
+        contextMenuBuilder: contrastTextSelectionToolbar,
+        controller: widget.controller,
+        keyboardType: widget.keyboardType,
+        textInputAction: widget.textInputAction,
+        obscureText: widget.obscureText,
+        readOnly: widget.readOnly,
+        focusNode: widget.focusNode,
+        autovalidateMode: widget.autovalidateMode,
+        cursorColor: widget.cursorColor ?? txtColor,
+        validator: widget.validator != null
+            ? (value) {
+                final result = widget.validator!(value);
+                return result?.tr;
+              }
+            : null,
+        onChanged: widget.onChanged,
+        onTap: widget.onTap,
+        onFieldSubmitted: widget.onSubmitted,
+        autofillHints: widget.autofillHints,
+        textAlignVertical: TextAlignVertical.center,
+        maxLines: widget.obscureText ? 1 : widget.maxLines,
+        minLines: widget.minLines,
+        // Scaled off the field's own text size (falls back to the hint size,
+        // the closest signal this widget has to how big the typed value
+        // renders) instead of a fixed 12px baseline — that fixed baseline
+        // made the cursor look noticeably shorter than the text next to it
+        // whenever a caller used a larger font size.
+        cursorHeight: ((widget.hintFontSize ?? 14.sp) *
+                1.2 *
+                MediaQuery.textScalerOf(context).scale(1.0))
+            .clamp(12.0, 40.0),
+        style: TextStyle(
+          color: txtColor,
+          fontSize: widget.textFontSize,
+          fontWeight: widget.textFontWeight,
+          fontFamily: widget.textFontFamily,
+        ),
+        decoration: widget.decoration ??
+            InputDecoration(
+              labelText: widget.label,
+              hintText: widget.hintText,
+              filled: widget.filled,
+              fillColor: bgColor,
+              prefixIcon: widget.prefixIcon,
+              suffixIcon: _buildSuffixWidget(),
+              border: border,
+              enabledBorder: enabledBorder,
+              disabledBorder: disabledBorder,
+              focusedBorder: focusedBorder,
+              errorBorder: errorBorder,
+              focusedErrorBorder: focusedErrorBorder,
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+              labelStyle: TextStyle(
+                color: labelColor,
+                fontWeight: labelFontWeight,
+                fontFamily: labelFamily,
+                fontSize: widget.labelFontSize ?? 20.sp,
+              ),
+              hintStyle: TextStyle(
+                color: hintColor,
+                fontWeight: hintFontWeight,
+                fontFamily: hintFamily,
+                fontSize: widget.hintFontSize ?? 14.sp,
+              ),
+              isDense: widget.isDense,
+              contentPadding: widget.contentPadding ??
+                  EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
+              // Long translated errors (e.g. the German password-strength
+              // message) were cut off at 3 lines on phone widths.
+              errorMaxLines: 5,
             ),
-            isDense: widget.isDense,
-            contentPadding: widget.contentPadding ??
-                EdgeInsets.symmetric(
-                  horizontal: 16.w,
-                  vertical: 18.h,
-                ),
-            errorMaxLines: 3,
-          ),
+      ),
     );
   }
 }

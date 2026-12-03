@@ -4,9 +4,9 @@
     {
       "id": "nav-home-001",
       "slug": "home",
-      "label": "Home",
+      "label": "Startseite",
       "nickname": "",
-      "iconUrl": "https://plus.unsplash.com/premium_photo-1682125340805-c01b8a9a7aee?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8aWNvbiUyMGRlc2lnbnxlbnwwfHwwfHx8MA%3D%3D",
+      "iconUrl": "https://eu-os-prod.object.storage.eu01.onstackit.cloud/PUBLIC/oss/icons/home.svg",
       "isEnabled": true,
       "action": {
         "type": "navigation",
@@ -17,9 +17,9 @@
     {
       "id": "nav-search-001",
       "slug": "search",
-      "label": "Search",
+      "label": "Suche",
       "nickname": "",
-      "iconUrl": "https://plus.unsplash.com/premium_photo-1682125340805-c01b8a9a7aee?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8aWNvbiUyMGRlc2lnbnxlbnwwfHwwfHx8MA%3D%3D",
+      "iconUrl": "https://eu-os-prod.object.storage.eu01.onstackit.cloud/PUBLIC/oss/icons/search.svg",
       "isEnabled": true,
       "action": {
         "type": "navigation",
@@ -30,9 +30,9 @@
     {
       "id": "nav-fav-001",
       "slug": "favourites",
-      "label": "Favourites",
+      "label": "Favoriten",
       "nickname": "",
-      "iconUrl": "https://plus.unsplash.com/premium_photo-1682125340805-c01b8a9a7aee?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8aWNvbiUyMGRlc2lnbnxlbnwwfHwwfHx8MA%3D%3D",
+      "iconUrl": "https://eu-os-prod.object.storage.eu01.onstackit.cloud/PUBLIC/oss/icons/favorites.svg",
       "isEnabled": true,
       "action": {
         "type": "navigation",

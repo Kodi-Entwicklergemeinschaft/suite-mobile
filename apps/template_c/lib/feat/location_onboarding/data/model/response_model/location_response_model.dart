@@ -10,6 +10,56 @@ LocationResponseModel locationResponseModelFromJsonList(dynamic json) {
   return <LocationItemModel>[];
 }
 
+LocationItemModel? locationItemModelFromReverseJson(dynamic json) {
+  if (json is Map<String, dynamic> && json['error'] == null) {
+    return LocationItemModel.fromJson(json);
+  }
+  return null;
+}
+
+class LocationAddress {
+  final String? suburb;
+  final String? cityDistrict;
+  final String? city;
+  final String? town;
+  final String? village;
+  final String? county;
+  final String? postcode;
+
+  LocationAddress({
+    this.suburb,
+    this.cityDistrict,
+    this.city,
+    this.town,
+    this.village,
+    this.county,
+    this.postcode,
+  });
+
+  factory LocationAddress.fromJson(Map<String, dynamic> json) {
+    return LocationAddress(
+      suburb: json['suburb'],
+      cityDistrict: json['city_district'],
+      city: json['city'],
+      town: json['town'],
+      village: json['village'],
+      county: json['county'],
+      postcode: json['postcode'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'suburb': suburb,
+      'city_district': cityDistrict,
+      'city': city,
+      'town': town,
+      'village': village,
+      'county': county,
+      'postcode': postcode,
+    };
+  }
+}
 
 class LocationItemModel {
   final int? placeId;
@@ -26,6 +76,7 @@ class LocationItemModel {
   final String? name;
   final String? displayName;
   final List<String>? boundingbox;
+  final LocationAddress? address;
 
   LocationItemModel({
     this.placeId,
@@ -42,7 +93,23 @@ class LocationItemModel {
     this.name,
     this.displayName,
     this.boundingbox,
+    this.address,
   });
+
+  /// The district or city name suitable for display, e.g. as the header
+  /// locality label. Prefers a named district/suburb (like "Old Town" or
+  /// "Riverside") over the city, and always avoids street names or house
+  /// numbers, unlike [displayName] which lists the most specific match first.
+  String? get shortLocalityName {
+    final addr = address;
+    if (addr == null) return name;
+    return addr.suburb ??
+        addr.cityDistrict ??
+        addr.city ??
+        addr.town ??
+        addr.village ??
+        name;
+  }
 
   factory LocationItemModel.fromJson(Map<String, dynamic> json) {
     return LocationItemModel(
@@ -61,6 +128,9 @@ class LocationItemModel {
       displayName: json['display_name'],
       boundingbox: json['boundingbox'] != null
           ? List<String>.from(json['boundingbox'])
+          : null,
+      address: json['address'] is Map<String, dynamic>
+          ? LocationAddress.fromJson(json['address'])
           : null,
     );
   }
@@ -81,7 +151,7 @@ class LocationItemModel {
       'name': name,
       'display_name': displayName,
       'boundingbox': boundingbox,
+      'address': address?.toJson(),
     };
   }
 }
-

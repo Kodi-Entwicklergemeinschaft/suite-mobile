@@ -47,18 +47,15 @@ class _SlideInOutWidgetState extends State<SlideInOutWidget>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: widget.duration,
-      vsync: this,
-    );
+    _controller = AnimationController(duration: widget.duration, vsync: this);
 
     final beginOffset = widget.slideIn ? _getBeginOffset() : Offset.zero;
     final endOffset = widget.slideIn ? Offset.zero : _getBeginOffset();
 
-    _offsetAnimation =
-        Tween<Offset>(begin: beginOffset, end: endOffset).animate(
-      CurvedAnimation(parent: _controller, curve: widget.curve),
-    );
+    _offsetAnimation = Tween<Offset>(
+      begin: beginOffset,
+      end: endOffset,
+    ).animate(CurvedAnimation(parent: _controller, curve: widget.curve));
 
     if (widget.animate) {
       _controller.forward();
@@ -85,9 +82,6 @@ class _SlideInOutWidgetState extends State<SlideInOutWidget>
 
   @override
   Widget build(BuildContext context) {
-    return SlideTransition(
-      position: _offsetAnimation,
-      child: widget.child,
-    );
+    return SlideTransition(position: _offsetAnimation, child: widget.child);
   }
 }

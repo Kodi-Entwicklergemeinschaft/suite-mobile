@@ -21,6 +21,12 @@ class HyphenatedText extends StatelessWidget {
   final TextOverflow? overflow;
   final TextScaler? textScaler;
 
+  /// When true, a word is hyphenated only if it is wider than a whole line.
+  /// Words that fit on a line move to the next line whole instead of being
+  /// split at the end of the current one (e.g. "Freizeit &" / "Tourismus"
+  /// rather than "Freizeit & Tou-" / "rismus").
+  final bool onlyOverlongWords;
+
   const HyphenatedText(
     this.text, {
     super.key,
@@ -29,6 +35,7 @@ class HyphenatedText extends StatelessWidget {
     this.maxLines,
     this.overflow,
     this.textScaler,
+    this.onlyOverlongWords = false,
   });
 
   @override
@@ -40,6 +47,9 @@ class HyphenatedText extends StatelessWidget {
       maxLines: maxLines,
       overflow: overflow ?? TextOverflow.ellipsis,
       scaler: textScaler,
+      shouldHyphenate: onlyOverlongWords
+          ? (lineWidth, _, wordWidth) => wordWidth > lineWidth
+          : null,
     );
   }
 }

@@ -22,7 +22,8 @@ class ShortCodeResponseModel implements BaseModel<ShortCodeResponseModel> {
     return ShortCodeResponseModel(
       success: json['success'],
       // We call fromJson on the ShortCodeData instance
-      data: json['data'] != null ? ShortCodeData().fromJson(json['data']) : null,
+      data:
+          json['data'] != null ? ShortCodeData().fromJson(json['data']) : null,
       message: json['message'],
       timestamp: json['timestamp'],
       path: json['path'],

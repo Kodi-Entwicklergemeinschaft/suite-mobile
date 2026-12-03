@@ -42,7 +42,7 @@ class ProfileModel extends BaseModel<ProfileModel> {
     this.timestamp,
     this.path,
     this.events,
-    this.organizer
+    this.organizer,
   });
 
   @override
@@ -58,7 +58,7 @@ class ProfileModel extends BaseModel<ProfileModel> {
       firstName: dataMap['firstName'] as String?,
       lastName: dataMap['lastName'] as String?,
       email: dataMap['email'] as String?,
-     avatarUrl: (dataMap['avatarUrl'] ?? dataMap['avatar']) as String?,
+      avatarUrl: (dataMap['avatarUrl'] ?? dataMap['avatar']) as String?,
       website: dataMap['website'] as String?,
       information: dataMap['information'] as String?,
       isActive: dataMap['isActive'] as bool?,

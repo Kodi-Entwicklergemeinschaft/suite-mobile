@@ -224,21 +224,46 @@ class _SignupScreenState extends BaseStatefulWidgetState<SignupScreen> {
                 child: Column(
                   children: [
                     // Title
-                    Center(
-                      child: CommonText(
-                        titleText: "auth_signup_title".tr,
-                        textStyle: context
-                            .templateColors
-                            .secondaryTextTheme
-                            ?.bodyMedium
-                            ?.copyWith(
-                              fontSize: 48.sp,
-                              fontWeight: FontWeight.w400,
-                              color: Colors.white,
-                              height: 0.9,
-                            ),
-                        textAlign: TextAlign.center,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: CommonText(
+                            titleText: "auth_signup_title".tr,
+                            textStyle: context
+                                .templateColors
+                                .secondaryTextTheme
+                                ?.bodyMedium
+                                ?.copyWith(
+                                  fontSize: 48.sp,
+                                  fontWeight: FontWeight.w400,
+                                  color: Colors.white,
+                                  height: 0.9,
+                                ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        SizedBox(width: 8.w),
+                        Tooltip(
+                          message: "auth_signup_info_content".tr,
+                          triggerMode: TooltipTriggerMode.tap,
+                          showDuration: const Duration(seconds: 10),
+                          preferBelow: true,
+                          margin: EdgeInsets.all(12.w),
+                          padding: EdgeInsets.all(12.w),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.onSurface,
+                            borderRadius: BorderRadius.circular(8.r),
+                          ),
+
+                          child: Icon(
+                            Icons.info_outline,
+                            size: 22.sp,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
                     ),
                     SizedBox(height: 12.h),
 
@@ -440,12 +465,11 @@ class _SignupScreenState extends BaseStatefulWidgetState<SignupScreen> {
               child: IgnorePointer(
                 ignoring: isLoading,
                 child: AppButton(
-                   "auth_signup_button".tr,
+                  "auth_signup_button".tr,
                   borderRadius: 100.r,
                   onPressed: () {
                     if (!isLoading) _handleSignUp();
                   },
-                
                 ),
               ),
             ),

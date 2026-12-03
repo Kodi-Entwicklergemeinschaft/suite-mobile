@@ -1,10 +1,9 @@
-import 'dart:ffi';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:preference_manager/shared_pref.dart';
 import 'package:template_c/core/constant/state_constant.dart';
 import 'package:template_c/core/constant/storage_keys.dart';
+import 'package:template_c/core/utils/permission_helper.dart';
 import 'package:template_c/feat/location_onboarding/data/model/request_model/location_preference_request_model.dart';
 import 'package:template_c/feat/location_onboarding/data/model/request_model/location_request_model.dart';
 import 'package:template_c/feat/location_onboarding/data/model/response_model/location_response_model.dart';
@@ -14,9 +13,10 @@ import 'package:template_c/feat/location_onboarding/state/location_onboarding_st
 import 'package:template_c/feat/open_street_map/controller/map_with_radius_controller.dart';
 
 final locationOnboardingControllerProvider =
-    NotifierProvider.autoDispose<LocationOnboardingController, LocationOnboardingState>(
-      () => LocationOnboardingController(),
-    );
+    NotifierProvider.autoDispose<
+      LocationOnboardingController,
+      LocationOnboardingState
+    >(() => LocationOnboardingController());
 
 class LocationOnboardingController extends Notifier<LocationOnboardingState> {
   LocationUsecase get _locationUsecase => ref.read(locationUseCaseProvider);
@@ -25,7 +25,7 @@ class LocationOnboardingController extends Notifier<LocationOnboardingState> {
 
   @override
   LocationOnboardingState build() {
-    _appPreferenceManager=ref.read(preferenceManagerProvider);
+    _appPreferenceManager = ref.read(preferenceManagerProvider);
 
     return LocationOnboardingState(
       selectedLocation: null,
@@ -100,7 +100,60 @@ class LocationOnboardingController extends Notifier<LocationOnboardingState> {
     );
   }
 
-  Future<bool> updateLocationPreference({required String initialLocalityName,required double initialLat,required double initialLon,}) async {
+  Future<PermissionResult> useCurrentLocation() async {
+    state = state.copyWith(isFetchingCurrentLocation: true, clearError: true);
+
+    final permissionResult = await PermissionHelper.requestLocationPermission();
+    if (permissionResult != PermissionResult.granted) {
+      state = state.copyWith(isFetchingCurrentLocation: false);
+      return permissionResult;
+    }
+
+    try {
+      final position = await PermissionHelper.getCurrentPosition();
+      final result = await ref
+          .read(reverseGeocodeUseCaseProvider)
+          .call(
+            ReverseGeocodeRequestModel(
+              latitude: position.latitude,
+              longitude: position.longitude,
+            ),
+          );
+
+      result.fold(
+        (error) {
+          debugPrint('Reverse geocode failed: $error');
+          state = state.copyWith(
+            isFetchingCurrentLocation: false,
+            errorMessage: error.toString(),
+          );
+        },
+        (location) {
+          state = state.copyWith(
+            selectedLocation: location,
+            locations: [location],
+            isFetchingCurrentLocation: false,
+            stateConstant: StateConstant.success,
+            clearError: true,
+          );
+        },
+      );
+    } catch (e) {
+      debugPrint('Fetching current location failed: $e');
+      state = state.copyWith(
+        isFetchingCurrentLocation: false,
+        errorMessage: e.toString(),
+      );
+    }
+
+    return PermissionResult.granted;
+  }
+
+  Future<bool> updateLocationPreference({
+    required String initialLocalityName,
+    required double initialLat,
+    required double initialLon,
+  }) async {
     final selected = state.selectedLocation;
     // if (selected == null) return false;
 
@@ -109,7 +162,9 @@ class LocationOnboardingController extends Notifier<LocationOnboardingState> {
     if (lat == null || lon == null) return false;
 
     final radiusKm = ref.read(mapWithRadiusProvider).radiusKm;
-    final localityName = selected?.displayName ?? selected?.name ?? initialLocalityName;
+    final localityName = selected?.shortLocalityName ?? initialLocalityName;
+    final fullAddress =
+        selected?.displayName ?? selected?.name ?? initialLocalityName;
 
     state = state.copyWith(isSubmitting: true, clearError: true);
 
@@ -133,7 +188,14 @@ class LocationOnboardingController extends Notifier<LocationOnboardingState> {
         return false;
       },
       (_) {
-        _appPreferenceManager.saveString(StorageKeys.selectedLocation, localityName);
+        _appPreferenceManager.saveString(
+          StorageKeys.selectedLocation,
+          localityName,
+        );
+        _appPreferenceManager.saveString(
+          StorageKeys.selectedLocationFullAddress,
+          fullAddress,
+        );
         _appPreferenceManager.saveDouble(StorageKeys.lat, lat);
         _appPreferenceManager.saveDouble(StorageKeys.long, lon);
         _appPreferenceManager.saveDouble(StorageKeys.radius, radiusKm);

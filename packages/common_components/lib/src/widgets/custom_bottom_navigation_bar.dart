@@ -5,11 +5,7 @@ class BottomNavItem {
   final String? iconString;
   final String label;
 
-  BottomNavItem({
-    required this.icon,
-    this.iconString,
-    required this.label,
-  });
+  BottomNavItem({required this.icon, this.iconString, required this.label});
 }
 
 class CustomBottomNavigationBar extends StatelessWidget {

@@ -38,7 +38,8 @@ class ListingShimmerV1 extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 16.w),
         itemCount: 3,
         separatorBuilder: (_, __) => SizedBox(width: 12.w),
-        itemBuilder: (_, __) => shimmerBox(width: 296.w, height: 400.h, radius: 20),
+        itemBuilder: (_, __) =>
+            shimmerBox(width: 296.w, height: 400.h, radius: 20),
       ),
     );
   }
@@ -101,7 +102,9 @@ class ListingStatusWidget extends StatelessWidget {
           titleText: message,
           textStyle: TextStyle(
             fontSize: 14.sp,
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.5),
           ),
         ),
       ),

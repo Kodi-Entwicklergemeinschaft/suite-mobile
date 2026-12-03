@@ -1,5 +1,1 @@
-
-
-Map<String, dynamic> offlineFeatureRouteRegistry = {
-
-};
+Map<String, dynamic> offlineFeatureRouteRegistry = {};

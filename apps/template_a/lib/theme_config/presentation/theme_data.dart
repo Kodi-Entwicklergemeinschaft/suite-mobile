@@ -10,12 +10,12 @@ ThemeData buildThemeData(
 ) {
   final isDark = brightness == Brightness.dark;
 
-  // same as Kiel: dark = #00223F, light = #E7F1F6 (hardcoded, not from API)
+  // dark = #00223F, light = #E7F1F6 (hardcoded, not from API)
   final bgColor = isDark
       ? TemplateAColors.darkModeBackground
       : TemplateAColors.lightModeBackground;
 
-  // Kiel jaisa: surface = opposite of bg (light mode mein dark, dark mode mein light)
+  // surface = opposite of bg (dark in light mode, light in dark mode)
   final surfaceColor = isDark
       ? TemplateAColors.lightModeBackground
       : TemplateAColors.darkModeBackground;

@@ -22,6 +22,7 @@ class ExceptionInterceptor extends Interceptor {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
+      case DioExceptionType.transformTimeout:
         throw DeadlineExceededException(
             message: message, requestOptions: err.requestOptions);
       case DioExceptionType.badResponse:

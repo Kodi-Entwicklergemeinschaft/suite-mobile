@@ -3,11 +3,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:locale/localizations.dart';
 import 'package:template_c/core/utils/template_c_colors.dart';
+import 'package:template_c/core/widgets/floating_header_slivers.dart';
 import 'package:template_c/core/widgets/template_chip.dart';
 
 // ── Figma: node 258-5900 "Home Tabs" ─────────────────────────────────────────
 
-enum HomeTab { heute, morgen, dieseWoche, customDate }
+/// [siebenTage] opens the "Sieben Tage" overview; per-day detail screens are
+/// reached only by tapping a day heading there, not from this bar directly.
+enum HomeTab { heute, morgen, siebenTage, customDate }
 
 class HomeTabBarWidget extends StatelessWidget {
   final HomeTab? activeTab;
@@ -23,17 +26,23 @@ class HomeTabBarWidget extends StatelessWidget {
     this.isDatepickerActive = false,
   });
 
+  static const double chipHeight = 42;
+
   @override
   Widget build(BuildContext context) {
     return Container(
       color: Theme.of(context).scaffoldBackgroundColor,
-      padding: EdgeInsets.symmetric(vertical: 12.h),
+      padding: EdgeInsets.symmetric(vertical: kFloatingHeaderPadding.h),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            _DatepickerButton(onTap: onDatepickerTap, isActive: isDatepickerActive),
+            _DatepickerButton(
+              onTap: onDatepickerTap,
+              isActive: isDatepickerActive,
+            ),
             SizedBox(width: 10.0.w),
             TemplateChip(
               label: 'home_tab_today'.tr,
@@ -48,9 +57,9 @@ class HomeTabBarWidget extends StatelessWidget {
             ),
             SizedBox(width: 10.0.w),
             TemplateChip(
-              label: 'home_tab_this_week'.tr,
-              isActive: activeTab != null && activeTab == HomeTab.dieseWoche,
-              onTap: () => onTabSelected(HomeTab.dieseWoche),
+              label: 'home_tab_seven_days'.tr,
+              isActive: activeTab != null && activeTab == HomeTab.siebenTage,
+              onTap: () => onTabSelected(HomeTab.siebenTage),
             ),
           ],
         ),
@@ -84,14 +93,14 @@ class _DatepickerButton extends StatelessWidget {
           ),
         ),
         child: SvgPicture.asset(
-        'assets/icons/datepicker_icon.svg',
-        colorFilter: ColorFilter.mode(
-          isActive
-              ? Theme.of(context).colorScheme.onSecondary
-              : Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black,
-          BlendMode.srcIn,
+          'assets/icons/datepicker_icon.svg',
+          colorFilter: ColorFilter.mode(
+            isActive
+                ? Theme.of(context).colorScheme.onSecondary
+                : Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black,
+            BlendMode.srcIn,
+          ),
         ),
-                ),
       ),
     );
   }

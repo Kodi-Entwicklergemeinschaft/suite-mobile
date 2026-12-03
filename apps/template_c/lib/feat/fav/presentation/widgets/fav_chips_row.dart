@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:template_c/core/utils/template_c_colors.dart';
+import 'package:template_c/core/widgets/floating_header_slivers.dart';
 import 'package:template_c/core/widgets/template_chip.dart';
 import 'package:template_c/feat/fav/controller/fav_controller.dart';
 
@@ -28,18 +29,24 @@ class FavChipsRow extends BaseStatelessWidget {
     this.onCustomChipTap,
   });
 
+  static const double chipHeight = 42;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(favScreenControllerProvider);
     final controller = ref.read(favScreenControllerProvider.notifier);
 
     final isCustom = customChips != null;
-    final itemCount = isCustom ? customChips!.length : state.favCategoryList.length;
+    final itemCount = isCustom
+        ? customChips!.length
+        : state.favCategoryList.length;
 
-    return SizedBox(
-      height: 42.h,
+    return Container(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      padding: EdgeInsets.symmetric(vertical: kFloatingHeaderPadding.h),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
@@ -49,8 +56,7 @@ class FavChipsRow extends BaseStatelessWidget {
                 child: Container(
                   width: 42.0.w,
                   height: 42.0.h,
-                  padding:
-                      EdgeInsets.symmetric(vertical: 11.h, horizontal: 11.w),
+                  padding: EdgeInsets.all(12.r),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(45.5.r),
                     color: context.templateColors.chipBg,

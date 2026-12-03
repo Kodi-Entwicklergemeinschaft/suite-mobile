@@ -10,7 +10,7 @@
         "position": 1,
         "data": {
           "label": "Kultur & Kunst",
-          "description": "Cultural events in your city",
+          "description": "Kulturveranstaltungen in deiner Stadt",
           "subCategory": "kultur",
           "source": "listings",
           "limit": 10,
@@ -31,7 +31,7 @@
         "position": 2,
         "data": {
           "label": "Musik",
-          "description": "Music events in your city",
+          "description": "Musikveranstaltungen in deiner Stadt",
           "subCategory": "musik",
           "source": "listings",
           "limit": 10,

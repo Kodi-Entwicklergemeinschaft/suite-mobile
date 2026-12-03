@@ -5,39 +5,27 @@ class SelectedResponseModel extends BaseModel<SelectedResponseModel> {
   final String? message;
   final SelectedData? data;
 
-  SelectedResponseModel({
-    this.success,
-    this.message,
-    this.data,
-  });
+  SelectedResponseModel({this.success, this.message, this.data});
 
   @override
   SelectedResponseModel fromJson(Map<String, dynamic> json) {
     return SelectedResponseModel(
       success: json['success'],
       message: json['message'],
-      data: json['data'] != null
-          ? SelectedData.fromJson(json['data'])
-          : null,
+      data: json['data'] != null ? SelectedData.fromJson(json['data']) : null,
     );
   }
 
   @override
   Map<String, dynamic> toJson() {
-    return {
-      'success': success,
-      'message': message,
-      'data': data?.toJson(),
-    };
+    return {'success': success, 'message': message, 'data': data?.toJson()};
   }
 }
 
 class SelectedData {
   final List<String>? subcategoryIds;
 
-  SelectedData({
-    this.subcategoryIds,
-  });
+  SelectedData({this.subcategoryIds});
 
   factory SelectedData.fromJson(Map<String, dynamic> json) {
     List<String> flattenIds(List<dynamic>? raw) {
@@ -63,8 +51,6 @@ class SelectedData {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'subcategoryIds': subcategoryIds,
-    };
+    return {'subcategoryIds': subcategoryIds};
   }
 }

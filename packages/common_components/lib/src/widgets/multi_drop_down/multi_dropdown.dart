@@ -39,8 +39,11 @@ class MultiSelectChipDecoration {
     this.padding,
     this.spacing,
     this.runSpacing,
+    this.borderSide,
   });
 
+  /// Outline of each chip; transparent when null.
+  final BorderSide? borderSide;
   final Color? backgroundColor;
   final Color? deleteIconColor;
   final TextStyle? labelStyle;
@@ -57,12 +60,16 @@ class MultiSelectDropdownDecoration {
     this.borderRadius,
     this.backgroundColor,
     this.maxHeight,
+    this.selectedColor,
   });
 
   final double? elevation;
   final BorderRadius? borderRadius;
   final Color? backgroundColor;
   final double? maxHeight;
+
+  /// Single-select check mark color. Defaults to `colorScheme.primary`.
+  final Color? selectedColor;
 }
 
 class MultiSelectDropdown<T> extends StatefulWidget {
@@ -80,6 +87,12 @@ class MultiSelectDropdown<T> extends StatefulWidget {
     this.dropdownDecoration,
     this.initialValues,
     this.maxVisibleChips = 3,
+    this.hintTextColor,
+    this.hintFontSize,
+    this.hintFontWeight,
+    this.icon,
+    this.iconExpanded,
+    this.iconColor,
   });
 
   final List<MultiSelectItem<T>> items;
@@ -102,6 +115,18 @@ class MultiSelectDropdown<T> extends StatefulWidget {
 
   /// Max visible chips before showing "+N more" (default 3)
   final int maxVisibleChips;
+
+  final Color? hintTextColor;
+  final double? hintFontSize;
+  final FontWeight? hintFontWeight;
+
+  /// Trailing icon shown when collapsed/expanded — defaults to the classic
+  /// chevron pair. Pass [Icons.arrow_drop_down]/[Icons.arrow_drop_up] (with
+  /// [iconColor]) to match `DropdownWidget`'s own trailing icon when this
+  /// multi-select sits next to other dropdowns on the same form.
+  final IconData? icon;
+  final IconData? iconExpanded;
+  final Color? iconColor;
 
   @override
   State<MultiSelectDropdown<T>> createState() => _MultiSelectDropdownState<T>();
@@ -195,13 +220,17 @@ class _MultiSelectDropdownState<T> extends State<MultiSelectDropdown<T>> {
           spaceBelow >= spaceAbove) {
         // open downward — clamp to available space
         top = widgetBottom + 4;
-        availableHeight =
-            (spaceBelow - kSearchBarHeight).clamp(80, availableHeight);
+        availableHeight = (spaceBelow - kSearchBarHeight).clamp(
+          80,
+          availableHeight,
+        );
       } else {
         // open upward — clamp to available space
         bottom = screenHeight - widgetTop + 4;
-        availableHeight =
-            (spaceAbove - kSearchBarHeight).clamp(80, availableHeight);
+        availableHeight = (spaceAbove - kSearchBarHeight).clamp(
+          80,
+          availableHeight,
+        );
       }
     }
 
@@ -244,6 +273,14 @@ class _MultiSelectDropdownState<T> extends State<MultiSelectDropdown<T>> {
     setState(() {
       if (_selectedValues.contains(item.value)) {
         _selectedValues.remove(item.value);
+      } else if (widget.maxSelection == 1) {
+        // Single-select: swap the current selection for the new one
+        // directly, no separate deselect step required.
+        _selectedValues
+          ..clear()
+          ..add(item.value);
+        _searchController.clear();
+        _searchQuery = '';
       } else if (_canSelectMore) {
         _selectedValues.add(item.value);
         _searchController.clear();
@@ -323,10 +360,9 @@ class _MultiSelectDropdownState<T> extends State<MultiSelectDropdown<T>> {
                   Divider(
                     height: 1,
                     thickness: 1,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .outline
-                        .withValues(alpha: 0.3),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.outline.withValues(alpha: 0.3),
                   ),
                   ConstrainedBox(
                     constraints: BoxConstraints(maxHeight: availableHeight),
@@ -344,9 +380,16 @@ class _MultiSelectDropdownState<T> extends State<MultiSelectDropdown<T>> {
                             itemCount: items.length,
                             itemBuilder: (context, index) {
                               final item = items[index];
-                              final isSelected =
-                                  _selectedValues.contains(item.value);
-                              final isDisabled = !isSelected && !_canSelectMore;
+                              final isSelected = _selectedValues.contains(
+                                item.value,
+                              );
+                              // In single-select mode, tapping any item
+                              // always swaps the selection, so nothing is
+                              // ever disabled here. Multi-select keeps the
+                              // existing max-reached disable behavior.
+                              final isDisabled = widget.maxSelection == 1
+                                  ? false
+                                  : !isSelected && !_canSelectMore;
                               return InkWell(
                                 onTap:
                                     isDisabled ? null : () => _toggleItem(item),
@@ -373,13 +416,15 @@ class _MultiSelectDropdownState<T> extends State<MultiSelectDropdown<T>> {
                                           ),
                                         ),
                                       ),
-                                      if (widget.maxSelection == 1 && isSelected)
+                                      if (widget.maxSelection == 1 &&
+                                          isSelected)
                                         Icon(
                                           Icons.check,
                                           size: 16,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .primary,
+                                          color: dropdownDecor?.selectedColor ??
+                                              Theme.of(
+                                                context,
+                                              ).colorScheme.primary,
                                         ),
                                     ],
                                   ),
@@ -422,160 +467,168 @@ class _MultiSelectDropdownState<T> extends State<MultiSelectDropdown<T>> {
           onTapOutside: (_) => _hideOverlay(),
           child: Container(
             key: _anchorKey,
-              width: widget.width,
-              decoration: BoxDecoration(
-                border: Border.fromBorderSide(
-                  decor?.border ?? const BorderSide(color: Colors.grey),
-                ),
-                borderRadius: _borderRadius,
-                color: decor?.fillColor,
+            width: widget.width,
+            decoration: BoxDecoration(
+              border: Border.fromBorderSide(
+                decor?.border ?? const BorderSide(color: Colors.grey),
               ),
-              constraints: BoxConstraints(
-                minHeight: decor?.height ?? 41.h,
-              ),
-              padding: contentPadding,
-              child: GestureDetector(
-                onTap: () {
-                  if (_isOpen) {
-                    _hideOverlay();
-                  } else {
-                    _showOverlay();
-                    _focusNode.requestFocus();
-                  }
-                },
-                behavior: HitTestBehavior.opaque,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _selectedValues.isEmpty
-                          ? Text(
-                              widget.hint,
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                color: Colors.grey,
-                              ),
-                            )
-                          : widget.maxSelection == 1
-                              ? Text(
-                                  _getLabelForValue(_selectedValues.first),
-                                  style: TextStyle(fontSize: 14.sp),
-                                  overflow: TextOverflow.ellipsis,
-                                )
-                              : Wrap(
-                                  spacing: chipSpacing,
-                                  runSpacing: chipRunSpacing,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    ..._selectedValues
-                                        .take(widget.maxVisibleChips)
-                                        .map((value) {
-                                      return InputChip(
+              borderRadius: _borderRadius,
+              color: decor?.fillColor,
+            ),
+            constraints: BoxConstraints(minHeight: decor?.height ?? 41.h),
+            padding: contentPadding,
+            child: GestureDetector(
+              onTap: () {
+                if (_isOpen) {
+                  _hideOverlay();
+                } else {
+                  // Opening the dropdown itself must not focus the search
+                  // field — doing so pops the keyboard immediately and,
+                  // since the overlay's height/position is computed
+                  // against the pre-keyboard screen size, the keyboard
+                  // then covers part of the item list. The keyboard should
+                  // only appear once the user actually taps into the
+                  // search field inside the opened overlay.
+                  _showOverlay();
+                }
+              },
+              behavior: HitTestBehavior.opaque,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _selectedValues.isEmpty
+                        ? Text(
+                            widget.hint,
+                            style: TextStyle(
+                              fontSize: widget.hintFontSize ?? 14.sp,
+                              color: widget.hintTextColor ?? Colors.grey,
+                              fontWeight: widget.hintFontWeight,
+                            ),
+                          )
+                        : widget.maxSelection == 1
+                            ? Text(
+                                _getLabelForValue(_selectedValues.first),
+                                style: TextStyle(fontSize: 14.sp),
+                                overflow: TextOverflow.ellipsis,
+                              )
+                            : Wrap(
+                                spacing: chipSpacing,
+                                runSpacing: chipRunSpacing,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  ..._selectedValues
+                                      .take(widget.maxVisibleChips)
+                                      .map((value) {
+                                    return InputChip(
+                                      label: Text(
+                                        _getLabelForValue(value),
+                                        style: chipDecor?.labelStyle ??
+                                            TextStyle(fontSize: 12.sp),
+                                      ),
+                                      backgroundColor:
+                                          chipDecor?.backgroundColor,
+                                      deleteIconColor:
+                                          chipDecor?.deleteIconColor,
+                                      deleteIcon: Icon(Icons.close, size: 14.w),
+                                      onDeleted: () => _removeValue(value),
+                                      side: chipDecor?.borderSide ??
+                                          const BorderSide(
+                                            color: Colors.transparent,
+                                          ),
+                                      visualDensity: VisualDensity.compact,
+                                      padding:
+                                          chipDecor?.padding ?? EdgeInsets.zero,
+                                      labelPadding: const EdgeInsets.only(
+                                        left: 6,
+                                        right: 2,
+                                      ),
+                                      shape: chipDecor?.borderRadius != null
+                                          ? RoundedRectangleBorder(
+                                              borderRadius:
+                                                  chipDecor!.borderRadius!,
+                                            )
+                                          : null,
+                                      materialTapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    );
+                                  }),
+                                  if (_selectedValues.length >
+                                      widget.maxVisibleChips)
+                                    GestureDetector(
+                                      onTap: () {
+                                        _showOverlay();
+                                      },
+                                      child: Chip(
                                         label: Text(
-                                          _getLabelForValue(value),
+                                          '+${_selectedValues.length - widget.maxVisibleChips} more',
                                           style: chipDecor?.labelStyle ??
                                               TextStyle(fontSize: 12.sp),
                                         ),
                                         backgroundColor:
                                             chipDecor?.backgroundColor,
-                                        deleteIconColor:
-                                            chipDecor?.deleteIconColor,
-                                        deleteIcon:
-                                            Icon(Icons.close, size: 14.w),
-                                        onDeleted: () => _removeValue(value),
-                                        side: BorderSide(
-                                            color: Colors.transparent),
+                                        side: chipDecor?.borderSide ??
+                                            const BorderSide(
+                                              color: Colors.transparent,
+                                            ),
                                         visualDensity: VisualDensity.compact,
                                         padding: chipDecor?.padding ??
                                             EdgeInsets.zero,
-                                        labelPadding: const EdgeInsets.only(
-                                          left: 6,
-                                          right: 2,
-                                        ),
-                                        shape: chipDecor?.borderRadius != null
-                                            ? RoundedRectangleBorder(
-                                                borderRadius:
-                                                    chipDecor!.borderRadius!,
-                                              )
-                                            : null,
                                         materialTapTargetSize:
                                             MaterialTapTargetSize.shrinkWrap,
-                                      );
-                                    }),
-                                    if (_selectedValues.length >
-                                        widget.maxVisibleChips)
-                                      GestureDetector(
-                                        onTap: () {
-                                          _showOverlay();
-                                          _focusNode.requestFocus();
-                                        },
-                                        child: Chip(
-                                          label: Text(
-                                            '+${_selectedValues.length - widget.maxVisibleChips} more',
-                                            style: chipDecor?.labelStyle ??
-                                                TextStyle(fontSize: 12.sp),
-                                          ),
-                                          backgroundColor:
-                                              chipDecor?.backgroundColor,
-                                          side: BorderSide(
-                                              color: Colors.transparent),
-                                          visualDensity: VisualDensity.compact,
-                                          padding: chipDecor?.padding ??
-                                              EdgeInsets.zero,
-                                          materialTapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                        ),
                                       ),
-                                  ],
-                                ),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (widget.maxSelection == 1 &&
-                            _selectedValues.isNotEmpty)
-                          GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                _selectedValues.clear();
-                              });
-                              widget.onSelectionChanged?.call([]);
-                              _updateOverlay();
-                            },
-                            child: Icon(
-                              Icons.close,
-                              size: 18.w,
-                              color: Colors.grey[600],
-                            ),
-                          )
-                        else if (_selectedValues.length > 1)
-                          GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                _selectedValues.clear();
-                              });
-                              widget.onSelectionChanged?.call([]);
-                              _updateOverlay();
-                            },
-                            child: Text(
-                              'Clear All',
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                color: Colors.grey[600],
+                                    ),
+                                ],
                               ),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (widget.maxSelection == 1 &&
+                          _selectedValues.isNotEmpty)
+                        GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _selectedValues.clear();
+                            });
+                            widget.onSelectionChanged?.call([]);
+                            _updateOverlay();
+                          },
+                          child: Icon(
+                            Icons.close,
+                            size: 18.w,
+                            color: Colors.grey[600],
+                          ),
+                        )
+                      else if (_selectedValues.length > 1)
+                        GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _selectedValues.clear();
+                            });
+                            widget.onSelectionChanged?.call([]);
+                            _updateOverlay();
+                          },
+                          child: Text(
+                            'Clear All',
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              color: widget.iconColor ?? Colors.grey[600],
                             ),
                           ),
-                        Icon(
-                          _isOpen
-                              ? Icons.keyboard_arrow_up
-                              : Icons.keyboard_arrow_down,
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      Icon(
+                        _isOpen
+                            ? (widget.iconExpanded ?? Icons.keyboard_arrow_up)
+                            : (widget.icon ?? Icons.keyboard_arrow_down),
+                        color: widget.iconColor,
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
+        ),
       ],
     );
   }

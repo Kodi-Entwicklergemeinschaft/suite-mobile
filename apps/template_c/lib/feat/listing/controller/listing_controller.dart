@@ -13,8 +13,8 @@ import 'package:template_c/feat/listing/state/listing_state.dart';
 /// Family key format: "{variant}" or "{variant}_{filterKey}" e.g. "content_slider_v2_heute"
 /// Each unique key gets its own provider instance with its own state and filter.
 /// Uses autoDispose so the controller is disposed when no longer used.
-final listingControllerProvider =
-    NotifierProvider.family<ListingController, ListingState, String>(
+final listingControllerProvider = NotifierProvider.autoDispose
+    .family<ListingController, ListingState, String>(
       (familyKey) => ListingController(familyKey),
     );
 
@@ -87,10 +87,15 @@ class ListingController extends Notifier<ListingState> {
 
   /// Re-fetch using the current filter (pull-to-refresh).
   /// Keeps existing items visible while fetching — no shimmer flash.
-  Future<void> refresh() async {
-    state = state.copyWith(isRefreshing: true);
+  Future<void> refresh() => refreshWithFilter(state.filter);
 
-    var filter = state.filter;
+  /// Re-fetch using [filter] (pull-to-refresh with a freshly-fetched filter,
+  /// e.g. from a re-loaded home config). Same no-shimmer behavior as
+  /// [refresh] — sets [isRefreshing] instead of flipping [stateConstant] to
+  /// loading, so existing items/header stay visible while fetching.
+  Future<void> refreshWithFilter(ListingFilterModel filter) async {
+    state = state.copyWith(isRefreshing: true, filter: filter);
+
     final pref = ref.read(preferenceManagerProvider);
     filter = injectDeviceValues(filter, pref);
 

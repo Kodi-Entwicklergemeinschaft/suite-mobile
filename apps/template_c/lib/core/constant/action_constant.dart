@@ -11,6 +11,9 @@ enum ActionConstant {
   const ActionConstant(this.name);
 
   static ActionConstant? fromName(String? name) {
-    return ActionConstant.values.firstWhere((element) => element.name == name);
+    for (final element in ActionConstant.values) {
+      if (element.name == name) return element;
+    }
+    return null;
   }
 }

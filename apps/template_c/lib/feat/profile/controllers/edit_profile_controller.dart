@@ -81,7 +81,10 @@ class EditProfileNotifier extends Notifier<EditProfileState> {
 
   //  Deletes the current avatar. Returns false and sets error on failure.
   Future<bool> _deletePendingAvatar() async {
-    final currentAvatarUrl = ref.read(profileControllerProvider).data?.avatarUrl;
+    final currentAvatarUrl = ref
+        .read(profileControllerProvider)
+        .data
+        ?.avatarUrl;
 
     if (currentAvatarUrl == null || currentAvatarUrl.isEmpty) return true;
 

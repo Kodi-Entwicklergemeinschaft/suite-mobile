@@ -1,112 +1,57 @@
+import 'package:common_components/common_components.dart';
+
+/// Template C's adapter over the shared [Validators] in common_components.
+///
+/// The rules live in common_components so every template validates the
+/// same way; this class only maps each [ValidationError] to template C's
+/// translation keys, which the screens pass through `.tr`.
 class ValidationHelper {
-  static String? validateEmail(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'error_field_required';
-    }
-    final emailRegex = RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9._-]*@[a-zA-Z0-9][a-zA-Z0-9.-]*\.[a-zA-Z]{2,}$');
-    if (!emailRegex.hasMatch(value.trim())) {
-      return 'error_invalid_email';
-    }
-    return null;
-  }
+  ValidationHelper._();
 
-  // Password validation (min 6 chars, no spaces)
-  static String? validatePassword(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'error_field_required';
-    }
-    if (value.length < 8) {
-      return 'error_password_too_short';
-    }
-    if (value.contains(' ')) {
-      return 'error_password_no_spaces';
-    }
-    return null;
-  }
+  static String? validateEmail(String? value) =>
+      messageKey(Validators.email(value));
 
-  // Username validation (6-15 chars, lowercase + numbers + underscore only, no spaces, no uppercase)
-  static String? validateUsername(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'error_field_required';
-    }
-    if (value.length < 6) {
-      return 'error_username_too_short';
-    }
-    if (value.length > 15) {
-      return 'error_username_too_long';
-    }
-    if (value.contains(' ')) {
-      return 'error_username_no_spaces';
-    }
-    // Only allows lowercase letters, numbers, and underscores for the entire string
-    final usernameRegex = RegExp(r'^[a-z0-9_]+$');
-    if (!usernameRegex.hasMatch(value)) {
-      return 'error_username_lowercase_only';
-    }
-    return null;
-  }
+  /// New password (sign-up, change password), checked exactly as typed.
+  /// Not for sign-in: use [validateField] there, since existing passwords
+  /// may predate these rules.
+  static String? validatePassword(String? value) =>
+      messageKey(Validators.password(value));
 
-  // Confirm password matching
-  static String? validateConfirmPassword(String? value, String? password) {
-    if (value == null || value.trim().isEmpty) {
-      return 'error_field_required';
-    }
-    if (value != password) {
-      return 'error_passwords_dont_match';
-    }
-    return null;
-  }
+  static String? validateUsername(String? value) =>
+      messageKey(Validators.username(value));
 
-  // Generic field validation (non-empty)
-  static String? validateField(String? value, {String? fieldName}) {
-    if (value == null || value.trim().isEmpty) {
-      return 'error_field_required';
-    }
-    return null;
-  }
+  static String? validateConfirmPassword(String? value, String? password) =>
+      messageKey(Validators.confirmPassword(value, password));
 
-  // Name validation (letters, spaces, hyphens, apostrophes, periods only)
-  static String? validateName(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'error_field_required';
-    }
-    final nameRegex = RegExp(r"^[a-zA-Z\s\-'.]+$");
-    if (!nameRegex.hasMatch(value.trim())) {
-      return 'error_invalid_name';
-    }
-    return null;
-  }
+  /// Generic non-empty check.
+  static String? validateField(String? value, {String? fieldName}) =>
+      messageKey(Validators.required(value));
 
-  // Phone number validation (digits and common separators: space, dash, parentheses, +)
-  static String? validatePhoneNumber(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'error_field_required';
-    }
-    // Remove common separators for validation
-    final cleanedPhone = value.replaceAll(RegExp(r'[\s\-().]'), '');
-    // Check if cleaned phone contains only digits and optional leading +
-    final phoneRegex = RegExp(r'^\+?[0-9]+$');
-    if (!phoneRegex.hasMatch(cleanedPhone)) {
-      return 'error_invalid_phone';
-    }
-    return null;
-  }
+  static String? validateName(String? value) =>
+      messageKey(Validators.name(value));
 
-  static String? validateWebsite(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return null;
-    }
-    final trimmed = value.trim();
-    final normalized = trimmed.startsWith(RegExp(r'https?://'))
-        ? trimmed
-        : 'https://$trimmed';
-    final websiteRegex = RegExp(
-      r'^https?:\/\/(www\.)?[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}(\/\S*)?$',
-    );
-    if (!websiteRegex.hasMatch(normalized)) {
-      return 'error_invalid_website';
-    }
-    return null;
-  }
-  
+  static String? validatePhoneNumber(String? value) =>
+      messageKey(Validators.phone(value));
+
+  static String? validateWebsite(String? value) =>
+      messageKey(Validators.website(value));
+
+  /// Template C's translation key for [error], or `null` when valid.
+  static String? messageKey(ValidationError? error) => switch (error) {
+    null => null,
+    ValidationError.required => 'error_field_required',
+    ValidationError.invalidEmail => 'error_invalid_email',
+    ValidationError.passwordHasSpaces => 'error_password_no_spaces',
+    ValidationError.passwordTooShort => 'error_password_too_short',
+    ValidationError.passwordTooLong => 'error_password_too_long',
+    ValidationError.passwordTooWeak => 'error_password_too_weak',
+    ValidationError.passwordsDontMatch => 'error_passwords_dont_match',
+    ValidationError.usernameTooShort => 'error_username_too_short',
+    ValidationError.usernameTooLong => 'error_username_too_long',
+    ValidationError.usernameHasSpaces => 'error_username_no_spaces',
+    ValidationError.usernameInvalidChars => 'error_username_lowercase_only',
+    ValidationError.invalidName => 'error_invalid_name',
+    ValidationError.invalidPhone => 'error_invalid_phone',
+    ValidationError.invalidWebsite => 'error_invalid_website',
+  };
 }

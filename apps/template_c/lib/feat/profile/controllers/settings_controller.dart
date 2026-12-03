@@ -29,4 +29,5 @@ class SettingsController extends Notifier<SettingsState> {
 
 final settingsControllerProvider =
     NotifierProvider<SettingsController, SettingsState>(
-        () => SettingsController());
+      () => SettingsController(),
+    );

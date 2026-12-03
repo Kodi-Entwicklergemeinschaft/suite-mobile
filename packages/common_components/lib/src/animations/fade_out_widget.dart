@@ -31,9 +31,10 @@ class _FadeOutWidgetState extends State<FadeOutWidget>
       vsync: this,
     );
 
-    _animation = Tween<double>(begin: 1.0, end: widget.targetOpacity).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _animation = Tween<double>(
+      begin: 1.0,
+      end: widget.targetOpacity,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
     Future.delayed(widget.startDelay, () {
       if (mounted) {
@@ -50,9 +51,6 @@ class _FadeOutWidgetState extends State<FadeOutWidget>
 
   @override
   Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _animation,
-      child: widget.child,
-    );
+    return FadeTransition(opacity: _animation, child: widget.child);
   }
 }

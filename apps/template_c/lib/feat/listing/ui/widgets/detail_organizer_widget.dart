@@ -6,9 +6,11 @@ import 'package:locale/localizations.dart';
 import 'package:theme/theme.dart';
 import 'package:template_c/core/utils/template_c_colors.dart';
 import 'package:template_c/core/utils/listing_utils.dart';
-import 'package:template_c/feat/fav/presentation/organizer_detail_screen.dart';
 import 'package:template_c/feat/organizer/data/models/organizer_model.dart';
 import 'package:template_c/feat/organizer/controller/organizer_follow_toggle_controller.dart';
+import 'package:go_router/go_router.dart';
+import 'package:template_c/router/route_constant.dart';
+import 'package:template_c/feat/organizer/params/organizer_detail_route_params.dart';
 
 class DetailOrganizerWidget extends BaseStatefulWidget {
   final OrganizerModel organizer;
@@ -29,7 +31,8 @@ class DetailOrganizerWidget extends BaseStatefulWidget {
       _DetailOrganizerWidgetState();
 }
 
-class _DetailOrganizerWidgetState extends BaseStatefulWidgetState<DetailOrganizerWidget> {
+class _DetailOrganizerWidgetState
+    extends BaseStatefulWidgetState<DetailOrganizerWidget> {
   @override
   Widget build(BuildContext context) {
     final subscriptions = ref.watch(organizerSubscriptionsProvider);
@@ -38,36 +41,33 @@ class _DetailOrganizerWidgetState extends BaseStatefulWidgetState<DetailOrganize
         widget.organizer.displayName ?? widget.organizer.username ?? '';
     if (organizerName.isEmpty) return const SizedBox.shrink();
 
-    final _subscribed = subscriptions[organizerId] ?? widget.organizer.isFollowing ?? false;
+    final _subscribed =
+        subscriptions[organizerId] ?? widget.organizer.isFollowing ?? false;
 
     final initials = nameInitials(organizerName);
     final theme = Theme.of(context);
     final appColors = ref.watch(appThemeProvider).colors;
-    final isDark = theme.brightness == Brightness.dark;
-    final textColor = appColors.getTextColor(isDark);
     final primaryColor = appColors.primary;
     final dividerColor = theme.dividerTheme.color ?? theme.dividerColor;
     final logoUrl = widget.organizer.avatar;
     final hasLogo = logoUrl != null && logoUrl.isNotEmpty;
-    final summary = widget.organizer.summary ?? widget.organizer.username;
+    final summary = widget.organizer.summary;
     final organizerTap =
         widget.onOrganizerTap ??
         (organizerId?.isNotEmpty == true
-            ? () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => OrganizerDetailScreen(
-                    id: organizerId!,
-                    name: organizerName,
-                    category: summary,
-                    logoUrl: logoUrl,
-                    initiallySubscribed: _subscribed,
-                  ),
-                ),
+            ? () => context.pushNamed(
+                RouteConstant.organizerDetail.name,
+                queryParameters: OrganizerDetailRouteParams(
+                  id: organizerId!,
+                  name: organizerName,
+                  category: summary,
+                  logoUrl: logoUrl,
+                  initiallySubscribed: _subscribed,
+                ).toQuery(),
               )
             : null);
 
-    return Padding(
+    return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,7 +78,7 @@ class _DetailOrganizerWidgetState extends BaseStatefulWidgetState<DetailOrganize
           ),
           SizedBox(height: 16.h),
           Container(
-            padding: EdgeInsets.all(16.w),
+            padding: EdgeInsets.all(24.w),
             decoration: BoxDecoration(
               color: context.templateColors.surfaceBg,
               borderRadius: BorderRadius.circular(20.r),
@@ -91,95 +91,103 @@ class _DetailOrganizerWidgetState extends BaseStatefulWidgetState<DetailOrganize
                 ),
               ],
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: GestureDetector(
-                    onTap: organizerTap,
-                    behavior: HitTestBehavior.opaque,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 64.w,
-                          height: 64.w,
-                          decoration: BoxDecoration(
-                            color: context.templateColors.chipBg,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: dividerColor, width: 1.w),
-                          ),
-                          child: ClipOval(
-                            child: hasLogo
-                                ? CommonImage(
-                                    imagePath: logoUrl!,
-                                    fit: BoxFit.cover,
-                                  )
-                                : Center(
-                                    child: CommonText(
-                                      titleText: initials.isEmpty
-                                          ? organizerName[0].toUpperCase()
-                                          : initials,
-                                      textStyle: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 18.sp,
-                                      ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    GestureDetector(
+                      onTap: organizerTap,
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        width: 64.w,
+                        height: 64.w,
+                        decoration: BoxDecoration(
+                          color: context.templateColors.chipBg,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: dividerColor, width: 1.w),
+                        ),
+                        child: ClipOval(
+                          child: hasLogo
+                              ? CommonImage(
+                                  imagePath: logoUrl!,
+                                  fit: BoxFit.cover,
+                                )
+                              : Center(
+                                  child: CommonText(
+                                    titleText: initials.isEmpty
+                                        ? organizerName[0].toUpperCase()
+                                        : initials,
+                                    textStyle: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 18.sp,
                                     ),
                                   ),
-                          ),
-                        ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              CommonText(
-                                titleText: organizerName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textStyle: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 14.sp,
-                                  color: textColor,
                                 ),
-                              ),
-                              if (summary?.isNotEmpty == true) ...[
-                                SizedBox(height: 4.h),
-                                CommonText(
-                                  titleText: summary ?? '',
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  textStyle: TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 13.sp,
-                                    color: theme
-                                        .extension<AppTextColors>()!
-                                        .inverse,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ),
-                SizedBox(width: 12.w),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+                    const Spacer(),
                     CommonText(
                       titleText: _subscribed
                           ? 'organizer_subscribed'.tr
                           : 'listing_detail_organizer_subscribe'.tr,
+                      textAlign: TextAlign.center,
                       textStyle: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 14.sp,
-                        color: textColor,
+                        height: 1.0,
+                        letterSpacing: 0.02,
                       ),
                     ),
-                    SizedBox(height: 12.h),
+                  ],
+                ),
+                SizedBox(height: 12.h),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          GestureDetector(
+                            onTap: organizerTap,
+                            behavior: HitTestBehavior.opaque,
+                            child: CommonText(
+                              titleText: organizerName,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textStyle: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14.sp,
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+
+                          // SizedBox(height: 4.h),
+                          // generic heading for oganizer.
+                          if (summary?.isNotEmpty == true)
+                            GestureDetector(
+                              onTap: organizerTap,
+                              behavior: HitTestBehavior.opaque,
+                              child: CommonText(
+                                titleText: summary ?? '',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                textStyle: TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 12.sp,
+                                  // color: theme.extension<AppTextColors>()!.inverse,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
                     CommonSwitchToggle(
                       value: _subscribed,
                       onChanged: (val) async {

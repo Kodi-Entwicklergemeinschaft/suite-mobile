@@ -4,11 +4,14 @@ import 'package:common_components/common_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:template_c/core/constant/state_constant.dart';
+import 'package:template_c/core/utils/listing_utils.dart';
 import 'package:template_c/feat/home/widgets/listing/listing_item_card.dart';
 import 'package:template_c/feat/home/widgets/listing/listing_loading.dart';
+import 'package:template_c/core/widgets/app_back_button.dart';
+import 'package:template_c/core/widgets/template_c_loader.dart';
 import 'package:template_c/feat/listing/controller/listing_screen_controller.dart';
+import 'package:template_c/feat/listing/data/models/listing_model.dart';
 import 'package:template_c/feat/listing/params/listing_screen_params.dart';
 import 'package:template_c/router/route_constant.dart';
 
@@ -63,8 +66,8 @@ class _ListingScreenState extends BaseStatefulWidgetState<ListingScreen> {
     }
   }
 
-  Widget _buildCard(item) {
-    void onTap() => _onCardTap(item.id);
+  Widget _buildCard(ListingModel item) {
+    void onTap() => _onCardTap(item);
 
     void onFavTap() {
       final ctrl = ref.read(
@@ -96,13 +99,8 @@ class _ListingScreenState extends BaseStatefulWidgetState<ListingScreen> {
     }
   }
 
-  void _onCardTap(String? id) {
-    if (id == null || id.isEmpty) return;
-    context.pushNamed(
-      RouteConstant.listingDetail.name,
-      pathParameters: {'id': id},
-      queryParameters: {'familyKey': widget.params.familyKey},
-    );
+  void _onCardTap(ListingModel item) {
+    openListingDetail(context, ref, item, familyKey: widget.params.familyKey);
   }
 
   @override
@@ -111,20 +109,30 @@ class _ListingScreenState extends BaseStatefulWidgetState<ListingScreen> {
       listingScreenControllerProvider(widget.params.familyKey),
     );
 
-    return Scaffold(
-      appBar: CommonAppBar(
-        title: widget.params.screenTitle,
-        titleTextStyle: TextStyle(
+    return Scaffold(appBar: _buildAppBar(context), body: _buildBody(state));
+  }
+
+  PreferredSizeWidget _buildAppBar(BuildContext context) {
+    return AppBar(
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      automaticallyImplyLeading: false,
+      titleSpacing: 18.w,
+      centerTitle: true,
+      leadingWidth: 40.w,
+      leading: const AppBackButton(),
+      title: CommonText(
+        titleText: widget.params.screenTitle,
+        textStyle: TextStyle(
           fontWeight: FontWeight.w700,
           fontSize: 16.sp,
           color: Theme.of(context).textTheme.bodyLarge?.color,
         ),
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, thickness: 1),
-        ),
       ),
-      body: _buildBody(state),
+      bottom: const PreferredSize(
+        preferredSize: Size.fromHeight(1),
+        child: Divider(height: 1, thickness: 1),
+      ),
     );
   }
 
@@ -172,7 +180,7 @@ class _ListingScreenState extends BaseStatefulWidgetState<ListingScreen> {
           if (index == state.items.length) {
             return const Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(child: TemplateCLoader(compact: true)),
             );
           }
           final item = state.items[index];

@@ -34,14 +34,14 @@ class OrganizerModel extends BaseModel<OrganizerModel> {
 
   @override
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'username': username,
-        'displayName': displayName,
-        'avatar': avatar,
-        'summary': summary,
-        'isFollowing': isFollowing,
-        'followerCount': followerCount,
-      };
+    'id': id,
+    'username': username,
+    'displayName': displayName,
+    'avatar': avatar,
+    'summary': summary,
+    'isFollowing': isFollowing,
+    'followerCount': followerCount,
+  };
 
   OrganizerModel copyWith({
     String? id,
@@ -51,14 +51,13 @@ class OrganizerModel extends BaseModel<OrganizerModel> {
     String? summary,
     bool? isFollowing,
     int? followerCount,
-  }) =>
-      OrganizerModel(
-        id: id ?? this.id,
-        username: username ?? this.username,
-        displayName: displayName ?? this.displayName,
-        avatar: avatar ?? this.avatar,
-        summary: summary ?? this.summary,
-        isFollowing: isFollowing ?? this.isFollowing,
-        followerCount: followerCount ?? this.followerCount,
-      );
+  }) => OrganizerModel(
+    id: id ?? this.id,
+    username: username ?? this.username,
+    displayName: displayName ?? this.displayName,
+    avatar: avatar ?? this.avatar,
+    summary: summary ?? this.summary,
+    isFollowing: isFollowing ?? this.isFollowing,
+    followerCount: followerCount ?? this.followerCount,
+  );
 }

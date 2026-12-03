@@ -70,7 +70,7 @@ class HomeAppBar extends BaseStatelessWidget implements PreferredSizeWidget {
       actions: [
         if (AppBarActions.isPoiIncluded) ...[
           GestureDetector(
-            onTap: (){
+            onTap: () {
               context.pushNamed(AppBarActions.poiRoute);
             },
             child: SvgPicture.asset(

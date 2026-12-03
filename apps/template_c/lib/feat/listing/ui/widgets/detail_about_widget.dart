@@ -20,7 +20,7 @@ class DetailAboutWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CommonText(
-            titleText: 'Über das Event',
+            titleText: 'listing_detail_about_title'.tr,
             textStyle: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 18.sp,
@@ -39,7 +39,10 @@ class DetailAboutWidget extends StatelessWidget {
               htmlContent: text,
               showMoreText: 'home_show_more'.tr,
               showLessText: 'home_show_less'.tr,
-              showMoreColor:  Colors.black,
+              showMoreColor: Colors.black,
+              showMoreDecoration: TextDecoration.underline,
+              linkColor: Colors.black,
+              linkDecoration: TextDecoration.underline,
             ),
           ),
         ],

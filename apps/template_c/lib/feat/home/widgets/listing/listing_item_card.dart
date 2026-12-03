@@ -5,10 +5,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:locale/localizations.dart';
 import 'package:template_c/core/utils/template_c_colors.dart';
+import 'package:template_c/core/widgets/address_text.dart';
 import 'package:template_c/core/widgets/date_badge.dart';
 import 'package:template_c/core/widgets/favorite_button.dart';
 import 'package:template_c/core/utils/listing_utils.dart';
 import 'package:template_c/feat/home/widgets/listing/listing_card_shells.dart';
+import 'package:template_c/feat/home/widgets/listing/listing_more_links.dart';
 import 'package:template_c/feat/listing/controller/listing_controller.dart';
 import 'package:template_c/feat/listing/data/models/listing_model.dart';
 import 'package:template_c/feat/listing/ui/widgets/listing_image_carousel.dart';
@@ -21,6 +23,12 @@ class ListingItemCard extends BaseStatelessWidget {
   final String familyKey;
   final VoidCallback? onTap;
   final VoidCallback? onFavoriteTap;
+
+  /// The day currently being viewed/queried (e.g. "today", "tomorrow", or a
+  /// specific day-tab date) — used to advance the date badge across a
+  /// multi-day event's span. Defaults to [DateTime.now] for callers with no
+  /// day-specific screen context (search, favorites, generic feeds).
+  final DateTime? referenceDate;
   final ListingCardVariant _variant;
 
   const ListingItemCard({
@@ -29,6 +37,7 @@ class ListingItemCard extends BaseStatelessWidget {
     this.familyKey = '',
     this.onTap,
     this.onFavoriteTap,
+    this.referenceDate,
   }) : _variant = ListingCardVariant.standard;
 
   const ListingItemCard.highlight({
@@ -37,6 +46,7 @@ class ListingItemCard extends BaseStatelessWidget {
     this.familyKey = '',
     this.onTap,
   }) : onFavoriteTap = null,
+       referenceDate = null,
        _variant = ListingCardVariant.highlight;
 
   const ListingItemCard.subcategory({
@@ -45,16 +55,19 @@ class ListingItemCard extends BaseStatelessWidget {
     this.onTap,
   }) : familyKey = '',
        onFavoriteTap = null,
+       referenceDate = null,
        _variant = ListingCardVariant.subcategory;
 
   const ListingItemCard.moreDates({super.key, required this.model, this.onTap})
     : familyKey = '',
       onFavoriteTap = null,
+      referenceDate = null,
       _variant = ListingCardVariant.moreDates;
 
   const ListingItemCard.compact({super.key, required this.model, this.onTap})
     : familyKey = '',
       onFavoriteTap = null,
+      referenceDate = null,
       _variant = ListingCardVariant.compact;
 
   @override
@@ -81,26 +94,34 @@ class ListingItemCard extends BaseStatelessWidget {
       }
     }
 
+    void onMoreTap(String key) => openListingMore(context, ref, model, key);
+
+    // No tap feedback on cards the backend marks as not tappable.
+    final cardTap = model.isCardTappable ? onTap : null;
+
     if (_variant == ListingCardVariant.subcategory) {
-      return _CompactCard(model: model, onTap: onTap);
+      return _CompactCard(model: model, onTap: cardTap, onMoreTap: onMoreTap);
     }
     if (_variant == ListingCardVariant.moreDates) {
-      return _CompactVerticalCard(model: model, onTap: onTap);
+      return _CompactVerticalCard(model: model, onTap: cardTap);
     }
     if (_variant == ListingCardVariant.highlight) {
-      return _HighlightCard(model: model, onTap: onTap, onFavTap: onFavTap);
+      return _HighlightCard(model: model, onTap: cardTap, onFavTap: onFavTap);
     }
     if (_variant == ListingCardVariant.compact) {
-      return _SearchCard(model: model, onTap: onTap);
+      return _SearchCard(model: model, onTap: cardTap, onMoreTap: onMoreTap);
     }
 
-    final badgeDate = resolvedBadgeDate(model);
+    final badgeDate = resolvedBadgeDate(
+      model,
+      referenceDate: referenceDate ?? DateTime.now(),
+    );
     final imageUrls = model.resolvedImageUrl != null
         ? [model.resolvedImageUrl!]
         : <String>[];
 
     return StandardCardShell(
-      onTap: onTap,
+      onTap: cardTap,
       imageWidget: ListingImageCarousel(
         imageUrls: imageUrls,
         categoryFallbackImage: model.imageFallback,
@@ -111,8 +132,9 @@ class ListingItemCard extends BaseStatelessWidget {
         borderRadius: 8,
         badgeBorderRadius: 4,
         onFavoriteTap: onFavTap,
+        showGradientOverlay: false,
       ),
-      infoSection: _CardInfoSection(model: model),
+      infoSection: _CardInfoSection(model: model, onMoreTap: onMoreTap),
     );
   }
 }
@@ -124,16 +146,28 @@ class ListingItemCard extends BaseStatelessWidget {
 class _CompactCard extends StatelessWidget {
   final ListingModel model;
   final VoidCallback? onTap;
+  final void Function(String key)? onMoreTap;
 
-  const _CompactCard({required this.model, this.onTap});
+  const _CompactCard({required this.model, this.onTap, this.onMoreTap});
 
   @override
   Widget build(BuildContext context) {
     final title = model.title ?? '';
     final dateRange = getDateRange(model) ?? '';
     final timeText = formatEventTime(model.eventStart, model.eventEnd);
-    final actionLabel = model.address ?? '';
+    final actionLabel = model.displayAddress ?? '';
+    final subcategoryTitle = model.subcategoryTitle ?? '';
+    final sourceLabel = model.metadataInfo?.sourceLabel;
 
+    // Construction sites / citizen participation: a subcategory line and
+    // secondary links replace the date, time and address lines.
+    final moreLinks = model.moreActions;
+    final hasMore = moreLinks.isNotEmpty && onMoreTap != null;
+
+    final iconTint = ColorFilter.mode(
+      Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black,
+      BlendMode.srcIn,
+    );
     return CompactCardShell(
       onTap: onTap,
       imageWidget: model.resolvedImageUrl != null
@@ -142,25 +176,48 @@ class _CompactCard extends StatelessWidget {
       contentColumn: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: hasMore
+            ? MainAxisAlignment.spaceBetween
+            : MainAxisAlignment.start,
         children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               CardTitleText(title),
               SizedBox(height: 4.h),
-              if (dateRange.isNotEmpty) ...[
-                CardSubtitleText(dateRange, maxLines: 1),
+              if (hasMore) ...[
+                if (subcategoryTitle.isNotEmpty)
+                  CardSubtitleText(subcategoryTitle, maxLines: 1),
+              ] else ...[
+                if (dateRange.isNotEmpty) ...[
+                  CardSubtitleText(dateRange, maxLines: 1),
+                ],
+                if (timeText.isNotEmpty) ...[
+                  SizedBox(height: 2.h),
+                  CardSubtitleText(timeText, maxLines: 1),
+                ],
               ],
-              if (timeText.isNotEmpty) ...[
+              // Credited data source, e.g. "Quelle: WVV Baustellenatlas" on
+              // construction sites. One line; drops trailing words
+              // ("Quelle: WVV") when it doesn't fit.
+              if (sourceLabel != null) ...[
                 SizedBox(height: 2.h),
-                CardSubtitleText(timeText, maxLines: 1),
+                CardSourceText(
+                  prefix: 'listing_source_prefix'.tr,
+                  label: sourceLabel,
+                ),
               ],
             ],
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              if (actionLabel.isNotEmpty)
+              if (hasMore)
+                Flexible(
+                  child: ListingMoreLinks(links: moreLinks, onTap: onMoreTap!),
+                )
+              else if (actionLabel.isNotEmpty)
                 Flexible(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -169,51 +226,49 @@ class _CompactCard extends StatelessWidget {
                         'assets/icons/map_pin_icon.svg',
                         width: 12.w,
                         height: 12.h,
-                        colorFilter: ColorFilter.mode(
-                          Theme.of(context).textTheme.bodyMedium?.color ??
-                              Colors.black,
-                          BlendMode.srcIn,
-                        ),
+                        colorFilter: iconTint,
                       ),
                       SizedBox(width: 4.w),
                       Flexible(
-                        child: CommonText(
-                          titleText: actionLabel,
+                        child: AddressText(
+                          meta: model.metadataInfo?.address,
+                          fallback: actionLabel,
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textStyle: TextStyle(
-                            fontWeight: FontWeight.w400,
-                            fontSize: 13.sp,
-                            letterSpacing: 0.26,
-                          ),
+                          letterSpacing: 0.26,
                         ),
                       ),
                     ],
                   ),
                 ),
-              if (formatBisDate(model.eventEnd).isNotEmpty)
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 8.4.w,
-                    vertical: 3.1.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Theme.of(
-                      context,
-                    ).dividerTheme.color?.withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(21.r),
-                  ),
-                  child: CommonText(
-                    titleText: formatBisDate(model.eventEnd),
-                    textStyle: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12.sp,
-                    ),
-                  ),
-                ),
+              _EndDatePill(eventEnd: model.eventEnd),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Until 12.05.26" pill shown bottom-right on cards that carry secondary
+/// links (construction sites, participation). Hidden without an end date.
+class _EndDatePill extends StatelessWidget {
+  final DateTime? eventEnd;
+
+  const _EndDatePill({required this.eventEnd});
+
+  @override
+  Widget build(BuildContext context) {
+    final label = formatBisDate(eventEnd);
+    if (label.isEmpty) return const SizedBox.shrink();
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8.4.w, vertical: 3.1.h),
+      decoration: BoxDecoration(
+        color: Theme.of(context).dividerTheme.color?.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(21.r),
+      ),
+      child: CommonText(
+        titleText: label,
+        textStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.sp),
       ),
     );
   }
@@ -377,11 +432,17 @@ class _PriceWidget extends StatelessWidget {
 
 class _CardInfoSection extends StatelessWidget {
   final ListingModel model;
+  final void Function(String key)? onMoreTap;
 
-  const _CardInfoSection({required this.model});
+  const _CardInfoSection({required this.model, this.onMoreTap});
 
   @override
   Widget build(BuildContext context) {
+    // Construction sites / citizen participation: secondary links sit opposite
+    // the title.
+    final moreLinks = model.moreActions;
+    final hasMore = moreLinks.isNotEmpty && onMoreTap != null;
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.w),
       child: Column(
@@ -400,9 +461,16 @@ class _CardInfoSection extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     fontSize: 17.sp,
                     letterSpacing: 0.34,
+                    color: context.isDarkMode
+                        ? TemplateCColors.textAndIconWhite
+                        : TemplateCColors.textDark,
                   ),
                 ),
               ),
+              if (hasMore) ...[
+                SizedBox(width: 10.w),
+                ListingMoreLinks(links: moreLinks, onTap: onMoreTap!),
+              ],
               SizedBox(width: 10.w),
               _PriceWidget(model: model),
             ],
@@ -431,17 +499,22 @@ class _CardInfoSection extends StatelessWidget {
               ),
             ),
           ],
+          // Credited data source on construction sites ("Quelle: WVV
+          // Baustellenatlas"); one line, same as the home slider card.
+          if (model.metadataInfo?.sourceLabel case final sourceLabel?) ...[
+            SizedBox(height: 2.h),
+            CardSourceText(
+              prefix: 'listing_source_prefix'.tr,
+              label: sourceLabel,
+            ),
+          ],
           SizedBox(height: 12.h),
-          if (model.address?.isNotEmpty == true)
-            CommonText(
-              titleText: model.address ?? '',
+          if (model.displayAddress?.isNotEmpty == true)
+            AddressText(
+              meta: model.metadataInfo?.address,
+              fallback: model.displayAddress ?? '',
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textStyle: TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 14.sp,
-                letterSpacing: 0.28,
-              ),
+              letterSpacing: 0.28,
             ),
         ],
       ),
@@ -456,21 +529,33 @@ class _CardInfoSection extends StatelessWidget {
 class _SearchCard extends StatelessWidget {
   final ListingModel model;
   final VoidCallback? onTap;
+  final void Function(String key)? onMoreTap;
 
-  const _SearchCard({required this.model, this.onTap});
+  const _SearchCard({required this.model, this.onTap, this.onMoreTap});
 
   @override
   Widget build(BuildContext context) {
     final title = model.title ?? '';
-    final dateText = getDateRange(model) ?? '';
-    final timeText = formatEventTime(model.eventStart, model.eventEnd);
 
-    final locationText = model.address ?? '';
+    // Construction sites / citizen participation: a subcategory line and
+    // secondary links replace the date, time and address lines.
+    final moreLinks = model.moreActions;
+    final hasMore = moreLinks.isNotEmpty && onMoreTap != null;
+
+    final dateText = hasMore
+        ? (model.subcategoryTitle ?? '')
+        : (getDateRange(model) ?? '');
+    final timeText = hasMore
+        ? ''
+        : formatEventTime(model.eventStart, model.eventEnd);
+
+    final locationText = model.displayAddress ?? '';
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.all(12.w),
+        constraints: BoxConstraints(minHeight: 112.h),
+        padding: EdgeInsets.all(8.w),
         decoration: BoxDecoration(
           color: context.templateColors.surfaceBg,
           borderRadius: BorderRadius.circular(16.r),
@@ -488,16 +573,16 @@ class _SearchCard extends StatelessWidget {
         ),
         child: IntrinsicHeight(
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Square image
               ClipRRect(
                 borderRadius: BorderRadius.circular(10.r),
                 child: SizedBox(
-                  width: 110.w,
-                  height: 110.w,
+                  width: 96.w,
+                  height: 96.w,
                   child: model.resolvedImageUrl != null
-                      ? buildListingImage(model, width: 110.w, height: 110.w)
+                      ? buildListingImage(model, width: 96.w, height: 96.w)
                       : Container(
                           color: Theme.of(context).colorScheme.surfaceContainer,
                         ),
@@ -508,72 +593,96 @@ class _SearchCard extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // Title row + price
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Expanded(
-                          child: CommonText(
-                            titleText: title,
+                        // Title row + price
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: CommonText(
+                                titleText: title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textStyle: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16.sp,
+                                  letterSpacing: 0.3,
+                                  color: context.isDarkMode
+                                      ? TemplateCColors.textAndIconWhite
+                                      : TemplateCColors.textDark,
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 6.w),
+                            _PriceWidget(model: model),
+                          ],
+                        ),
+                        SizedBox(height: 4.h),
+                        // Date range — primary color
+                        if (dateText.isNotEmpty)
+                          CommonText(
+                            titleText: dateText,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textStyle: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15.sp,
-                              letterSpacing: 0.3,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14.sp,
+                              letterSpacing: 0.26,
+                              color: TemplateCColors.subHeadingGrey,
                             ),
                           ),
-                        ),
-                        SizedBox(width: 6.w),
-                        _PriceWidget(model: model),
+                        // Time — below date
+                        if (timeText.isNotEmpty) ...[
+                          SizedBox(height: 2.h),
+                          CommonText(
+                            titleText: timeText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textStyle: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14.sp,
+                              letterSpacing: 0.26,
+                              color: TemplateCColors.subHeadingGrey,
+                            ),
+                          ),
+                        ],
+                        // Credited data source on construction sites, under
+                        // "Baustellen"; one line, same as the home slider.
+                        if (model.metadataInfo?.sourceLabel
+                            case final sourceLabel?) ...[
+                          SizedBox(height: 2.h),
+                          CardSourceText(
+                            prefix: 'listing_source_prefix'.tr,
+                            label: sourceLabel,
+                          ),
+                        ],
                       ],
                     ),
-                    SizedBox(height: 4.h),
-                    // Date range — primary color
-                    if (dateText.isNotEmpty)
-                      CommonText(
-                        titleText: dateText,
+                    // Venue · Address — pinned to the bottom of the card
+                    if (hasMore)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: ListingMoreLinks(
+                              links: moreLinks,
+                              onTap: onMoreTap!,
+                            ),
+                          ),
+                          _EndDatePill(eventEnd: model.eventEnd),
+                        ],
+                      )
+                    else if (locationText.isNotEmpty)
+                      AddressText(
+                        meta: model.metadataInfo?.address,
+                        fallback: locationText,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textStyle: TextStyle(
-                          fontWeight: FontWeight.w500,
-                          fontSize: 13.sp,
-                          letterSpacing: 0.26,
-                          color: TemplateCColors.subHeadingGrey,
-                        ),
-                      ),
-                    // Time — below date
-                    if (timeText.isNotEmpty) ...[
-                      SizedBox(height: 2.h),
-                      CommonText(
-                        titleText: timeText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textStyle: TextStyle(
-                          fontWeight: FontWeight.w500,
-                          fontSize: 13.sp,
-                          letterSpacing: 0.26,
-                          color: TemplateCColors.subHeadingGrey,
-                        ),
-                      ),
-                    ],
-                    SizedBox(height: 6.h),
-                    // Venue · Address
-                    if (locationText.isNotEmpty)
-                      CommonText(
-                        titleText: locationText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textStyle: TextStyle(
-                          fontWeight: FontWeight.w400,
-                          fontSize: 13.sp,
-                          letterSpacing: 0.26,
-                          color: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
-                        ),
+                        letterSpacing: 0.26,
                       ),
                   ],
                 ),
@@ -599,130 +708,141 @@ class _HighlightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final badgeDate = resolvedBadgeDate(model);
+    final badgeDate = resolvedBadgeDate(model, referenceDate: DateTime.now());
     final date = badgeDate?.day.toString() ?? '';
     final month = badgeDate != null ? monthAbbr(badgeDate.month) : '';
 
-    return Container(
-      width: 296.w,
-      height: 400.h,
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(
-          color: Theme.of(context).dividerTheme.color!,
-          width: 1.w,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0x14000000),
-            offset: Offset(0, 8.h),
-            blurRadius: 54.r,
+    // One tap target for the whole tile: the chip/title/category column sits
+    // above the image in the Stack and would otherwise swallow taps. The
+    // favourite button keeps its own tap (innermost gesture wins).
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        width: 296.w,
+        height: 400.h,
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(20.r),
+          border: Border.all(
+            color: Theme.of(context).dividerTheme.color!,
+            width: 1.w,
           ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20.r),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: GestureDetector(
-                onTap: onTap,
-                child: buildListingImage(model),
-              ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0x14000000),
+              offset: Offset(0, 8.h),
+              blurRadius: 54.r,
             ),
-            Positioned.fill(
-              child: IgnorePointer(
-                child: Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.transparent, Color(0xCC000000)],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20.r),
+          child: Stack(
+            children: [
+              Positioned.fill(child: buildListingImage(model)),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0x330B0F13), Color(0xFF0B0F13)],
+                        stops: [0.0, 0.8238],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            Positioned(
-              top: 12.h,
-              left: 12.w,
-              child: GestureDetector(
-                onTap: onTap,
+              // Positioned.fill(
+              //   child: IgnorePointer(
+              //     child: Container(color: const Color(0xFF0B0F13)),
+              //   ),
+              // ),
+              Positioned(
+                top: 12.h,
+                left: 12.w,
                 child: DateBadge(date: date, month: month),
               ),
-            ),
 
-            Positioned(
-              top: 247.h,
-              left: 0.5.w,
-              right: 0.5.w,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 10.w,
-                        vertical: 10.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.primary,
-                        borderRadius: BorderRadius.circular(100.r),
-                      ),
-                      child: CommonText(
-                        titleText: 'highlight_chip_label'.tr,
-                        textStyle: TextStyle(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w600,
-                          color: TemplateCColors.lightModeBackground,
-                          height: 1,
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10.w,
+                          vertical: 8.h,
                         ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    SizedBox(height: 6.h),
-                    CommonText(
-                      titleText: (model.title ?? '').toUpperCase(),
-                      textAlign: TextAlign.center,
-                      textStyle: context
-                          .templateColors
-                          .secondaryTextTheme
-                          ?.bodyMedium
-                          ?.copyWith(
-                            fontWeight: FontWeight.w400,
-                            fontSize: 42.sp,
-                            height: 1,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primary,
+                          borderRadius: BorderRadius.circular(100.r),
+                        ),
+                        child: CommonText(
+                          titleText: 'highlight_chip_label'.tr,
+                          textStyle: TextStyle(
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w600,
                             color: TemplateCColors.lightModeBackground,
-                            letterSpacing: 0.84,
                           ),
-                    ),
-                    SizedBox(height: 10.h),
-                    CommonText(
-                      titleText: model.summary ?? '',
-                      textAlign: TextAlign.center,
-                      textStyle: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: TemplateCColors.lightModeBackground,
-                        fontSize: 17.sp,
-                        letterSpacing: 0.34,
+                          textAlign: TextAlign.center,
+                        ),
                       ),
-                    ),
-                  ],
+                      12.verticalSpace,
+                      CommonText(
+                        maxLines: 2,
+                        titleText: (model.title ?? '').toUpperCase(),
+                        textAlign: TextAlign.center,
+                        textStyle: context
+                            .templateColors
+                            .secondaryTextTheme
+                            ?.bodyMedium
+                            ?.copyWith(
+                              fontWeight: FontWeight.w400,
+                              fontSize: 30.sp,
+                              height: 1,
+                              color: TemplateCColors.lightModeBackground,
+                              letterSpacing: 0.02,
+                            ),
+                      ),
+                      8.verticalSpace,
+                      if ((model.subcategoryTitle ?? '').isNotEmpty)
+                        CommonText(
+                          titleText: model.subcategoryTitle!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          textStyle: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: TemplateCColors.lightModeBackground,
+                            fontSize: 14.sp,
+                            letterSpacing: 0.02,
+                            height: 1,
+                          ),
+                        ),
+                      36.verticalSpace,
+                    ],
+                  ),
                 ),
               ),
-            ),
 
-            Positioned(
-              top: 12.h,
-              right: 12.w,
-              child: FavoriteButton(
-                isFavorite: model.isFavorite ?? false,
-                onTap: onFavTap,
+              Positioned(
+                top: 12.h,
+                right: 12.w,
+                child: FavoriteButton(
+                  isFavorite: model.isFavorite ?? false,
+                  onTap: onFavTap,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

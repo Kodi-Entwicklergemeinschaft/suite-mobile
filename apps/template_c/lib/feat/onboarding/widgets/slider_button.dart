@@ -39,32 +39,33 @@ class _SliderButtonState extends State<SliderButton> {
             : 353.w;
         final double trackHeight = height.h;
         final double horizontalPadding = padding.w;
-        final double innerWidth =
-            math.max(0, trackWidth - (horizontalPadding * 2));
-        final double innerHeight =
-            math.max(0, trackHeight - (horizontalPadding * 2));
+        final double innerWidth = math.max(
+          0,
+          trackWidth - (horizontalPadding * 2),
+        );
+        final double innerHeight = math.max(
+          0,
+          trackHeight - (horizontalPadding * 2),
+        );
         final double actualKnobSize = math.min(knobSize.w, innerHeight);
         final double maxDrag = math.max(0, innerWidth - actualKnobSize);
         final double effectivePosition = position.clamp(0.0, maxDrag);
         final double fillWidth = effectivePosition == 0
-          ? 0
-          : (effectivePosition + actualKnobSize / 2)
-          .clamp(0.0, innerWidth);
+            ? 0
+            : (effectivePosition + actualKnobSize / 2).clamp(0.0, innerWidth);
         final double fillHeight = fillWidth.clamp(0.0, actualKnobSize);
-        final Color fillColor =
-            Theme.of(context).colorScheme.secondary.withValues(alpha: 0.5);
+        final Color fillColor = Theme.of(
+          context,
+        ).colorScheme.secondary.withValues(alpha: 0.5);
 
         return Container(
           width: trackWidth,
           height: trackHeight,
           padding: EdgeInsets.all(horizontalPadding),
           decoration: BoxDecoration(
-            color : Colors.black45,
+            color: Colors.black45,
             borderRadius: BorderRadius.circular(48.r),
-            border: Border.all(
-              color: const Color(0x1AFFFFFF),
-              width: 1.w,
-            ),
+            border: Border.all(color: const Color(0x1AFFFFFF), width: 1.w),
           ),
           child: Stack(
             alignment: Alignment.centerLeft,
@@ -106,7 +107,6 @@ class _SliderButtonState extends State<SliderButton> {
                 ),
               ),
 
-
               /// Slider knob
               AnimatedPositioned(
                 duration: isDragging
@@ -143,14 +143,9 @@ class _SliderButtonState extends State<SliderButton> {
                   },
                   child: Container(
                     width: actualKnobSize,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                    ),
+                    decoration: const BoxDecoration(shape: BoxShape.circle),
                     child: Center(
-                      child: BadgeIconWidget(
-                        foregroundIconPath: widget.icon,
-                        
-                      ),
+                      child: BadgeIconWidget(foregroundIconPath: widget.icon),
                     ),
                   ),
                 ),

@@ -8,8 +8,8 @@ import 'package:template_c/feat/organizer/state/organizer_list_state.dart';
 
 final organizerListControllerProvider =
     NotifierProvider<OrganizerListController, OrganizerListState>(
-  OrganizerListController.new,
-);
+      OrganizerListController.new,
+    );
 
 class OrganizerListController extends Notifier<OrganizerListState> {
   GetOrganizersUseCase get _useCase => ref.read(getOrganizersUseCaseProvider);
@@ -22,41 +22,57 @@ class OrganizerListController extends Notifier<OrganizerListState> {
 
   Future<void> fetchOrganizers() => _fetchPage(1, replace: true);
 
+  Future<void> refetchOrganizersSilently() {
+    final loadedPages = state.currentPage > 0 ? state.currentPage : 1;
+    return _fetchPage(1, replace: true, silent: true, limit: loadedPages * 20);
+  }
+
   Future<void> loadMore() async {
     if (state.isLoadingMore || !state.hasMore) return;
     if (state.stateConstant == StateConstant.loading) return;
     await _fetchPage(state.currentPage + 1, replace: false);
   }
 
-  Future<void> _fetchPage(int page, {required bool replace}) async {
+  Future<void> _fetchPage(
+    int page, {
+    required bool replace,
+    bool silent = false,
+    int limit = 20,
+  }) async {
     if (replace) {
-      state = state.copyWith(
-        stateConstant: StateConstant.loading,
-        organizers: [],
-        currentPage: 0,
-        hasMore: false,
-      );
+      if (!silent) {
+        state = state.copyWith(
+          stateConstant: StateConstant.loading,
+          organizers: [],
+          currentPage: 0,
+          hasMore: false,
+        );
+      }
     } else {
       state = state.copyWith(isLoadingMore: true);
     }
 
-    final result = await _useCase.call(const NoParams(), page: page, limit: 20);
+    final result = await _useCase.call(
+      const NoParams(),
+      page: page,
+      limit: limit,
+    );
     if (!ref.mounted) return;
     result.fold(
-      (error) => state = state.copyWith(
-        stateConstant: StateConstant.error,
-        isLoadingMore: false,
-        message: error.toString(),
-      ),
+      (error) => state = silent
+          ? state
+          : state.copyWith(
+              stateConstant: StateConstant.error,
+              isLoadingMore: false,
+              message: error.toString(),
+            ),
       (response) {
         final incoming = response.items ?? [];
-        final merged = replace
-            ? incoming
-            : [...state.organizers, ...incoming];
+        final merged = replace ? incoming : [...state.organizers, ...incoming];
         state = state.copyWith(
           stateConstant: StateConstant.success,
           organizers: merged,
-          currentPage: page,
+          currentPage: silent ? state.currentPage : page,
           hasMore: response.hasNextPage,
           isLoadingMore: false,
           subscribedCount: response.subCount,
@@ -68,20 +84,26 @@ class OrganizerListController extends Notifier<OrganizerListState> {
             subs[org.id!] = org.isFollowing!;
           }
         }
-        ref.read(organizerSubscriptionsProvider.notifier).setSubscriptions(subs);
+        ref
+            .read(organizerSubscriptionsProvider.notifier)
+            .setSubscriptions(subs);
       },
     );
   }
 
-  Future<void> fetchRecommendations() async {
-    state = state.copyWith(recommendationsState: StateConstant.loading);
+  Future<void> fetchRecommendations({bool silent = false}) async {
+    if (!silent) {
+      state = state.copyWith(recommendationsState: StateConstant.loading);
+    }
     final result = await _recommendationsUseCase.call(const NoParams());
     if (!ref.mounted) return;
     result.fold(
-      (error) => state = state.copyWith(
-        recommendationsState: StateConstant.error,
-        recommendationsMessage: error.toString(),
-      ),
+      (error) => state = silent
+          ? state
+          : state.copyWith(
+              recommendationsState: StateConstant.error,
+              recommendationsMessage: error.toString(),
+            ),
       (response) {
         state = state.copyWith(
           recommendationsState: StateConstant.success,
@@ -94,7 +116,9 @@ class OrganizerListController extends Notifier<OrganizerListState> {
             subs[org.id!] = org.isFollowing!;
           }
         }
-        ref.read(organizerSubscriptionsProvider.notifier).setSubscriptions(subs);
+        ref
+            .read(organizerSubscriptionsProvider.notifier)
+            .setSubscriptions(subs);
       },
     );
   }

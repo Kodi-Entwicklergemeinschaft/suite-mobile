@@ -2,10 +2,7 @@ class AppFont {
   final String fontFamily;
   final String? secondaryFontFamily;
 
-  const AppFont({
-    required this.fontFamily,
-    this.secondaryFontFamily,
-  });
+  const AppFont({required this.fontFamily, this.secondaryFontFamily});
 
   factory AppFont.fromJson(Map<String, dynamic> json) {
     return AppFont(
@@ -22,7 +19,5 @@ class AppFont {
   }
 
   // Default fallback - Roboto is always available in google_fonts
-  static const defaultFont = AppFont(
-    fontFamily: 'Roboto',
-  );
+  static const defaultFont = AppFont(fontFamily: 'Roboto');
 }

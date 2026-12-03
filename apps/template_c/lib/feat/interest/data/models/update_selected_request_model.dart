@@ -4,8 +4,6 @@ class UpdateSelectedRequestModel {
   UpdateSelectedRequestModel({required this.subcategoryIds});
 
   Map<String, dynamic> toJson() {
-    return {
-      'subcategoryIds': subcategoryIds,
-    };
+    return {'subcategoryIds': subcategoryIds};
   }
 }

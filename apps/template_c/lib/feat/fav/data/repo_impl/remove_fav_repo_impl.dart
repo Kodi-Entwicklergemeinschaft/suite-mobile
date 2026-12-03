@@ -6,7 +6,8 @@ import 'package:template_c/feat/fav/data/service/remove_fav_service.dart';
 import 'package:template_c/feat/fav/domain/repo/remove_fav_repo.dart';
 
 final removeFavRepoImplProvider = Provider<RemoveFavRepo>(
-  (ref) => RemoveFavRepoImpl(removeFavService: ref.read(removeFavServiceProvider)),
+  (ref) =>
+      RemoveFavRepoImpl(removeFavService: ref.read(removeFavServiceProvider)),
 );
 
 class RemoveFavRepoImpl implements RemoveFavRepo {
@@ -22,4 +23,3 @@ class RemoveFavRepoImpl implements RemoveFavRepo {
     return result.fold((l) => Left(l), (r) => Right(r));
   }
 }
-

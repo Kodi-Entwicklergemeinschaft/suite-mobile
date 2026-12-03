@@ -195,7 +195,7 @@ class _TermsConditionsScreenState
                       checkBoxFillColor: Colors.white,
                       checkColor: Colors.white,
                       borderColor: Colors.white,
-                      iconColor: Colors.black,
+                      tickColor: Colors.black,
                     ),
                     SizedBox(height: 30.h),
                     AppButton(

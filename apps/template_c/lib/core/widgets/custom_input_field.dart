@@ -34,7 +34,7 @@ class CustomInputField extends StatelessWidget {
     this.autofillHints,
     this.onSubmitted,
     this.focusNode,
-    this.onChanged
+    this.onChanged,
   });
 
   @override
@@ -51,7 +51,9 @@ class CustomInputField extends StatelessWidget {
               CommonText(
                 titleText: labelTitle,
                 textStyle: TextStyle(
-                  color: Theme.of(context).brightness == Brightness.light ? Colors.black : Colors.white,
+                  color: Theme.of(context).brightness == Brightness.light
+                      ? Colors.black
+                      : Colors.white,
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w600,
                   height: 1.6,
@@ -98,7 +100,9 @@ class CustomInputField extends StatelessWidget {
           controller: controller,
           hintText: hintText,
           filled: true,
-          fillColor: Theme.of(context).brightness == Brightness.light ? const Color(0xFFF8F8F9) : TemplateCColors.darkModeBackground,
+          fillColor: Theme.of(context).brightness == Brightness.light
+              ? const Color(0xFFF8F8F9)
+              : TemplateCColors.darkModeBackground,
           borderRadius: 10,
 
           hintFontSize: 14.sp,

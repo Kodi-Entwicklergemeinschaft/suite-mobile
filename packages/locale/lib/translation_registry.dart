@@ -13,7 +13,9 @@ class TranslationRegistry {
   /// This merges with existing translations if any, allowing feature modules
   /// to add their own translations
   void registerTranslations(
-      String localeCode, Map<String, String> translations) {
+    String localeCode,
+    Map<String, String> translations,
+  ) {
     if (_translations.containsKey(localeCode)) {
       // Merge translations, with new translations taking precedence
       _translations[localeCode] = {

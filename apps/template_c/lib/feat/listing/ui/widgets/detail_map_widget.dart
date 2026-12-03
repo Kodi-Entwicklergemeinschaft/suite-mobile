@@ -1,10 +1,10 @@
 import 'package:common_components/common_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:locale/localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:template_c/feat/open_street_map/presentation/custom_name_map_marker.dart';
 
 class DetailMapWidget extends StatefulWidget {
   final double lat;
@@ -25,10 +25,13 @@ class DetailMapWidget extends StatefulWidget {
 class _DetailMapWidgetState extends State<DetailMapWidget> {
   final MapController _mapController = MapController();
 
+  void _openInMapsApp() {
+    openMapForCoordinates(widget.lat, widget.lng, label: widget.address);
+  }
+
   @override
   Widget build(BuildContext context) {
     final point = LatLng(widget.lat, widget.lng);
-    final markerName = widget.address.isNotEmpty ? widget.address : 'Event';
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -54,45 +57,58 @@ class _DetailMapWidgetState extends State<DetailMapWidget> {
           SizedBox(height: 16.h),
           ClipRRect(
             borderRadius: BorderRadius.circular(20.r),
-            child: SizedBox(
-              height: 400.h,
-              child: FlutterMap(
-                mapController: _mapController,
-                options: MapOptions(
-                  initialCenter: point,
-                  initialZoom: 15.0,
-                  interactionOptions: const InteractionOptions(
-                    flags: InteractiveFlag.none,
-                  ),
-                ),
-                children: [
-                  TileLayer(
-                    urlTemplate:
-                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'com.example.template_c',
-                    keepBuffer: 5,
-                    panBuffer: 3,
-                    tileBuilder: (context, tileWidget, tile) => AnimatedOpacity(
-                      opacity: tile.readyToDisplay ? 1.0 : 0.0,
-                      duration: const Duration(milliseconds: 300),
-                      child: tileWidget,
+            child: Stack(
+              children: [
+                SizedBox(
+                  height: 400.h,
+                  child: FlutterMap(
+                    mapController: _mapController,
+                    options: MapOptions(
+                      initialCenter: point,
+                      initialZoom: 16.0,
+                      interactionOptions: const InteractionOptions(
+                        flags: InteractiveFlag.none,
+                      ),
                     ),
-                  ),
-                  MarkerLayer(
-                    markers: [
-                      Marker(
-                        height: 60.h,
-                        width: 51.w,
-                        point: point,
-                        child: CustomNameMapMarker(
-                          name: markerName,
-                          backgroundColor: const Color(0xFF2A2A2A),
-                        ),
+                    children: [
+                      TileLayer(
+                        urlTemplate:
+                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        userAgentPackageName: 'com.example.template_c',
+                        keepBuffer: 5,
+                        panBuffer: 3,
+                        tileBuilder: (context, tileWidget, tile) =>
+                            AnimatedOpacity(
+                              opacity: tile.readyToDisplay ? 1.0 : 0.0,
+                              duration: const Duration(milliseconds: 300),
+                              child: tileWidget,
+                            ),
+                      ),
+                      MarkerLayer(
+                        markers: [
+                          Marker(
+                            height: 68.h,
+                            width: 51.w,
+                            point: point,
+                            alignment: Alignment.topCenter,
+                            child: SvgPicture.asset(
+                              'assets/svg/location_pin.svg',
+                              width: 51.w,
+                              height: 68.h,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+                Positioned.fill(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(onTap: _openInMapsApp),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

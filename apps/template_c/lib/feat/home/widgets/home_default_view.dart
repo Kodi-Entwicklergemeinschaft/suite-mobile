@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:locale/localizations.dart';
 import 'package:preference_manager/shared_pref.dart';
-import 'package:template_c/core/constant/common_enums.dart';
+import 'package:template_c/core/constant/state_constant.dart';
 import 'package:template_c/core/constant/storage_keys.dart';
 import 'package:template_c/core/utils/utility_methods.dart';
 import 'package:template_c/feat/handler/template_c_handler.dart';
@@ -16,7 +16,9 @@ import 'package:template_c/feat/home/data/models/home_config.dart';
 import 'package:template_c/feat/home/state/home_state.dart';
 import 'package:template_c/feat/home/widgets/banner_widget.dart';
 import 'package:template_c/feat/home/widgets/home_action_card.dart';
-import 'package:template_c/feat/home/widgets/listing/listing_widget.dart';
+import 'package:template_c/feat/home/widgets/listing/listing_family_key.dart';
+import 'package:template_c/feat/home/widgets/listing/listing_widget.dart'
+    show ListingWidget, kHideEmptySliders;
 import 'package:template_c/feat/listing/controller/listing_controller.dart';
 
 class HomeDefaultView extends BaseStatelessWidget {
@@ -31,82 +33,82 @@ class HomeDefaultView extends BaseStatelessWidget {
 
     final widgets = <Widget>[];
 
-    const int bannerInjectAfterIndex = 1; // inject after 2nd visible component
-    final banner = Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: HeadlineBannerWidget(onActionTap: () {}),
-    );
-
-    final isGuest =
-        pref.getStringOrEmpty(StorageKeys.authRole) == UserRole.guest.value;
-    final isBannerVisible =
-        isGuest && !(ref.watch(homeControllerProvider).isConfigLoading);
-
     HomeScreenConstant? prevVariant;
-    int visibleIndex = 0;
-    bool bannerInserted = false;
-    bool skipNextDivider = false;
 
     for (final component in state.components) {
       if (!component.visible) continue;
+      if (kHideEmptySliders && _isListingComponentEmpty(ref, component)) {
+        continue;
+      }
 
       final isV1 = component.variant == HomeScreenConstant.contentSliderV1;
       final prevWasV1 = prevVariant == HomeScreenConstant.contentSliderV1;
 
-      if (widgets.isNotEmpty && !isV1 && !prevWasV1 && !skipNextDivider) {
+      if (widgets.isNotEmpty && !isV1 && !prevWasV1) {
         widgets.add(Divider(height: 120.h, thickness: 8.h));
-      } else if (widgets.isNotEmpty && !skipNextDivider) {
+      } else if (widgets.isNotEmpty) {
         widgets.add(SizedBox(height: 60.h));
       }
-      skipNextDivider = false;
 
       widgets.add(_buildComponent(context, ref, component, savedLocation));
 
-      // Inject banner after the component at bannerInjectAfterIndex
-      if (visibleIndex == bannerInjectAfterIndex && !bannerInserted) {
-        widgets.add(banner);
-        bannerInserted = true;
-        if (isBannerVisible) skipNextDivider = true;
-      }
-
       prevVariant = component.variant;
-      visibleIndex++;
     }
 
-    // Fallback: if fewer than 3 components, show banner at end
-    if (!bannerInserted) {
-      widgets.add(banner);
-    }
+    // Banner always renders last — "Personalize your app" is a bottom
+    // call-to-action, not an inline content slider.
+    widgets.add(
+      Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        child: HeadlineBannerWidget(onActionTap: () {}),
+      ),
+    );
 
     widgets.add(SizedBox(height: 120.h));
 
-    return RefreshIndicator(
-      onRefresh: () async {
-        final freshComponents = await ref
-            .read(homeControllerProvider.notifier)
-            .refreshDefaultView();
-        log(
-          'Home Screen refresh keys ${freshComponents.map((e) => e.key).toList()}',
-          name: 'ListingWidget',
-        );
-        await Future.wait([
-          for (final entry in freshComponents)
-            ref
-                .read(listingControllerProvider(entry.key).notifier)
-                .getListing(entry.filter),
-        ]);
-      },
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(height: 16.h),
-            ...widgets,
-          ],
-        ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: widgets,
+    );
+  }
+
+  /// Called by [HomeScreen]'s shared `RefreshIndicator` when this is the
+  /// active tab.
+  static Future<void> refresh(WidgetRef ref) async {
+    final freshComponents = await ref
+        .read(homeControllerProvider.notifier)
+        .refreshDefaultView();
+    log(
+      'Home Screen refresh keys ${freshComponents.map((e) => e.key).toList()}',
+      name: 'ListingWidget',
+    );
+    await Future.wait([
+      for (final entry in freshComponents)
+        ref
+            .read(listingControllerProvider(entry.key).notifier)
+            .refreshWithFilter(entry.filter),
+    ]);
+  }
+
+  /// Whether [component] renders a data-driven [ListingWidget] that has
+  /// come back empty, so it should be skipped entirely (like an invisible
+  /// component) instead of leaving a bare header + surrounding spacer.
+  bool _isListingComponentEmpty(WidgetRef ref, ContentSliderConfig component) {
+    final action = component.action;
+    final hasInlineItems =
+        component.items != null && component.items!.isNotEmpty;
+    final isDirectAction =
+        action != null && action.type != null && action.type != 'category';
+    // HomeActionCard components are config-driven and never empty.
+    if (isDirectAction || hasInlineItems) return false;
+
+    final listingState = ref.watch(
+      listingControllerProvider(
+        ListingFamilyKey.of(component.variant, component.uniqueKey),
       ),
     );
+    return listingState.stateConstant == StateConstant.success &&
+        listingState.listingModel.isEmpty;
   }
 
   Widget _buildComponent(

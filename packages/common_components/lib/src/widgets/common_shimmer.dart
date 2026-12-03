@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shimmer/shimmer.dart';
 
 class CommonShimmer extends StatelessWidget {
   final Widget child;
@@ -17,16 +16,28 @@ class CommonShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!enabled) return child;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
-    final colors = Theme.of(context).colorScheme;
-    final base = baseColor ?? colors.surfaceContainerHighest.withValues(alpha: 0.7);
-    final highlight = highlightColor ?? colors.surfaceContainerHighest.withValues(alpha: 0.9);
+    if (!enabled) {
+      return child;
+    }
 
-    return Shimmer.fromColors(
-      baseColor: base,
-      highlightColor: highlight,
-      period: const Duration(milliseconds: 1500),
+    final baseShadowColor = baseColor ?? colors.surface;
+    final highlightShadowColor =
+        highlightColor ?? colors.onSurface.withValues(alpha: 0.3);
+
+    return ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (bounds) {
+        return LinearGradient(
+          colors: [baseShadowColor, highlightShadowColor, baseShadowColor],
+          stops: const [0.1, 0.5, 0.9],
+          begin: const Alignment(-1.0, -0.3),
+          end: const Alignment(1.0, 0.3),
+          tileMode: TileMode.clamp,
+        ).createShader(bounds);
+      },
       child: child,
     );
   }

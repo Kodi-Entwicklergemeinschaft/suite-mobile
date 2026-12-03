@@ -37,6 +37,9 @@ class CommonRefreshableListView<T> extends StatelessWidget {
   /// Padding around the list. Defaults to `EdgeInsets.symmetric(horizontal: 16)`.
   final EdgeInsetsGeometry? padding;
 
+  /// Pagination spinner color. Defaults to `colorScheme.primary`.
+  final Color? loaderColor;
+
   const CommonRefreshableListView({
     super.key,
     required this.items,
@@ -49,6 +52,7 @@ class CommonRefreshableListView<T> extends StatelessWidget {
     required this.onRefresh,
     this.scrollController,
     this.padding,
+    this.loaderColor,
   });
 
   @override
@@ -57,49 +61,52 @@ class CommonRefreshableListView<T> extends StatelessWidget {
 
     return RefreshIndicator(
       onRefresh: onRefresh,
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        controller: scrollController,
-        padding: padding ?? const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: items.isEmpty
-            ? 1
-            : items.length + (hasNextPage && isLoadingMore ? 1 : 0),
-        itemBuilder: (context, index) {
-          // Empty or Error state — single centered item at ~50% screen height
-          if (items.isEmpty) {
-            return SizedBox(
-              height: MediaQuery.of(context).size.height * 0.5,
-              child: Center(
-                child: error != null
-                    ? _buildErrorState(context, theme)
-                    : _buildEmptyState(theme),
-              ),
-            );
-          }
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
+            controller: scrollController,
+            padding: padding ?? const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: items.isEmpty
+                ? 1
+                : items.length + (hasNextPage && isLoadingMore ? 1 : 0),
+            itemBuilder: (context, index) {
+              // Empty or Error state — single item spanning the full
+              // viewport height, so the message centers on screen rather
+              // than at an arbitrary fraction of it.
+              if (items.isEmpty) {
+                return SizedBox(
+                  height: constraints.maxHeight,
+                  child: Center(
+                    child: error != null
+                        ? _buildErrorState(context, theme)
+                        : _buildEmptyState(theme),
+                  ),
+                );
+              }
 
-          // Pagination loader at the end
-          if (index == items.length) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Center(
-                child: CircularProgressIndicator(
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-            );
-          }
+              // Pagination loader at the end
+              if (index == items.length) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      color: loaderColor ?? theme.colorScheme.primary,
+                    ),
+                  ),
+                );
+              }
 
-          return itemBuilder(context, items[index], index);
+              return itemBuilder(context, items[index], index);
+            },
+          );
         },
       ),
     );
   }
 
   Widget _buildEmptyState(ThemeData theme) {
-    return Text(
-      emptyMessage,
-      style: theme.textTheme.titleMedium,
-    );
+    return Text(emptyMessage, style: theme.textTheme.titleMedium);
   }
 
   Widget _buildErrorState(BuildContext context, ThemeData theme) {

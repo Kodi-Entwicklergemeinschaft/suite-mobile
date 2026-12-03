@@ -21,7 +21,8 @@ class GuestRegisterUseCase
 
   @override
   Future<Either<Exception, GuestRegisterResponseModel>> call(
-      GuestRegisterRequestModel params) async {
+    GuestRegisterRequestModel params,
+  ) async {
     return await _authRepository.guestRegister(params);
   }
 }

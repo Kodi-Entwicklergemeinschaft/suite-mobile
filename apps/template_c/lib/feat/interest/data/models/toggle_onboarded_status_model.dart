@@ -6,13 +6,12 @@ class ToggleOnboardedStatusRequestModel {
   ToggleOnboardedStatusRequestModel({required this.onboarded});
 
   Map<String, dynamic> toJson() {
-    return {
-      'onboarded': onboarded,
-    };
+    return {'onboarded': onboarded};
   }
 }
 
-class ToggleOnboardedStatusResponseModel extends BaseModel<ToggleOnboardedStatusResponseModel> {
+class ToggleOnboardedStatusResponseModel
+    extends BaseModel<ToggleOnboardedStatusResponseModel> {
   final bool? success;
   final String? message;
   final bool? onboarded;
@@ -22,22 +21,18 @@ class ToggleOnboardedStatusResponseModel extends BaseModel<ToggleOnboardedStatus
     this.message,
     this.onboarded,
   });
-  
+
   @override
   ToggleOnboardedStatusResponseModel fromJson(Map<String, dynamic> json) {
     return ToggleOnboardedStatusResponseModel(
       success: json['success'],
       message: json['message'],
-      onboarded: json['data']['onboarded']
+      onboarded: json['data']['onboarded'],
     );
   }
-  
+
   @override
   Map<String, dynamic> toJson() {
-    return {
-      'success': success,
-      'message': message,
-      'onboarded': onboarded,
-    };
+    return {'success': success, 'message': message, 'onboarded': onboarded};
   }
 }

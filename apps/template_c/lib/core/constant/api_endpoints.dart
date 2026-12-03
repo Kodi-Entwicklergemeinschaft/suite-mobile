@@ -1,5 +1,5 @@
 /// Centralized API endpoints for the entire application
-/// Based on HEIDI API - Authentication Endpoints.md
+/// Backend API endpoints.
 class ApiEndpoints {
   // Private constructor to prevent instantiation
   ApiEndpoints._();
@@ -8,7 +8,7 @@ class ApiEndpoints {
   static const String apiBase = '/api';
 
   // ==================== Authentication ====================
-  /// Authentication endpoints (from HEIDI API spec)
+  /// Authentication endpoints
   static const String authBase = '$apiBase/auth';
   static const String authLogin = '$authBase/login';
   static const String authRegister = '$authBase/register';
@@ -34,6 +34,9 @@ class ApiEndpoints {
   static const String profileChangePassword = '$profileBase/change-password';
   static const String userLocationPreference =
       '$profileBase/me/location-preference';
+
+  /// Config-driven action items shown below Settings on the profile page
+  static const String profilePageConfig = '$apiBase/app-config/profile-page';
 
   // ==================== Home ====================
   /// Home endpoints
@@ -109,4 +112,12 @@ class ApiEndpoints {
       '$apiBase/users/follows/organizers/recommendations';
   static const String organizerDetailBase = '$apiBase/users/follows/organizers';
   static const String organizerFollowBase = '$apiBase/users/follows';
+
+  // ==================== ME / PREFERENCES ====================
+  /// Current user's notification/newsletter preferences (GET/PATCH)
+  static const String mePreferences = '$apiBase/me/preferences';
+
+  // ==================== CITY / LANGUAGES ====================
+  /// Languages enabled for the user's city (GET)
+  static const String cityLanguages = '$apiBase/city/languages';
 }

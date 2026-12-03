@@ -26,6 +26,13 @@ class AppButton extends ConsumerWidget {
   final TextOverflow? textOverflow;
   final FontWeight? fontWeight;
   final double? fontSize;
+  final Color? disabledBackgroundColor;
+  final Color? backgroundColor;
+  final Color? disabledTextColor;
+
+  /// Spinner color while [loading]. Null keeps the default (`onPrimary` on a
+  /// normal button, the outline/fill color otherwise).
+  final Color? loaderColor;
 
   const AppButton(
     this.text, {
@@ -46,6 +53,10 @@ class AppButton extends ConsumerWidget {
     this.textOverflow,
     this.fontWeight,
     this.fontSize,
+    this.disabledBackgroundColor,
+    this.backgroundColor,
+    this.disabledTextColor,
+    this.loaderColor,
   });
 
   @override
@@ -55,19 +66,52 @@ class AppButton extends ConsumerWidget {
     final appTheme = ref.watch(appThemeProvider);
     final fontLightColor = appTheme.colors.fontLight;
 
-    final VoidCallback? pressCallback =
-        disabled || loading || onPressed == null
-            ? null
-            : () {
-                // Unfocus any active text field to hide keyboard
-                FocusManager.instance.primaryFocus?.unfocus();
-                onPressed!();
-              };
+    final VoidCallback? pressCallback = disabled || loading || onPressed == null
+        ? null
+        : () {
+            // Unfocus any active text field to hide keyboard
+            FocusManager.instance.primaryFocus?.unfocus();
+            onPressed!();
+          };
 
     Size buttonSize = Size(width ?? 64.0.w, height ?? 38.0.h);
     if (size == ButtonSize.small) {
       buttonSize = Size(width ?? 64.0.w, height ?? 36.0.h);
     }
+
+    final featureColors = context.featureColors;
+
+    final resolvedTextColor = disabled
+        ? (disabledTextColor ??
+            (type == ButtonType.normal
+                // Disabled `normal` buttons fall back to colorScheme.surface as
+                // their background (see disabledBackgroundColor below), which is
+                // light in light mode — fontLightColor (always white) would be
+                // invisible against it, so derive a contrasting disabled color
+                // instead of hardcoding white.
+                ? (featureColors.disabledForeground ??
+                    colorScheme.onSurface.withValues(alpha: 0.38))
+                : textColor ?? (backgroundColor ?? colorScheme.primary)))
+        : textColor ??
+            ((type == ButtonType.normal)
+                ? fontLightColor
+                : (backgroundColor ?? colorScheme.primary));
+
+    // A loading button is disabled only to block taps, so it keeps its normal
+    // fill. Falling back to colorScheme.surface made it light in the dark
+    // theme, hiding the (onPrimary-colored) spinner.
+    final loadingBackground = loading && !disabled
+        ? (bgColor ?? backgroundColor ?? colorScheme.primary)
+        : (featureColors.disabledFill ?? colorScheme.surface);
+
+    final labelStyle = theme.textTheme.labelLarge!;
+    const buttonFontWeight = FontWeight.bold;
+    // The weight's own font file (google_fonts has one per weight), so a
+    // passed [fontWeight] actually shows.
+    final resolvedFamily = FontResolver.resolveVariantFamily(
+      labelStyle.fontFamily,
+      fontWeight ?? buttonFontWeight,
+    );
 
     Widget buttonContent = Flexible(
       child: CommonText(
@@ -75,36 +119,41 @@ class AppButton extends ConsumerWidget {
         overflow: textOverflow,
         maxLines: textOverflow == TextOverflow.visible ? null : 1,
         textAlign: textAlign ?? TextAlign.center,
-        textStyle: theme.textTheme.labelLarge!.copyWith(
+        textStyle: labelStyle.copyWith(
           fontSize: fontSize ?? 14.sp,
-          color: textColor ??
-              ((type == ButtonType.normal)
-                  ? fontLightColor
-                  : colorScheme.primary),
-          fontWeight: fontWeight ?? FontWeight.bold,
+          color: resolvedTextColor,
+          fontWeight: fontWeight ?? buttonFontWeight,
+          fontFamily: resolvedFamily ?? labelStyle.fontFamily,
         ),
       ),
     );
 
     if (loading) {
-      buttonContent = SizedBox(
-        height: 24.0.r,
-        width: 24.0.r,
-        child: CircularProgressIndicator(
-          strokeWidth: 2.0.w,
-          color: type == ButtonType.normal
-              ? colorScheme.onPrimary
-              : bgColor ?? colorScheme.primary,
+      buttonContent = Semantics(
+        label: text,
+        excludeSemantics: true,
+        child: SizedBox(
+          height: 24.0.r,
+          width: 24.0.r,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.0.w,
+            color: loaderColor ??
+                (type == ButtonType.normal
+                    ? colorScheme.onPrimary
+                    : bgColor ?? backgroundColor ?? colorScheme.primary),
+          ),
         ),
       );
     }
 
     switch (type) {
       case ButtonType.outline:
+        final outlineColor = backgroundColor ?? colorScheme.primary;
         if (icon != null) {
           return OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               minimumSize: buttonSize,
+              side: BorderSide(color: outlineColor),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(borderRadius),
               ),
@@ -122,6 +171,7 @@ class AppButton extends ConsumerWidget {
         return OutlinedButton(
           style: OutlinedButton.styleFrom(
             minimumSize: buttonSize,
+            side: BorderSide(color: outlineColor),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(borderRadius),
             ),
@@ -155,7 +205,6 @@ class AppButton extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[buttonContent],
-
           ),
         );
 
@@ -164,12 +213,19 @@ class AppButton extends ConsumerWidget {
           return ElevatedButton.icon(
             onPressed: pressCallback,
             style: ElevatedButton.styleFrom(
-              backgroundColor: bgColor ?? colorScheme.primary,
+              backgroundColor:
+                  bgColor ?? backgroundColor ?? colorScheme.primary,
               minimumSize: buttonSize,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(borderRadius),
               ),
-              disabledBackgroundColor: bgColor?.withValues(alpha: 0.5) ?? colorScheme.surface,
+              disabledBackgroundColor:
+                  disabledBackgroundColor ?? loadingBackground,
+              // Keeps the button's outline visible while disabled, since its
+              // fill can otherwise blend into the surrounding surface color.
+              side: disabled && disabledBackgroundColor == null
+                  ? BorderSide(color: colorScheme.outline)
+                  : null,
             ),
             icon: loading ? const SizedBox.shrink() : icon!,
             label: Row(
@@ -182,21 +238,19 @@ class AppButton extends ConsumerWidget {
         }
         return ElevatedButton(
           onPressed: pressCallback,
-          style: ButtonStyle(
-            backgroundColor: WidgetStateProperty.resolveWith((states) {
-              if (states.contains(WidgetState.disabled)) {
-                return (bgColor ?? colorScheme.primary).withValues(alpha: 0.4);
-              }
-              return bgColor ?? colorScheme.primary;
-            }),
-            minimumSize: WidgetStateProperty.all(buttonSize),
-            shape: WidgetStateProperty.all(
-              RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(borderRadius),
-              ),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: bgColor ?? backgroundColor ?? colorScheme.primary,
+            minimumSize: buttonSize,
+            disabledBackgroundColor:
+                disabledBackgroundColor ?? loadingBackground,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(borderRadius),
             ),
-            elevation: WidgetStateProperty.all(0),
-            overlayColor: WidgetStateProperty.all(Colors.transparent),
+            // Keeps the button's outline visible while disabled, since its
+            // fill can otherwise blend into the surrounding surface color.
+            side: disabled && disabledBackgroundColor == null
+                ? BorderSide(color: colorScheme.outline)
+                : null,
           ),
           child: Row(
             mainAxisSize: mainAxisSize,

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:common_components/common_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -17,7 +19,6 @@ void showOrganizerUnsubscribeSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.6),
     useRootNavigator: true,
     builder: (_) => _OrganizerUnsubscribeSheet(
       name: name,
@@ -44,21 +45,24 @@ class _OrganizerUnsubscribeSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final surfaceColor = theme.colorScheme.surface;
+    final surfaceColor = context.templateColors.surfaceBg;
     final dividerColor = theme.dividerTheme.color ?? theme.dividerColor;
     final textColor = theme.extension<AppTextColors>()!.normal;
     final hasLogo = logoUrl != null && logoUrl!.isNotEmpty;
     final initials = nameInitials(name);
-    final displayInitials = initials.isNotEmpty ? initials : name[0].toUpperCase();
+    final displayInitials = initials.isNotEmpty
+        ? initials
+        : name[0].toUpperCase();
     final chipBg = context.templateColors.chipBg;
 
     final bottomInset = MediaQuery.of(context).padding.bottom;
 
     return Padding(
       padding: EdgeInsets.only(
-        left: 15.w,
-        right: 15.w,
-        bottom: 24.w + bottomInset,
+        left: 24.w,
+        right: 24.w,
+        // Same gap as the sides, but never under the home indicator.
+        bottom: math.max(24.w, bottomInset),
       ),
       child: Container(
         width: 345.w,
@@ -67,20 +71,20 @@ class _OrganizerUnsubscribeSheet extends StatelessWidget {
           borderRadius: BorderRadius.circular(36.r),
           border: Border.all(color: dividerColor, width: 1.w),
         ),
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+        padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 36.h),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // Drag handle
             Container(
               width: 36.w,
-              height: 4.h,
+              height: 6.h,
               decoration: BoxDecoration(
-                color: dividerColor,
+                color: TemplateCColors.textDescriptionLight,
                 borderRadius: BorderRadius.circular(100.r),
               ),
             ),
-            SizedBox(height: 24.h),
+            SizedBox(height: 32.h),
 
             // Avatar
             Container(
@@ -113,7 +117,7 @@ class _OrganizerUnsubscribeSheet extends StatelessWidget {
                       ),
               ),
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: 8.h),
 
             // Name
             CommonText(
@@ -122,8 +126,9 @@ class _OrganizerUnsubscribeSheet extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               textStyle: TextStyle(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 fontSize: 17.sp,
+                letterSpacing: 0.34,
                 color: textColor,
               ),
             ),
@@ -137,9 +142,10 @@ class _OrganizerUnsubscribeSheet extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 textStyle: TextStyle(
-                  fontWeight: FontWeight.w400,
+                  fontWeight: FontWeight.w500,
                   fontSize: 14.sp,
-                  color: theme.colorScheme.onSurfaceVariant,
+                  letterSpacing: 0.28,
+                  color: textColor,
                 ),
               ),
             ],
@@ -147,43 +153,42 @@ class _OrganizerUnsubscribeSheet extends StatelessWidget {
             SizedBox(height: 32.h),
 
             // Unsubscribe button
-            SizedBox(
-              width: 191.w,
-              height: 46.h,
-              child: GestureDetector(
-                onTap: () {
-                  Navigator.of(context).pop();
-                  onConfirmUnsubscribe();
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD0312D),
-                    borderRadius: BorderRadius.circular(100.r),
-                  ),
-                  alignment: Alignment.center,
+            GestureDetector(
+              onTap: () {
+                Navigator.of(context).pop();
+                onConfirmUnsubscribe();
+              },
+              child: Container(
+                height: 46.h,
+                padding: EdgeInsets.symmetric(horizontal: 18.w),
+                decoration: BoxDecoration(
+                  color: TemplateCColors.buttonRed,
+                  borderRadius: BorderRadius.circular(100.r),
+                ),
+                child: Center(
+                  widthFactor: 1,
                   child: CommonText(
                     titleText: 'organizer_unsubscribe_confirm'.tr,
                     textStyle: TextStyle(
                       fontWeight: FontWeight.w600,
-                      fontSize: 13.sp,
-                      color: Colors.white,
-                      height: 1.2,
+                      fontSize: 14.sp,
+                      color: TemplateCColors.textAndIconWhite,
                     ),
                   ),
                 ),
               ),
             ),
 
-            SizedBox(height: 16.h),
+            SizedBox(height: 18.h),
 
             // Cancel text
             GestureDetector(
               onTap: () => Navigator.of(context).pop(),
-              child: Text(
-                'cancel'.tr,
-                style: TextStyle(
-                  fontWeight: FontWeight.w400,
-                  fontSize: 14.sp,
+              child: CommonText(
+                titleText: 'cancel'.tr,
+                textStyle: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13.sp,
                   color: TemplateCColors.subHeadingGrey,
                   decoration: TextDecoration.underline,
                   decorationColor: TemplateCColors.subHeadingGrey,

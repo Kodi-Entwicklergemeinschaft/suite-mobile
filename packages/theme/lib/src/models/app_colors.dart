@@ -55,9 +55,13 @@ class AppColors {
       secondary: json['secondaryColor'] != null
           ? _parseColor(json['secondaryColor'])
           : ColorGenerator.defaultSecondary,
+      // Tenants without an accent colour fall back to their primary brand
+      // colour rather than the generic generated accent.
       accent: json['accentColor'] != null
           ? _parseColor(json['accentColor'])
-          : derived.accent,
+          : json['primaryColor'] != null
+              ? _parseColor(json['primaryColor'])
+              : ColorGenerator.defaultPrimary,
       error: json['errorColor'] != null
           ? _parseColor(json['errorColor'])
           : derived.error,
@@ -67,12 +71,15 @@ class AppColors {
       warning: json['warningColor'] != null
           ? _parseColor(json['warningColor'])
           : derived.warning,
-      lightBackground: json['lightBackground'] != null
-          ? _parseColor(json['lightBackground'])
-          : derived.lightBackground,
-      darkBackground: json['darkBackground'] != null
-          ? _parseColor(json['darkBackground'])
-          : derived.darkBackground,
+      // The theme API sends `lightBackgroundColor` / `darkBackgroundColor`
+      // (like `primaryColor`); the bare names are what toJson() caches. An
+      // empty or invalid value falls back to the default.
+      lightBackground: _tryParseColor(
+              json['lightBackgroundColor'] ?? json['lightBackground']) ??
+          derived.lightBackground,
+      darkBackground: _tryParseColor(
+              json['darkBackgroundColor'] ?? json['darkBackground']) ??
+          derived.darkBackground,
       surfaceLight: json['surfaceLight'] != null
           ? _parseColor(json['surfaceLight'])
           : derived.surfaceLight,
@@ -91,6 +98,14 @@ class AppColors {
     );
   }
 
+  static Color? _tryParseColor(Object? hex) {
+    if (hex is! String) return null;
+    final clean = hex.trim().replaceFirst('#', '');
+    if (clean.length != 6) return null;
+    final value = int.tryParse('FF$clean', radix: 16);
+    return value == null ? null : Color(value);
+  }
+
   static Color _parseColor(String hex) {
     final cleanHex = hex.replaceFirst('#', '');
     return Color(int.parse('FF$cleanHex', radix: 16));
@@ -103,6 +118,28 @@ class AppColors {
   Color getTextSecondary(bool isDark) {
     final textColor = getTextColor(isDark);
     return textColor.withAlpha((textColor.alpha * 0.7).toInt());
+  }
+
+  /// Text/icon colors for content drawn on top of the brand colors. CMS brand
+  /// colors can be anything from pale yellow to navy, so a fixed white/black
+  /// foreground is unreadable on some tenants.
+  Color get onPrimary => contentColorFor(primary);
+  Color get onSecondary => contentColorFor(secondary);
+
+  /// Picks whichever of [fontLight] / [fontDark] has the higher WCAG contrast
+  /// ratio against [background].
+  Color contentColorFor(Color background) {
+    final lightContrast = _contrastRatio(background, fontLight);
+    final darkContrast = _contrastRatio(background, fontDark);
+    return lightContrast >= darkContrast ? fontLight : fontDark;
+  }
+
+  static double _contrastRatio(Color a, Color b) {
+    final la = a.computeLuminance();
+    final lb = b.computeLuminance();
+    final lighter = la > lb ? la : lb;
+    final darker = la > lb ? lb : la;
+    return (lighter + 0.05) / (darker + 0.05);
   }
 
   Map<String, dynamic> toJson() {
@@ -131,7 +168,7 @@ class AppColors {
   static const defaultColors = AppColors(
     primary: ColorGenerator.defaultPrimary,
     secondary: ColorGenerator.defaultSecondary,
-    accent: ColorGenerator.accent,
+    accent: ColorGenerator.defaultPrimary,
     error: ColorGenerator.error,
     success: ColorGenerator.success,
     warning: ColorGenerator.warning,

@@ -12,34 +12,54 @@ ThemeData buildThemeData(
   final baseTheme = isDark
       ? ThemeData.dark().textTheme
       : ThemeData.light().textTheme;
+  const fontDark = TemplateCColors.textDark;
+  const fontLight = TemplateCColors.textAndIconWhite;
+  // Modals, sheets and dialogs all paint on the card surface so every
+  // overlay shares one background per mode.
+  final modalSurface = isDark
+      ? TemplateCColors.darkModeCardBg
+      : TemplateCColors.lightModeCardBg;
+  // Page background from the theme API (white / near-black when the tenant
+  // sets none). Only the page and app bar follow it; cards, chips and the
+  // like keep this template's own fixed colors.
+  final background = colors.getBackground(isDark);
+  final modalBarrier = Colors.black.withValues(alpha: 0.6);
 
   return ThemeData(
     brightness: brightness,
     primaryColor: colors.primary,
-    scaffoldBackgroundColor: isDark
-        ? TemplateCColors.darkModeBackground
-        : TemplateCColors.lightModeBackground,
+    scaffoldBackgroundColor: background,
     colorScheme: isDark
         ? ColorScheme.dark(
             primary: colors.primary,
+            // Contrast-picked text/icon colour on primary fills (e.g. the
+            // calendar's confirm button); ColorScheme.dark defaults to black.
+            onPrimary: colors.onPrimary,
             secondary: colors.secondary,
             error: colors.error,
+            surface: modalSurface,
+            onSurfaceVariant: TemplateCColors.darkModeTertiaryText,
+            // Nested fills inside modals (calendar arrows, month pill/grid).
+            surfaceContainerHighest: TemplateCColors.darkModeChipBg,
           )
         : ColorScheme.light(
             primary: colors.primary,
+            onPrimary: colors.onPrimary,
             secondary: colors.secondary,
             error: colors.error,
+            surface: modalSurface,
+            onSurfaceVariant: TemplateCColors.lightModeTertiaryText,
+            // Nested fills inside modals (calendar arrows, month pill/grid).
+            surfaceContainerHighest: TemplateCColors.lightModeChipBg,
           ),
     useMaterial3: true,
     extensions: [
       AppTextColors(
-        normal: isDark ? colors.fontLight : colors.fontDark,
-        inverse: isDark ? colors.fontDark : colors.fontLight,
+        normal: isDark ? fontLight : fontDark,
+        inverse: isDark ? fontDark : fontLight,
       ),
       AppContainerColors(
-        normal: isDark
-            ? TemplateCColors.lightModeBackground
-            : TemplateCColors.darkModeBackground,
+        normal: colors.getBackground(!isDark),
         inverse: isDark ? colors.lightBackground : colors.darkBackground,
       ),
       AppErrorColors(
@@ -48,15 +68,27 @@ ThemeData buildThemeData(
         error: colors.error,
       ),
       (isDark ? AppFeatureColors.dark : AppFeatureColors.light).copyWith(
+        // Blue 2 (accent) in dark mode only; feature packages read it via
+        // AppFeatureColors.accentOf so other templates keep primary.
+        navAccent: isDark ? colors.accent : colors.primary,
         activeChipBackground: colors.secondary,
-        activeChipForeground: isDark ? colors.fontLight : colors.fontDark,
+        // Picked from the fill's luminance, not the theme mode: a pale
+        // tenant secondary needs dark text in dark mode too.
+        activeChipForeground:
+            ThemeData.estimateBrightnessForColor(colors.secondary) ==
+                Brightness.light
+            ? fontDark
+            : fontLight,
       ),
       (isDark ? TemplateCThemeColors.dark : TemplateCThemeColors.light)
           .copyWith(
+            // Blue 2 (accent) is dark-mode only, for contrast on dark
+            // backgrounds; light mode keeps the primary brand colour.
+            navAccent: isDark ? colors.accent : colors.primary,
             secondaryTextTheme: font.secondaryFontFamily != null
                 ? _getTextTheme(font.secondaryFontFamily!, baseTheme).apply(
-                    bodyColor: isDark ? colors.fontLight : colors.fontDark,
-                    displayColor: isDark ? colors.fontLight : colors.fontDark,
+                    bodyColor: isDark ? fontLight : fontDark,
+                    displayColor: isDark ? fontLight : fontDark,
                   )
                 : null,
             splashGradient: LinearGradient(
@@ -74,9 +106,7 @@ ThemeData buildThemeData(
 
     // App Bar Theme
     appBarTheme: AppBarTheme(
-      backgroundColor: isDark
-          ? TemplateCColors.darkModeBackground
-          : TemplateCColors.lightModeBackground,
+      backgroundColor: background,
       elevation: 0,
       surfaceTintColor: colors.primary.withValues(alpha: 0),
     ),
@@ -148,7 +178,7 @@ ThemeData buildThemeData(
           if (states.contains(WidgetState.disabled)) {
             return colors.primary.withValues(alpha: 0.5);
           }
-          return isDark ? colors.fontLight : colors.fontDark;
+          return isDark ? fontLight : fontDark;
         }),
         elevation: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) return 0.0;
@@ -201,18 +231,23 @@ ThemeData buildThemeData(
     ),
 
     // Dialog Theme
-    // dialogTheme: DialogThemeData(
-    //   backgroundColor: surfaceColor,
-    //   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    //   surfaceTintColor: colors.primary.withValues(alpha: 0),
-    // ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: modalSurface,
+      surfaceTintColor: Colors.transparent,
+      barrierColor: modalBarrier,
+    ),
 
     // Bottom Sheet Theme
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: isDark
-          ? TemplateCColors.darkModeBackground
-          : TemplateCColors.lightModeBackground,
-      surfaceTintColor: colors.primary.withValues(alpha: 0),
+      backgroundColor: modalSurface,
+      modalBackgroundColor: modalSurface,
+      modalBarrierColor: modalBarrier,
+      // Sheets draw their own rounded container; any elevation tint/shadow
+      // would show as a 16px-radius halo outside the 36px corners.
+      elevation: 0,
+      modalElevation: 0,
+      shadowColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(16),
@@ -240,8 +275,8 @@ ThemeData buildThemeData(
 
     // Text Theme
     textTheme: _getTextTheme(font.fontFamily, baseTheme).apply(
-      bodyColor: isDark ? colors.fontLight : colors.fontDark,
-      displayColor: isDark ? colors.fontLight : colors.fontDark,
+      bodyColor: isDark ? fontLight : fontDark,
+      displayColor: isDark ? fontLight : fontDark,
     ),
   );
 }

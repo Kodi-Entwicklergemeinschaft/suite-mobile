@@ -16,7 +16,9 @@ import '../../data/models/respnse_model/me_response_model.dart';
 /// Abstract repository for authentication operations
 abstract class AuthRepository {
   /// Login user with email and password
-  Future<Either<Exception, LoginResponseModel>> login(LoginRequestModel request);
+  Future<Either<Exception, LoginResponseModel>> login(
+    LoginRequestModel request,
+  );
 
   /// Register new user account
   Future<Either<Exception, RegisterResponseModel>> register(

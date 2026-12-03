@@ -27,8 +27,8 @@ class OrganizerRecommendationsResponseModel
 
   @override
   Map<String, dynamic> toJson() => {
-        'items': items?.map((e) => e.toJson()).toList(),
-        'success': success,
-        'message': message,
-      };
+    'items': items?.map((e) => e.toJson()).toList(),
+    'success': success,
+    'message': message,
+  };
 }

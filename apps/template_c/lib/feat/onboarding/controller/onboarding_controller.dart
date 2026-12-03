@@ -15,15 +15,24 @@ import 'package:template_c/theme_config/domain/usecases/get_theme_config_usecase
 import 'package:theme/theme.dart';
 
 final onboardingControllerProvider =
-    NotifierProvider.autoDispose<OnboardingController, OnboardingState>(() => OnboardingController());
+    NotifierProvider<OnboardingController, OnboardingState>(
+      () => OnboardingController(),
+    );
 
 class OnboardingController extends Notifier<OnboardingState> {
-
   GuestAuthUseCase get _guestAuthUseCase => ref.read(guestAuthUseCaseProvider);
 
   @override
   OnboardingState build() {
     return OnboardingState(StateConstant.loading);
+  }
+
+  /// Marks the welcome/intro screen as completed on this device so it is
+  /// never shown again, including after a future logout.
+  void markIntroSeen() {
+    ref
+        .read(preferenceManagerProvider)
+        .saveBool(StorageKeys.hasSeenIntro, true);
   }
 
   Future<void> authenticateGuest() async {
@@ -38,10 +47,8 @@ class OnboardingController extends Notifier<OnboardingState> {
         StorageKeys.authAccessToken,
       );
 
-      final userRole = prefs.getStringOrEmpty(
-        StorageKeys.authRole,
-      );
-      
+      final userRole = prefs.getStringOrEmpty(StorageKeys.authRole);
+
       final hasAccessToken = accessToken != null && accessToken.isNotEmpty;
       final isGuestUser = userRole == UserRole.guest.value;
 
@@ -84,9 +91,7 @@ class OnboardingController extends Notifier<OnboardingState> {
             'Guest authenticated: guestUserId=${guestResponse.id}, role=${guestResponse.role}',
             name: 'OnboardingController._checkAndAuthenticateGuest',
           );
-          state = state.copyWith(
-            stateConstant: StateConstant.success,
-          );
+          state = state.copyWith(stateConstant: StateConstant.success);
         },
       );
     } catch (e, stackTrace) {
@@ -98,5 +103,4 @@ class OnboardingController extends Notifier<OnboardingState> {
       );
     }
   }
-
 }

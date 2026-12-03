@@ -42,7 +42,7 @@ class SearchController extends Notifier<SearchState> {
       false,
       false,
       [],
-      SearchSortOption.oldestFirst,
+      SearchSortOption.newestFirst,
       1,
       false,
       false,
@@ -167,8 +167,27 @@ class SearchController extends Notifier<SearchState> {
       "---------------------------- Search Screen Listing ----------------------",
     );
 
-    final dateFrom = state.dateFilter?.start;
-    final dateTo = state.dateFilter?.end;
+    final rawRange = state.dateFilter;
+    final dateFrom = rawRange == null
+        ? null
+        : DateTime(
+            rawRange.start.year,
+            rawRange.start.month,
+            rawRange.start.day,
+            0,
+            0,
+            0,
+          );
+    final dateTo = rawRange == null
+        ? null
+        : DateTime(
+            rawRange.end.year,
+            rawRange.end.month,
+            rawRange.end.day,
+            23,
+            59,
+            59,
+          );
 
     final filter = ListingFilterModel(
       search: state.searchQuery.isNotEmpty ? state.searchQuery : null,
@@ -190,7 +209,7 @@ class SearchController extends Notifier<SearchState> {
       radiusMeters: state.isLocationFilterActive && state.filterRadiusKm != null
           ? (state.filterRadiusKm! * 1000).toInt()
           : (pref.getDouble(StorageKeys.radius) * 1000).toInt(),
-      isInterested: false,
+      isInterested: null,
     );
 
     log(
@@ -253,19 +272,19 @@ class SearchController extends Notifier<SearchState> {
 
   SortBy _getSortBy() {
     switch (state.sortOption) {
-      case SearchSortOption.oldestFirst || SearchSortOption.newestFirst:
+      case SearchSortOption.newestFirst:
+        return SortBy.createdAt;
+      case SearchSortOption.dateAscending || SearchSortOption.dateDescending:
         return SortBy.eventStart;
-      case SearchSortOption.alphabetical:
-        return SortBy.title;
     }
   }
 
   SortOrder _getSortOrder() {
     switch (state.sortOption) {
-      case SearchSortOption.oldestFirst || SearchSortOption.alphabetical:
-        return SortOrder.asc;
-      case SearchSortOption.newestFirst:
+      case SearchSortOption.newestFirst || SearchSortOption.dateDescending:
         return SortOrder.desc;
+      case SearchSortOption.dateAscending:
+        return SortOrder.asc;
     }
   }
 

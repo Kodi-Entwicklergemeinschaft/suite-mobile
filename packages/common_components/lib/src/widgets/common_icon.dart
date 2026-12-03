@@ -35,17 +35,11 @@ class CommonIcon extends StatelessWidget {
     );
 
     if (onPressed != null) {
-      iconWidget = InkWell(
-        onTap: onPressed,
-        child: iconWidget,
-      );
+      iconWidget = InkWell(onTap: onPressed, child: iconWidget);
     }
 
     if (label != null) {
-      return Semantics(
-        label: label,
-        child: iconWidget,
-      );
+      return Semantics(label: label, child: iconWidget);
     }
 
     return iconWidget;

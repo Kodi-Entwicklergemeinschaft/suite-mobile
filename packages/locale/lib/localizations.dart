@@ -12,7 +12,8 @@ void initAppLocalizations(BuildContext context) {
 }
 
 final localizationProvider = Provider.family<AppLocalizations, BuildContext>(
-    (ref, context) => AppLocalizations.of(context));
+  (ref, context) => AppLocalizations.of(context),
+);
 
 class AppLocalizations {
   AppLocalizations(this.locale);
@@ -53,8 +54,9 @@ class AppLocalizations {
     // Fallback to first available locale if requested locale not found
     final registeredLocales = registry.getRegisteredLocales();
     if (registeredLocales.isNotEmpty) {
-      final fallbackTranslations =
-          registry.getTranslations(registeredLocales.first);
+      final fallbackTranslations = registry.getTranslations(
+        registeredLocales.first,
+      );
       if (fallbackTranslations != null) {
         return fallbackTranslations;
       }

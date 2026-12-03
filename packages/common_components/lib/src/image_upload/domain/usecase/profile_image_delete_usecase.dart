@@ -6,10 +6,13 @@ import 'package:common_components/src/image_upload/domain/repository/image_uploa
 import 'package:common_components/src/image_upload/model/request/image_delete_request_model.dart';
 
 final profileImageDeleteUsecaseProvider = Provider<ProfileImageDeleteUsecase>(
-  (ref) => ProfileImageDeleteUsecase(imageUploadRepo: ref.read(imageUploadRepoImplProvider)),
+  (ref) => ProfileImageDeleteUsecase(
+    imageUploadRepo: ref.read(imageUploadRepoImplProvider),
+  ),
 );
 
-class ProfileImageDeleteUsecase implements BaseUseCase<void, ImageDeleteRequestModel> {
+class ProfileImageDeleteUsecase
+    implements BaseUseCase<void, ImageDeleteRequestModel> {
   final ImageUploadRepo imageUploadRepo;
 
   ProfileImageDeleteUsecase({required this.imageUploadRepo});

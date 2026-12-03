@@ -22,9 +22,9 @@ extension LocaleAppExtension on WidgetRef {
     initHyphenation(_hyphenationLanguageFor(locale.languageCode));
     engine!.performReassemble();
   }
-  
+
   /// Convenience method to change locale by language code string
-  /// 
+  ///
   /// Example:
   /// ```dart
   /// ref.changeLocaleByCode('es');

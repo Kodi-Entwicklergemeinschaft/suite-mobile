@@ -63,7 +63,6 @@ class GetFavResponseModel extends BaseModel<GetFavResponseModel> {
   int get totalCount => meta?.total ?? 0;
 }
 
-
 class GetFavMetaModel extends BaseModel<GetFavMetaModel> {
   final int? page;
   final int? limit;
@@ -131,10 +130,6 @@ class FavCategoryModel extends BaseModel<FavCategoryModel> {
 
   @override
   Map<String, dynamic> toJson() {
-    return {
-      'slug': slug,
-      'title': title,
-    };
+    return {'slug': slug, 'title': title};
   }
 }
-

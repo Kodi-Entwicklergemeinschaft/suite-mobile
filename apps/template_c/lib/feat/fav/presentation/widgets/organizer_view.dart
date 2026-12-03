@@ -7,7 +7,6 @@ import 'package:locale/localizations.dart';
 import 'package:template_c/core/constant/state_constant.dart';
 import 'package:template_c/core/widgets/badge_icon_widget.dart';
 import 'package:template_c/core/widgets/template_c_loader.dart';
-import 'package:template_c/feat/fav/presentation/organizer_detail_screen.dart';
 import 'package:template_c/feat/fav/presentation/widgets/fav_section_header.dart';
 import 'package:template_c/feat/fav/presentation/widgets/fav_banner_widget.dart';
 import 'package:template_c/feat/fav/presentation/widgets/organizer_card_widget.dart';
@@ -17,6 +16,9 @@ import 'package:template_c/feat/organizer/controller/organizer_list_controller.d
 import 'package:template_c/feat/organizer/controller/organizer_follow_toggle_controller.dart';
 import 'package:template_c/feat/organizer/state/organizer_list_state.dart';
 import 'package:theme/theme.dart';
+import 'package:go_router/go_router.dart';
+import 'package:template_c/router/route_constant.dart';
+import 'package:template_c/feat/organizer/params/organizer_detail_route_params.dart';
 
 class OrganizerView extends BaseStatefulWidget {
   const OrganizerView({super.key, this.onNavigateToSearch});
@@ -59,19 +61,27 @@ class _OrganizerViewState extends BaseStatefulWidgetState<OrganizerView> {
           parent: BouncingScrollPhysics(),
         ),
         slivers: [
+          // No chip bar in organizer mode, so add the resting top gap directly.
+          SliverToBoxAdapter(child: SizedBox(height: 24.h)),
+
           // ── Header ──────────────────────────────────────────────────────
           SliverToBoxAdapter(
             child: FavSectionHeader(
               title: 'organizer_subscriptions_title'.tr,
-              subtitle: subscribedCount != null
-                  ? '$subscribedCount ${'organizer_subscriptions_subtitle_suffix'.tr}'
+              subtitleBold: subscribedCount != null
+                  ? '$subscribedCount ${'organizer_subscriptions_subtitle_bold'.tr}'
+                  : null,
+              subtitleLabel: subscribedCount != null
+                  ? 'organizer_subscriptions_subtitle_label'.tr
                   : null,
             ),
           ),
 
           // ── Loading / Empty / Rows ───────────────────────────────────────
           if (organizerState.stateConstant == StateConstant.loading)
-            SliverToBoxAdapter(child: TemplateCLoader(height: 300.h))
+            SliverToBoxAdapter(
+              child: TemplateCLoader(height: 300.h, dimBackground: false),
+            )
           else if (organizers.isEmpty)
             SliverToBoxAdapter(child: _buildEmptyState(context))
           else
@@ -88,7 +98,9 @@ class _OrganizerViewState extends BaseStatefulWidgetState<OrganizerView> {
                     children: [
                       OrganizerMenuRowCard(
                         name: item.displayName ?? item.username ?? '',
-                        category: item.summary ?? item.username,
+                        // Category/source text intentionally hidden — see
+                        // organizer_detail_screen.dart for context.
+                        category: null,
                         logoUrl: item.avatar,
                         isSubscribed: isSubscribed,
                         onSubscribeTap: () {
@@ -96,7 +108,7 @@ class _OrganizerViewState extends BaseStatefulWidgetState<OrganizerView> {
                             showOrganizerUnsubscribeSheet(
                               context,
                               name: item.displayName ?? item.username ?? '',
-                              category: item.summary ?? item.username,
+                              category: null,
                               logoUrl: item.avatar,
                               onConfirmUnsubscribe: () => ref
                                   .read(organizerToggleControllerProvider)
@@ -108,17 +120,15 @@ class _OrganizerViewState extends BaseStatefulWidgetState<OrganizerView> {
                                 .toggle(item.id ?? '', subscribe: true);
                           }
                         },
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => OrganizerDetailScreen(
-                              id: item.id ?? '',
-                              name: item.displayName ?? item.username ?? '',
-                              category: item.summary ?? item.username,
-                              logoUrl: item.avatar,
-                              initiallySubscribed: isSubscribed,
-                            ),
-                          ),
+                        onTap: () => context.pushNamed(
+                          RouteConstant.organizerDetail.name,
+                          queryParameters: OrganizerDetailRouteParams(
+                            id: item.id ?? '',
+                            name: item.displayName ?? item.username ?? '',
+                            category: null,
+                            logoUrl: item.avatar,
+                            initiallySubscribed: isSubscribed,
+                          ).toQuery(),
                         ),
                       ),
                       if (!isLast) const Divider(height: 1, thickness: 1),
@@ -135,7 +145,7 @@ class _OrganizerViewState extends BaseStatefulWidgetState<OrganizerView> {
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                 child: organizerState.isLoadingMore
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const Center(child: TemplateCLoader(compact: true))
                     : GestureDetector(
                         onTap: () => ref
                             .read(organizerListControllerProvider.notifier)
@@ -149,7 +159,8 @@ class _OrganizerViewState extends BaseStatefulWidgetState<OrganizerView> {
                                 textStyle: TextStyle(
                                   fontSize: 16.sp,
                                   fontWeight: FontWeight.w600,
-                                  color: Theme.of(context).brightness ==
+                                  color:
+                                      Theme.of(context).brightness ==
                                           Brightness.dark
                                       ? Colors.white
                                       : Colors.black,
@@ -159,7 +170,8 @@ class _OrganizerViewState extends BaseStatefulWidgetState<OrganizerView> {
                               Icon(
                                 Icons.arrow_downward,
                                 size: 18.sp,
-                                color: Theme.of(context).brightness ==
+                                color:
+                                    Theme.of(context).brightness ==
                                         Brightness.dark
                                     ? Colors.white
                                     : Colors.black,
@@ -177,7 +189,8 @@ class _OrganizerViewState extends BaseStatefulWidgetState<OrganizerView> {
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: FavBannerWidget(
                 badge: BadgeIconWidget(
-                  foregroundIconPath: 'assets/svg/fav_organizer_screen_banner_image.svg',
+                  foregroundIconPath:
+                      'assets/svg/fav_organizer_screen_banner_image.svg',
                 ),
                 tag: 'organizer_banner_tag'.tr,
                 descriptionHighlight:
@@ -186,8 +199,10 @@ class _OrganizerViewState extends BaseStatefulWidgetState<OrganizerView> {
                 descriptionHighlight2:
                     'organizer_banner_description_highlight2'.tr,
                 descriptionSuffix: 'organizer_banner_description_suffix'.tr,
-                actionText: 'organizer_banner_action'.tr,
-                onActionTap: widget.onNavigateToSearch,
+                // No "Veranstalter finden" link until search can find
+                // organizers (planned for the update after launch). Put
+                // back actionText: 'organizer_banner_action'.tr and
+                // onActionTap: widget.onNavigateToSearch then.
               ),
             ),
           ),
@@ -246,15 +261,16 @@ class _OrganizerViewState extends BaseStatefulWidgetState<OrganizerView> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
+          padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 16.h),
           child: CommonText(
             titleText: 'organizer_discover_title'.tr,
-            textStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 16.sp),
+            textStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 16.sp),
           ),
         ),
         SizedBox(
           height: 290.h,
           child: ListView.builder(
+            clipBehavior: Clip.none,
             scrollDirection: Axis.horizontal,
             padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24.h),
             itemCount: organizerState.recommendations.length,
@@ -266,23 +282,21 @@ class _OrganizerViewState extends BaseStatefulWidgetState<OrganizerView> {
                 padding: EdgeInsets.only(right: isLast ? 0 : 12.w),
                 child: OrganizerCardWidget(
                   name: item.displayName ?? item.username ?? '',
-                  category: item.summary ?? item.username,
+                  category: null,
                   logoUrl: item.avatar,
                   isSubscribed: isSubscribed,
                   onSubscribeTap: () => ref
                       .read(organizerToggleControllerProvider)
                       .toggle(item.id ?? '', subscribe: !isSubscribed),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => OrganizerDetailScreen(
-                        id: item.id ?? '',
-                        name: item.displayName ?? item.username ?? '',
-                        category: item.summary ?? item.username,
-                        logoUrl: item.avatar,
-                        initiallySubscribed: isSubscribed,
-                      ),
-                    ),
+                  onTap: () => context.pushNamed(
+                    RouteConstant.organizerDetail.name,
+                    queryParameters: OrganizerDetailRouteParams(
+                      id: item.id ?? '',
+                      name: item.displayName ?? item.username ?? '',
+                      category: null,
+                      logoUrl: item.avatar,
+                      initiallySubscribed: isSubscribed,
+                    ).toQuery(),
                   ),
                 ),
               );

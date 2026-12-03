@@ -83,7 +83,7 @@ class OrganizerMenuRowCard extends StatelessWidget {
               dividerColor: dividerColor,
               theme: theme,
               chipBg: context.templateColors.chipBg,
-              textColor: textColors
+              textColor: textColors,
             ),
           ],
         ),
@@ -155,7 +155,7 @@ class _SubscribeButton extends StatelessWidget {
     required this.dividerColor,
     required this.theme,
     required this.chipBg,
-    required this.textColor
+    required this.textColor,
   });
 
   @override
@@ -165,7 +165,8 @@ class _SubscribeButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 120.w,
+        // Min width keeps pills aligned; longer labels ("Subscribed") may grow.
+        constraints: BoxConstraints(minWidth: 120.w, maxWidth: 160.w),
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
         decoration: BoxDecoration(
           color: isSubscribed ? chipBg : activeColor,
@@ -176,10 +177,13 @@ class _SubscribeButton extends StatelessWidget {
           ),
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SvgPicture.asset(
-              isSubscribed ? 'assets/svg/subscribe_icon.svg' : 'assets/svg/organizer_icon.svg',
+              isSubscribed
+                  ? 'assets/svg/subscribe_icon.svg'
+                  : 'assets/svg/organizer_icon.svg',
               width: 15.w,
               height: 15.w,
               colorFilter: ColorFilter.mode(
@@ -188,14 +192,20 @@ class _SubscribeButton extends StatelessWidget {
               ),
             ),
             SizedBox(width: 6.w),
-            CommonText(
-              titleText: isSubscribed ? 'organizer_subscribed'.tr : 'listing_detail_organizer_subscribe'.tr,
-              textStyle: TextStyle(
-                fontSize: 13.sp,
-                fontWeight: FontWeight.w600,
-                height: 1.2,
-                letterSpacing: 0,
-                color: isSubscribed ? null : Colors.white,
+            Flexible(
+              child: CommonText(
+                titleText: isSubscribed
+                    ? 'organizer_subscribed'.tr
+                    : 'listing_detail_organizer_subscribe'.tr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textStyle: TextStyle(
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w600,
+                  height: 1.2,
+                  letterSpacing: 0,
+                  color: isSubscribed ? null : Colors.white,
+                ),
               ),
             ),
           ],

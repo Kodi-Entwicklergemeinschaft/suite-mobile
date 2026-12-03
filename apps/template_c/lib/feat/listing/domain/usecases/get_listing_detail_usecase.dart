@@ -5,7 +5,8 @@ import '../repositories/listing_repository.dart';
 import '../../data/models/listing_model.dart';
 
 final getListingDetailUseCaseProvider = Provider(
-  (ref) => GetListingDetailUseCase(repository: ref.read(listingRepositoryProvider)),
+  (ref) =>
+      GetListingDetailUseCase(repository: ref.read(listingRepositoryProvider)),
 );
 
 /// Params for GetListingDetailUseCase
@@ -13,14 +14,12 @@ class GetListingDetailParams {
   final String listingId;
   final bool? bySlug;
 
-  GetListingDetailParams({
-    required this.listingId,
-    this.bySlug = false,
-  });
+  GetListingDetailParams({required this.listingId, this.bySlug = false});
 }
 
 /// UseCase for fetching single listing detail by ID or slug
-class GetListingDetailUseCase implements BaseUseCase<ListingModel, GetListingDetailParams> {
+class GetListingDetailUseCase
+    implements BaseUseCase<ListingModel, GetListingDetailParams> {
   final ListingRepository repository;
 
   GetListingDetailUseCase({required this.repository});

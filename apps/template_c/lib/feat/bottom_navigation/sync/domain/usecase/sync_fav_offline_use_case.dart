@@ -7,9 +7,8 @@ import 'package:template_c/feat/bottom_navigation/sync/data/repo_impl/sync_fav_o
 import 'package:template_c/feat/bottom_navigation/sync/domain/repo/sync_fav_offline_repo.dart';
 
 final syncFavOfflineUseCaseProvider = Provider<SyncFavOfflineUseCase>(
-  (ref) => SyncFavOfflineUseCase(
-    repo: ref.read(syncFavOfflineRepoImplProvider),
-  ),
+  (ref) =>
+      SyncFavOfflineUseCase(repo: ref.read(syncFavOfflineRepoImplProvider)),
 );
 
 class SyncFavOfflineUseCase

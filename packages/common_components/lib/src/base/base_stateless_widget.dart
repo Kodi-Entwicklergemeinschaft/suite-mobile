@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../analytics/analytics_event.dart';
 import '../analytics/analytics_provider.dart';
 
 abstract class BaseStatelessWidget extends ConsumerWidget {
@@ -10,9 +11,8 @@ abstract class BaseStatelessWidget extends ConsumerWidget {
   String? get screenName => null;
 
   /// Sends a named event to the analytics service.
-  void trackEvent(WidgetRef ref, String eventName,
-      {Map<String, dynamic>? params}) {
-    ref.read(analyticsServiceProvider).logEvent(eventName, params: params);
+  void trackEvent(WidgetRef ref, AnalyticsEvent event) {
+    ref.read(analyticsServiceProvider).logEvent(event);
   }
 
   @override

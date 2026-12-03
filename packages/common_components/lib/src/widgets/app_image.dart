@@ -37,19 +37,20 @@ class CommonImage extends StatelessWidget {
   /// Optional widget shown while a network image is loading. If null, shimmer is used.
   final Widget? loadingWidget;
 
-  const CommonImage(
-      {super.key,
-      required this.imagePath,
-      this.height,
-      this.width,
-      this.fit = BoxFit.cover,
-      this.errorWidget,
-      this.color,
-      this.label = "Image",
-      this.cacheHeight,
-      this.cacheWidth,
-      this.imageFile,
-      this.loadingWidget});
+  const CommonImage({
+    super.key,
+    required this.imagePath,
+    this.height,
+    this.width,
+    this.fit = BoxFit.cover,
+    this.errorWidget,
+    this.color,
+    this.label = "Image",
+    this.cacheHeight,
+    this.cacheWidth,
+    this.imageFile,
+    this.loadingWidget,
+  });
 
   bool get _isFileImage => imageFile != null;
 
@@ -60,10 +61,7 @@ class CommonImage extends StatelessWidget {
 
   Widget _buildShimmerPlaceholder() {
     return CommonShimmer(
-      child: SizedBox(
-        width: width,
-        height: height,
-      ),
+      child: SizedBox(width: width, height: height),
     );
   }
 
@@ -79,11 +77,7 @@ class CommonImage extends StatelessWidget {
     return SizedBox(
       width: width,
       height: height,
-      child: SvgPicture.asset(
-        placeholderPath,
-        fit: fit,
-        semanticsLabel: label,
-      ),
+      child: SvgPicture.asset(placeholderPath, fit: fit, semanticsLabel: label),
     );
   }
 
@@ -111,6 +105,7 @@ class CommonImage extends StatelessWidget {
           height: height,
           width: width,
           fit: fit,
+          filterQuality: FilterQuality.high,
           gaplessPlayback: true,
           cacheWidth: cacheWidth,
           cacheHeight: cacheHeight,
@@ -152,6 +147,7 @@ class CommonImage extends StatelessWidget {
           height: height,
           width: width,
           fit: fit,
+          filterQuality: FilterQuality.high,
           memCacheHeight: cacheHeight,
           memCacheWidth: cacheWidth,
           progressIndicatorBuilder: (context, child, loadingProgress) {
@@ -171,6 +167,7 @@ class CommonImage extends StatelessWidget {
         height: height,
         width: width,
         fit: fit,
+        filterQuality: FilterQuality.high,
         gaplessPlayback: true,
         cacheWidth: cacheWidth,
         cacheHeight: cacheHeight,
@@ -182,8 +179,28 @@ class CommonImage extends StatelessWidget {
   }
 }
 
-// Alias for consistency with kiel.app
+// Alias kept for code that uses the AppImage name
 typedef AppImage = CommonImage;
+
+/// Downloads [url] into the same on-disk/memory cache [CommonImage] reads
+/// via [CachedNetworkImage] (both go through [DefaultCacheManager]), without
+/// needing a [BuildContext] or ever building a widget — for callers that
+/// need a network image actually available (not just fetch-triggered)
+/// before they proceed, e.g. a splash screen that navigates away once its
+/// setup work resolves and would otherwise race the image's own fetch on a
+/// cold cache. A no-op if [url] is not an `http(s)` URL. Errors are
+/// swallowed — the caller's own [CommonImage] still shows its usual
+/// error/loading state if this couldn't warm the cache.
+Future<void> precacheNetworkImage(String url) async {
+  final isNetworkUrl = url.toLowerCase().startsWith('http://') ||
+      url.toLowerCase().startsWith('https://');
+  if (!isNetworkUrl) return;
+  try {
+    await DefaultCacheManager().getSingleFile(url);
+  } catch (_) {
+    // Swallowed — see doc comment above.
+  }
+}
 
 /// Loads a remote SVG via [DefaultCacheManager] so bytes are persisted to the
 /// same on-disk cache used by [CachedNetworkImage]. This makes SVGs available
@@ -217,27 +234,49 @@ class _CachedNetworkSvg extends StatefulWidget {
 }
 
 class _CachedNetworkSvgState extends State<_CachedNetworkSvg> {
+  /// Files already resolved this run, by URL. A widget recreated for a URL
+  /// seen before (e.g. a map marker culled and re-added while zooming)
+  /// draws straight away instead of flashing the placeholder for a frame.
+  /// The same [File] instance also keeps flutter_svg's picture cache hit
+  /// (its file loader compares files by identity).
+  static final Map<String, File> _resolvedFiles = {};
+
   late Future<File> _future;
 
   @override
   void initState() {
     super.initState();
-    debugPrint('[CachedNetworkSvg] initState fetch → ${widget.url}');
-    _future = DefaultCacheManager().getSingleFile(widget.url);
+    _future = _load(widget.url);
   }
 
   @override
   void didUpdateWidget(covariant _CachedNetworkSvg oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.url != widget.url) {
-      debugPrint(
-          '[CachedNetworkSvg] didUpdateWidget fetch (URL changed) → ${widget.url}');
-      _future = DefaultCacheManager().getSingleFile(widget.url);
-    }
+    if (oldWidget.url != widget.url) _future = _load(widget.url);
   }
+
+  Future<File> _load(String url) async {
+    final resolved = _resolvedFiles[url];
+    if (resolved != null) return resolved;
+    final file = await DefaultCacheManager().getSingleFile(url);
+    return _resolvedFiles[url] ??= file;
+  }
+
+  Widget _svg(File file) => SvgPicture.file(
+        file,
+        height: widget.height,
+        width: widget.width,
+        fit: widget.fit,
+        colorFilter: widget.color != null
+            ? ColorFilter.mode(widget.color!, BlendMode.srcIn)
+            : null,
+        semanticsLabel: widget.label,
+      );
 
   @override
   Widget build(BuildContext context) {
+    final resolved = _resolvedFiles[widget.url];
+    if (resolved != null) return _svg(resolved);
     return FutureBuilder<File>(
       future: _future,
       builder: (context, snapshot) {
@@ -251,16 +290,7 @@ class _CachedNetworkSvgState extends State<_CachedNetworkSvg> {
             null,
           );
         }
-        return SvgPicture.file(
-          snapshot.data!,
-          height: widget.height,
-          width: widget.width,
-          fit: widget.fit,
-          colorFilter: widget.color != null
-              ? ColorFilter.mode(widget.color!, BlendMode.srcIn)
-              : null,
-          semanticsLabel: widget.label,
-        );
+        return _svg(snapshot.data!);
       },
     );
   }

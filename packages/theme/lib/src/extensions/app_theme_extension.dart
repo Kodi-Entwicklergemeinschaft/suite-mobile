@@ -94,13 +94,12 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
       extraSpacing.hashCode;
 }
 
-
- // extensions: <ThemeExtension<dynamic>>[
-    //   AppThemeExtension(
-    //     successColor: const Color(0xFF28A745),
-    //     warningColor: const Color(0xFFFFC107),
-    //     infoColor: colors.accent,
-    //     cardShadowColor: const Color(0x80FFFFFF), // White shadow for dark
-    //     extraSpacing: ThemeConstants.defaultExtraSpacingDark,
-    //   ),
-    // ],
+// extensions: <ThemeExtension<dynamic>>[
+//   AppThemeExtension(
+//     successColor: const Color(0xFF28A745),
+//     warningColor: const Color(0xFFFFC107),
+//     infoColor: colors.accent,
+//     cardShadowColor: const Color(0x80FFFFFF), // White shadow for dark
+//     extraSpacing: ThemeConstants.defaultExtraSpacingDark,
+//   ),
+// ],

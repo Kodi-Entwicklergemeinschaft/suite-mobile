@@ -8,7 +8,6 @@ import 'package:template_c/core/widgets/app_bar_profile_pill.dart';
 import 'package:template_c/router/feature_routes.dart';
 import 'package:theme/theme.dart';
 
-
 class FavSliverAppBar extends BaseStatelessWidget {
   const FavSliverAppBar({
     super.key,

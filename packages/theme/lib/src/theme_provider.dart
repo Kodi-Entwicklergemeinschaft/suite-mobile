@@ -20,10 +20,11 @@ class _AppThemeNotifier extends Notifier<AppTheme?> {
   }
 }
 
-final appThemeNotifierProvider =
-    NotifierProvider<_AppThemeNotifier, AppTheme?>(() {
-  return _AppThemeNotifier();
-});
+final appThemeNotifierProvider = NotifierProvider<_AppThemeNotifier, AppTheme?>(
+  () {
+    return _AppThemeNotifier();
+  },
+);
 
 /// Current app theme provider - contains colors, fonts, and assets
 ///
@@ -35,4 +36,10 @@ final appThemeNotifierProvider =
 final appThemeProvider = Provider<AppTheme>((ref) {
   final theme = ref.watch(appThemeNotifierProvider);
   return theme ?? AppTheme.defaultTheme;
+});
+
+/// Whether the favourites feature is enabled for the current tenant, driven
+/// by `clientSettings.favourites.enable` in the theme config API response.
+final isFavouritesEnabledProvider = Provider<bool>((ref) {
+  return ref.watch(appThemeProvider).clientSettings.favourites.enable;
 });

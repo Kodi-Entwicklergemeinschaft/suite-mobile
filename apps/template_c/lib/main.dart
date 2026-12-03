@@ -28,7 +28,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:template_c/app_update/app_update_gate.dart';
 
 void main() async {
-
   WidgetsFlutterBinding.ensureInitialized();
 
   await SystemChrome.setPreferredOrientations([
@@ -73,8 +72,9 @@ class _TemplateCAppState extends BaseStatefulWidgetState<TemplateCApp> {
   }
 
   Future<void> _loadCachedTheme() async {
-    final cachedTheme =
-        await ref.read(themeOfflineControllerProvider.notifier).getCachedTheme();
+    final cachedTheme = await ref
+        .read(themeOfflineControllerProvider.notifier)
+        .getCachedTheme();
     if (cachedTheme != null && mounted) {
       ref.read(appThemeNotifierProvider.notifier).setAppTheme(cachedTheme);
     }
@@ -82,13 +82,10 @@ class _TemplateCAppState extends BaseStatefulWidgetState<TemplateCApp> {
 
   @override
   Widget build(BuildContext context) {
-
-   final connectivity = ref.watch(connnectivityControllerProvider);
+    final connectivity = ref.watch(connnectivityControllerProvider);
 
     if (connectivity.connectivityConstant == ConnectivityConstant.loading) {
-      return const MaterialApp(
-        home: Scaffold(body: SizedBox.shrink()),
-      );
+      return const MaterialApp(home: Scaffold(body: SizedBox.shrink()));
     }
 
     final status = connectivity.connectivityConstant;
@@ -99,8 +96,16 @@ class _TemplateCAppState extends BaseStatefulWidgetState<TemplateCApp> {
       final router = ref.watch(connectivityRouterProvider);
       final themeState = ref.watch(themeServiceProvider);
       final appTheme = ref.watch(appThemeProvider);
-      final lightTheme = buildThemeData(appTheme.colors, Brightness.light, appTheme.font);
-      final darkTheme = buildThemeData(appTheme.colors, Brightness.dark, appTheme.font);
+      final lightTheme = buildThemeData(
+        appTheme.colors,
+        Brightness.light,
+        appTheme.font,
+      );
+      final darkTheme = buildThemeData(
+        appTheme.colors,
+        Brightness.dark,
+        appTheme.font,
+      );
       return ScreenUtilInit(
         designSize: const Size(393, 852),
         minTextAdapt: true,
@@ -109,7 +114,7 @@ class _TemplateCAppState extends BaseStatefulWidgetState<TemplateCApp> {
           key: appKey,
           themeMode: themeState.mode,
           theme: lightTheme,
-             scrollBehavior: const MaterialScrollBehavior().copyWith(
+          scrollBehavior: const MaterialScrollBehavior().copyWith(
             dragDevices: {
               PointerDeviceKind.touch,
               PointerDeviceKind.mouse,
@@ -130,8 +135,7 @@ class _TemplateCAppState extends BaseStatefulWidgetState<TemplateCApp> {
       );
     }
 
-
-    final router = ref.read(routerProvider);
+    final router = ref.watch(routerProvider);
     final themeState = ref.watch(themeServiceProvider);
     final appTheme = ref.watch(appThemeProvider);
 

@@ -4,10 +4,7 @@ class AppContainerColors extends ThemeExtension<AppContainerColors> {
   final Color normal;
   final Color inverse;
 
-  const AppContainerColors({
-    required this.normal,
-    required this.inverse,
-  });
+  const AppContainerColors({required this.normal, required this.inverse});
 
   @override
   AppContainerColors copyWith({Color? normal, Color? inverse}) {

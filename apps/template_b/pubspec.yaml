@@ -44,7 +44,7 @@ dependencies:
     path: ../../packages/network
   url_launcher: ^6.3.2
   image_picker: ^1.2.1
-  upgrader: ^11.4.0
+  upgrader: ^13.7.0
   package_info_plus: ^9.0.1
 
 

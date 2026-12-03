@@ -12,11 +12,7 @@ class AppErrorColors extends ThemeExtension<AppErrorColors> {
   });
 
   @override
-  AppErrorColors copyWith({
-    Color? success,
-    Color? warning,
-    Color? error,
-  }) {
+  AppErrorColors copyWith({Color? success, Color? warning, Color? error}) {
     return AppErrorColors(
       success: success ?? this.success,
       warning: warning ?? this.warning,
