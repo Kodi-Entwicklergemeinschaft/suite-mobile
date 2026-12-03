@@ -85,7 +85,7 @@ class _SplashScreenState extends BaseStatefulWidgetState<SplashScreen> {
             Visibility(
               visible: false,
               child: CommonText(
-                titleText: 'Wunsiedel',
+                titleText: 'Musterstadt',
                 textStyle: TextStyle(
                   fontSize: 24.sp,
                   fontWeight: FontWeight.bold,

@@ -179,7 +179,7 @@ class CommonImage extends StatelessWidget {
   }
 }
 
-// Alias for consistency with kiel.app
+// Alias kept for code that uses the AppImage name
 typedef AppImage = CommonImage;
 
 /// Downloads [url] into the same on-disk/memory cache [CommonImage] reads
