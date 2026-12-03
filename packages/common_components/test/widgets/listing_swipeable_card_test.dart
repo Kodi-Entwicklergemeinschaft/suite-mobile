@@ -12,7 +12,7 @@ void main() {
   Widget host({
     String? imageUrl = '',
     String? fallbackImageUrl,
-    String? location = 'Berlin',
+    String? location = 'Musterstadt',
     String title = 'Broken bike',
     String? description,
     String? dateRangeText,
@@ -64,7 +64,7 @@ void main() {
       ),
     );
     expect(find.text('Broken bike'), findsOneWidget);
-    expect(find.text('Berlin'), findsOneWidget);
+    expect(find.text('Musterstadt'), findsOneWidget);
     expect(find.text('Saddle needs fixing'), findsOneWidget);
     expect(find.text('1–2 May'), findsOneWidget);
     expect(find.text('Views: 3'), findsOneWidget);

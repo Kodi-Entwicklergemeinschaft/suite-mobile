@@ -15,7 +15,7 @@ void main() {
         body: DropdownWidget<String>(
           hint: 'Choose a city',
           value: null,
-          items: const ['Berlin', 'Paris'],
+          items: const ['Musterstadt', 'Musterdorf'],
           itemLabel: (v) => v,
           onChanged: (_) {},
         ),
@@ -28,14 +28,14 @@ void main() {
     await tester.pumpWidgetApp(
       Scaffold(
         body: DropdownWidget<String>(
-          value: 'Berlin',
-          items: const ['Berlin', 'Paris'],
+          value: 'Musterstadt',
+          items: const ['Musterstadt', 'Musterdorf'],
           itemLabel: (v) => v,
           onChanged: (_) {},
         ),
       ),
     );
-    expect(find.text('Berlin'), findsOneWidget);
+    expect(find.text('Musterstadt'), findsOneWidget);
   });
 
   testWidgets('selecting an item reports it through onChanged', (tester) async {
@@ -44,7 +44,7 @@ void main() {
       Scaffold(
         body: DropdownWidget<String>(
           value: null,
-          items: const ['Berlin', 'Paris'],
+          items: const ['Musterstadt', 'Musterdorf'],
           itemLabel: (v) => v,
           onChanged: (v) => selected = v,
         ),
@@ -52,9 +52,9 @@ void main() {
     );
     await tester.tap(find.byType(DropdownButton<String>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Paris').last);
+    await tester.tap(find.text('Musterdorf').last);
     await tester.pumpAndSettle();
-    expect(selected, 'Paris');
+    expect(selected, 'Musterdorf');
   });
 
   testWidgets('custom suffix icon is used', (tester) async {
@@ -62,7 +62,7 @@ void main() {
       Scaffold(
         body: DropdownWidget<String>(
           value: null,
-          items: const ['Berlin'],
+          items: const ['Musterstadt'],
           itemLabel: (v) => v,
           onChanged: (_) {},
           suffixIcon: const Icon(Icons.expand_more),
