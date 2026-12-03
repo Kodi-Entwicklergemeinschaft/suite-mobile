@@ -4,7 +4,7 @@
     "items": [
       {
         "id": "019c504c-580d-7149-beec-4de1aa5c0d39",
-        "slug": "wirtschaftsstandort-fichtelgebirge",
+        "slug": "wirtschaftsstandort-musterregion",
         "serviceTemplateId": "06b6fbf5-2aa2-4a6b-a914-2b7b4f675694",
         "templateType": "url_webview",
         "serviceType": "internal",
@@ -24,7 +24,7 @@
             "url": "https://www.google.com",
             "requireLogin": false
           },
-          "target": "wirtschaftsstandort-fichtelgebirge"
+          "target": "wirtschaftsstandort-musterregion"
         }
       },
       {
