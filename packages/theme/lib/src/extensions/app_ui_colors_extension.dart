@@ -53,22 +53,24 @@ class AppUIColors extends ThemeExtension<AppUIColors> {
     }
     return AppUIColors(
       overlayDark: Color.lerp(overlayDark, other.overlayDark, t) ?? overlayDark,
-      searchBarBackground: Color.lerp(
-              searchBarBackground, other.searchBarBackground, t) ??
-          searchBarBackground,
-      searchBarBorder:
-          Color.lerp(searchBarBorder, other.searchBarBorder, t) ??
-              searchBarBorder,
+      searchBarBackground:
+          Color.lerp(searchBarBackground, other.searchBarBackground, t) ??
+              searchBarBackground,
+      searchBarBorder: Color.lerp(searchBarBorder, other.searchBarBorder, t) ??
+          searchBarBorder,
       iconContainerBackground: Color.lerp(
-              iconContainerBackground, other.iconContainerBackground, t) ??
+            iconContainerBackground,
+            other.iconContainerBackground,
+            t,
+          ) ??
           iconContainerBackground,
       categoryText:
           Color.lerp(categoryText, other.categoryText, t) ?? categoryText,
       carouselLabel:
           Color.lerp(carouselLabel, other.carouselLabel, t) ?? carouselLabel,
-      newsItemBackground: Color.lerp(
-              newsItemBackground, other.newsItemBackground, t) ??
-          newsItemBackground,
+      newsItemBackground:
+          Color.lerp(newsItemBackground, other.newsItemBackground, t) ??
+              newsItemBackground,
       dividerColor:
           Color.lerp(dividerColor, other.dividerColor, t) ?? dividerColor,
     );

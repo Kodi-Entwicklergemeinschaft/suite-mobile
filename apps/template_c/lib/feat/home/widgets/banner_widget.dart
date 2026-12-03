@@ -5,10 +5,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locale/localizations.dart';
 import 'package:preference_manager/shared_pref.dart';
-import 'package:template_c/core/constant/state_constant.dart';
 import 'package:template_c/core/widgets/badge_icon_widget.dart';
 import 'package:template_c/feat/home/controller/home_controller.dart';
+import 'package:template_c/feat/interest/presentation/interest_selection_params.dart';
+import 'package:template_c/feat/interest/presentation/interest_selection_screen.dart';
 import 'package:go_router/go_router.dart';
+import 'package:theme/theme.dart';
 import '../../../core/constant/common_enums.dart';
 import '../../../core/constant/storage_keys.dart';
 import '../../../router/route_constant.dart';
@@ -34,16 +36,51 @@ class HeadlineBannerWidget extends BaseStatelessWidget {
             .getStringOrEmpty(StorageKeys.authRole) ==
         UserRole.guest.value;
 
+    final homeState = ref.watch(homeControllerProvider);
     final isVisible =
-        !(ref.watch(homeControllerProvider).isConfigLoading) && isGuest;
+        !homeState.isConfigLoading &&
+        (isGuest ||
+            (homeState.hasSelectedInterestsLoaded &&
+                !homeState.hasSelectedInterests));
 
     if (!isVisible) {
       return SizedBox(height: fallbackHeight);
     }
 
+    final baseFamily = Theme.of(context).textTheme.bodyMedium?.fontFamily;
+
+    TextStyle spanStyle(Color color, FontWeight weight) {
+      final resolvedFamily =
+          FontResolver.resolveVariantFamily(baseFamily, weight) ?? baseFamily;
+      return TextStyle(
+        fontWeight: weight,
+        fontSize: 20.sp,
+        height: 1.2,
+        fontFamily: resolvedFamily,
+        color: color,
+      );
+    }
+
     return GestureDetector(
       onTap: () {
-        context.goNamed(RouteConstant.onboarding.name);
+        if (isGuest) {
+          context.goNamed(RouteConstant.onboarding.name);
+          return;
+        }
+        showInterestBottomSheet(
+          context,
+          interestSelectionParams: InterestSelectionParams(
+            isSkip: false,
+            onConfirm: (context) {
+              if (context.mounted) {
+                ref.invalidate(homeControllerProvider);
+                ref
+                    .read(homeControllerProvider.notifier)
+                    .refreshAfterLocationOrInterestChange();
+              }
+            },
+          ),
+        );
       },
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 60.h),
@@ -74,9 +111,9 @@ class HeadlineBannerWidget extends BaseStatelessWidget {
                         color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(9999.r),
                       ),
-                      child: Text(
-                        'banner_tag'.tr,
-                        style: TextStyle(
+                      child: CommonText(
+                        titleText: 'banner_tag'.tr,
+                        textStyle: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 13.sp,
                           color: Colors.white,
@@ -85,26 +122,29 @@ class HeadlineBannerWidget extends BaseStatelessWidget {
                     ),
                   ),
                   // Description
-                  RichText(
-                    text: TextSpan(
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 20.sp,
-                        color: Colors.white,
-                      ),
+                  Text.rich(
+                    TextSpan(
                       children: [
-                        TextSpan(text: 'banner_description_prefix'.tr),
+                        TextSpan(
+                          text: 'banner_description_prefix'.tr,
+                          style: spanStyle(Colors.white, FontWeight.w700),
+                        ),
                         TextSpan(
                           text: 'banner_description_highlight1'.tr,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.secondary,
+                          style: spanStyle(
+                            Theme.of(context).colorScheme.secondary,
+                            FontWeight.w700,
                           ),
                         ),
-                        TextSpan(text: 'banner_description_middle'.tr),
+                        TextSpan(
+                          text: 'banner_description_middle'.tr,
+                          style: spanStyle(Colors.white, FontWeight.w700),
+                        ),
                         TextSpan(
                           text: 'banner_description_highlight2'.tr,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.secondary,
+                          style: spanStyle(
+                            Theme.of(context).colorScheme.secondary,
+                            FontWeight.w700,
                           ),
                         ),
                       ],
@@ -114,9 +154,9 @@ class HeadlineBannerWidget extends BaseStatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        'banner_action'.tr,
-                        style: TextStyle(
+                      CommonText(
+                        titleText: 'banner_action'.tr,
+                        textStyle: TextStyle(
                           fontWeight: FontWeight.w500,
                           fontSize: 16.sp,
                           color: Colors.white,
@@ -141,7 +181,9 @@ class HeadlineBannerWidget extends BaseStatelessWidget {
             Positioned(
               left: 22.w,
               top: -32.h,
-              child: BadgeIconWidget(foregroundIconPath: 'assets/icons/headline_decoration_icon.svg',),
+              child: BadgeIconWidget(
+                foregroundIconPath: 'assets/icons/headline_decoration_icon.svg',
+              ),
             ),
           ],
         ),

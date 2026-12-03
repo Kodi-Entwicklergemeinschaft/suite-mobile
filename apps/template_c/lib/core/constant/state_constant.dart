@@ -1,6 +1,1 @@
-enum StateConstant {
-  loading,
-  success,
-  error,
-  initial
-}
+enum StateConstant { loading, success, error, initial }

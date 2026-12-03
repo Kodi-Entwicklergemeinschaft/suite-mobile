@@ -281,7 +281,7 @@ class _AuthPageState extends BaseStatefulWidgetState<AuthPage>
     );
   }
 
-  // Kiel-style dark card textfield (shared across all auth fields).
+  // Dark card textfield (shared across all auth fields).
   static const _fieldFillColor = Color(0xFF2C4158);
   static const _fieldHintColor = Color(0xB3FFFFFF); // white @ 70%
 

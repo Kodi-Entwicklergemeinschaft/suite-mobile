@@ -13,14 +13,10 @@ abstract class ListingRepository {
   );
 
   /// Get single listing by ID
-  Future<Either<Exception, ListingModel>> getListingById(
-    String listingId,
-  );
+  Future<Either<Exception, ListingModel>> getListingById(String listingId);
 
   /// Get single listing by slug
-  Future<Either<Exception, ListingModel>> getListingBySlug(
-    String slug,
-  );
+  Future<Either<Exception, ListingModel>> getListingBySlug(String slug);
 
   /// Get filter configuration for a category slug
   Future<Either<Exception, ListingFilterConfigResponseModel>> getFilterConfig(

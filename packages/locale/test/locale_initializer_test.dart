@@ -59,10 +59,7 @@ void main() {
     test('should merge feature translations with app translations', () {
       // Initialize app translations
       LocaleInitializer.initializeAppTranslations({
-        'en': {
-          'welcome': 'Welcome',
-          'appTitle': 'My App',
-        },
+        'en': {'welcome': 'Welcome', 'appTitle': 'My App'},
       });
 
       // Register feature translations that override app translations
@@ -74,16 +71,15 @@ void main() {
       final translations = registry.getTranslations('en');
       expect(translations, isNotNull);
       expect(translations!['appTitle'], equals('My App'));
-      expect(translations['welcome'],
-          equals('Welcome to Feature')); // Feature overrides
+      expect(
+        translations['welcome'],
+        equals('Welcome to Feature'),
+      ); // Feature overrides
       expect(translations['featureTitle'], equals('Feature'));
     });
 
     test('should handle empty translation maps', () {
-      LocaleInitializer.initializeAppTranslations({
-        'en': {},
-        'es': {},
-      });
+      LocaleInitializer.initializeAppTranslations({'en': {}, 'es': {}});
 
       expect(registry.isLocaleRegistered('en'), isTrue);
       expect(registry.isLocaleRegistered('es'), isTrue);
@@ -113,20 +109,22 @@ void main() {
       expect(translations['feature2Title'], equals('Feature 2'));
     });
 
-    test('should handle registering translations for new locale via feature',
-        () {
-      LocaleInitializer.initializeAppTranslations({
-        'en': {'hello': 'Hello'},
-      });
+    test(
+      'should handle registering translations for new locale via feature',
+      () {
+        LocaleInitializer.initializeAppTranslations({
+          'en': {'hello': 'Hello'},
+        });
 
-      // Feature adds support for a new locale
-      LocaleInitializer.registerFeatureTranslations('fr', {
-        'hello': 'Bonjour',
-      });
+        // Feature adds support for a new locale
+        LocaleInitializer.registerFeatureTranslations('fr', {
+          'hello': 'Bonjour',
+        });
 
-      expect(registry.isLocaleRegistered('en'), isTrue);
-      expect(registry.isLocaleRegistered('fr'), isTrue);
-      expect(registry.getTranslations('fr')!['hello'], equals('Bonjour'));
-    });
+        expect(registry.isLocaleRegistered('en'), isTrue);
+        expect(registry.isLocaleRegistered('fr'), isTrue);
+        expect(registry.getTranslations('fr')!['hello'], equals('Bonjour'));
+      },
+    );
   });
 }

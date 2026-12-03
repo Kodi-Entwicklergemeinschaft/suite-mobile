@@ -10,7 +10,7 @@ class CommonChecklistTile extends StatelessWidget {
   final Color? checkColor;
   final Color? checkBoxFillColor;
   final Color? borderColor;
-  final Color? iconColor;
+  final Color? tickColor;
 
   const CommonChecklistTile({
     super.key,
@@ -22,7 +22,7 @@ class CommonChecklistTile extends StatelessWidget {
     this.checkColor,
     this.checkBoxFillColor,
     this.borderColor,
-    this.iconColor
+    this.tickColor,
   });
 
   @override
@@ -32,40 +32,55 @@ class CommonChecklistTile extends StatelessWidget {
     final chkColor = checkColor ?? Theme.of(context).colorScheme.primary;
     final fillColor = checkBoxFillColor ?? chkColor;
     final bdrColor = borderColor ?? Theme.of(context).colorScheme.primary;
+    // Defaults to onPrimary (not chkColor) — chkColor is also the fill
+    // color when checked, so a tick using that same color would be
+    // invisible against its own background.
+    final tckColor = tickColor ?? Theme.of(context).colorScheme.onPrimary;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(
-          children: [
-            _checkbox(chkColor, fillColor, bdrColor),
-            const SizedBox(width: 12),
-            Expanded(
-              child: CommonText(
-                titleText: text,
-                textAlign: TextAlign.start,
-                maxLines: 3,
-                overflow: TextOverflow.visible,
-                textStyle: TextStyle(
-                  color: txtColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+    return Semantics(
+      button: true,
+      label: text,
+      selected: value,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            children: [
+              ExcludeSemantics(
+                child: _checkbox(chkColor, fillColor, bdrColor, tckColor),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: CommonText(
+                  titleText: text,
+                  textAlign: TextAlign.start,
+                  softWrap: true,
+                  textStyle: TextStyle(
+                    color: txtColor,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _checkbox(Color checkColor, Color fillColor, Color borderColor) {
+  Widget _checkbox(
+    Color checkColor,
+    Color fillColor,
+    Color borderColor,
+    Color tickColor,
+  ) {
     return Container(
       height: 22,
       width: 22,
@@ -74,13 +89,7 @@ class CommonChecklistTile extends StatelessWidget {
         border: Border.all(color: borderColor, width: 2),
         borderRadius: BorderRadius.circular(4),
       ),
-      child: value
-          ? Icon(
-              Icons.check,
-              size: 16,
-              color: iconColor,
-            )
-          : null,
+      child: value ? Icon(Icons.check, size: 16, color: tickColor) : null,
     );
   }
 }

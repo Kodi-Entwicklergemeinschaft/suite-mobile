@@ -14,8 +14,6 @@ class FavSyncOfflineRequestModel extends BaseModel<FavSyncOfflineRequestModel> {
 
   @override
   Map<String, dynamic> toJson() {
-    return {
-      'REMOVE_FAVORITES': removeFavorites,
-    };
+    return {'REMOVE_FAVORITES': removeFavorites};
   }
 }

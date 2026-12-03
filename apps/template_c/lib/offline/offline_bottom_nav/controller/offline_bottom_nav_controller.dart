@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locale/localizations.dart';
 import 'package:template_c/offline/core/box_constant.dart';
 import 'package:preference_manager/hive_service.dart';
 import 'package:template_c/offline/offline_bottom_nav/presentation/offline_nav_item.dart';
 import 'package:template_c/offline/offline_bottom_nav/registry/offline_bottom_nav_registry.dart';
 import 'package:template_c/offline/offline_bottom_nav/state/offline_bottom_nav_state.dart';
 import 'package:template_c/offline/offline_router/offline_route_constant.dart';
+import 'package:template_c/router/route_constant.dart';
+import 'package:theme/theme.dart';
 
 final offlineBottomNavControllerProvider =
     NotifierProvider.autoDispose<
@@ -14,29 +17,29 @@ final offlineBottomNavControllerProvider =
     >(() => OfflineBottomNavController());
 
 class OfflineBottomNavController extends Notifier<OfflineBottomNavState> {
-  // Built-in app tabs. Feature tabs from [offlineFeatureRouteRegistry] are
-  // appended after these.
+  // Maps the backend's action-target slug (used as the cache key by
+  // BottomNavigationController._cacheNavConfig) to the internal offline
+  // registry key, since the two keyspaces don't otherwise line up.
+  static final Map<String, String> _slugToOfflineKey = {
+    RouteConstant.fav.name: OfflineRouteConstant.favOfflineScreen.name,
+  };
+
+  // Built-in app tabs. `label` holds a translation key, resolved via `.tr`
+  // at consumption time in [_buildState] (not here — locale may not be
+  // initialized yet when these statics are first evaluated, and resolving
+  // once would freeze the label at the wrong language).
+  // Feature tabs from [offlineFeatureRouteRegistry] are appended after these.
   static final List<OfflineNavItem> _appNavItems = [
     OfflineNavItem(
       key: OfflineRouteConstant.favOfflineScreen.name,
       icon: Icons.favorite_border,
-      label: 'Favourites',
+      label: 'favorites',
     ),
   ];
 
-  // Fallback icon + label per known feature slug used when no cached iconUrl
-  // is available (e.g. fresh install that never went online).
-  static const Map<String, OfflineNavItem> _featureNavItems = {
-    'waste-calendar': OfflineNavItem(
-      key: 'waste-calendar',
-      icon: Icons.delete_outline,
-      label: 'Waste Calendar',
-    ),
-  };
-
   @override
   OfflineBottomNavState build() {
-    final initial = _buildState(cachedUrls: const {});
+    final initial = _buildState(cachedLabels: const {}, cachedUrls: const {});
     // Kick off async icon-URL load; updates state once Hive returns.
     Future.microtask(_loadCachedIcons);
     return initial;
@@ -49,46 +52,63 @@ class OfflineBottomNavController extends Notifier<OfflineBottomNavState> {
         BoxItemKeyConstant.bottomNavConfigKey.name,
       );
       if (raw is! List) return;
+      final cachedLabels = <String, String>{};
       final cachedUrls = <String, String>{};
       for (final entry in raw) {
         if (entry is Map) {
           final slug = entry['slug']?.toString();
+          if (slug == null || slug.isEmpty) continue;
+          final key = _slugToOfflineKey[slug] ?? slug;
+
+          final label = entry['label']?.toString();
+          if (label != null && label.isNotEmpty) {
+            cachedLabels[key] = label;
+          }
+
           final url = entry['iconUrl']?.toString();
-          if (slug != null && slug.isNotEmpty && url != null && url.isNotEmpty) {
-            cachedUrls[slug] = url;
+          if (url != null && url.isNotEmpty) {
+            cachedUrls[key] = url;
           }
         }
       }
-      if (cachedUrls.isEmpty) return;
-      state = _buildState(cachedUrls: cachedUrls)
-          .copyWith(selectedIndex: state.selectedIndex);
+      if (cachedLabels.isEmpty && cachedUrls.isEmpty) return;
+      state = _buildState(
+        cachedLabels: cachedLabels,
+        cachedUrls: cachedUrls,
+      ).copyWith(selectedIndex: state.selectedIndex);
     } catch (e) {
       debugPrint('offline nav: _loadCachedIcons error → $e');
     }
   }
 
   OfflineBottomNavState _buildState({
+    required Map<String, String> cachedLabels,
     required Map<String, String> cachedUrls,
   }) {
+    final favouritesEnabled = ref.read(isFavouritesEnabledProvider);
     final appItems = _appNavItems
         .where((item) => offlineBottomNavRegistry.containsKey(item.key))
-        .map((item) => OfflineNavItem(
-              key: item.key,
-              label: item.label,
-              icon: item.icon,
-              iconUrl: cachedUrls[item.key],
-            ))
+        .where(
+          (item) =>
+              favouritesEnabled ||
+              item.key != OfflineRouteConstant.favOfflineScreen.name,
+        )
+        .map(
+          (item) => OfflineNavItem(
+            key: item.key,
+            label: cachedLabels[item.key] ?? item.label.tr,
+            icon: item.icon,
+            iconUrl: cachedUrls[item.key],
+          ),
+        )
         .toList();
 
     final featureItems = offlineBottomNavRegistry.keys
         .where((k) => !_appNavItems.any((i) => i.key == k))
         .map((slug) {
-          final fallback = _featureNavItems[slug] ??
-              OfflineNavItem(key: slug, icon: Icons.extension, label: slug);
           return OfflineNavItem(
             key: slug,
-            label: fallback.label,
-            icon: fallback.icon,
+            label: cachedLabels[slug] ?? slug,
             iconUrl: cachedUrls[slug],
           );
         })

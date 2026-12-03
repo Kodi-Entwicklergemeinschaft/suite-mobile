@@ -35,27 +35,31 @@ class CommonFloatingLabelDropDown<T> extends StatelessWidget {
           Icon(
             Icons.keyboard_arrow_down_rounded,
             size: 30.h,
-            color:
-                Theme.of(context).colorScheme.inverseSurface.withOpacity(0.7),
+            color: Theme.of(
+              context,
+            ).colorScheme.inverseSurface.withOpacity(0.7),
           ),
       decoration: InputDecoration(
         labelText: label,
         hintText: hintText,
         helperStyle: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 14.sp,
-            overflow: TextOverflow.ellipsis,
-            color: Theme.of(context).colorScheme.inverseSurface),
+          fontWeight: FontWeight.w700,
+          fontSize: 14.sp,
+          overflow: TextOverflow.ellipsis,
+          color: Theme.of(context).colorScheme.inverseSurface,
+        ),
         floatingLabelStyle: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 12.sp,
-            overflow: TextOverflow.ellipsis,
-            color: Theme.of(context).colorScheme.inverseSurface),
+          fontWeight: FontWeight.w600,
+          fontSize: 12.sp,
+          overflow: TextOverflow.ellipsis,
+          color: Theme.of(context).colorScheme.inverseSurface,
+        ),
         labelStyle: TextStyle(
-            fontWeight: FontWeight.w400,
-            fontSize: 14.sp,
-            overflow: TextOverflow.ellipsis,
-            color: Theme.of(context).colorScheme.inverseSurface),
+          fontWeight: FontWeight.w400,
+          fontSize: 14.sp,
+          overflow: TextOverflow.ellipsis,
+          color: Theme.of(context).colorScheme.inverseSurface,
+        ),
         hintMaxLines: 1,
         hintStyle: TextStyle(
           fontWeight: FontWeight.w300,
@@ -63,33 +67,30 @@ class CommonFloatingLabelDropDown<T> extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
         floatingLabelBehavior: FloatingLabelBehavior.always,
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: 16.w,
-          vertical: 18.h,
-        ),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
         border: OutlineInputBorder(
           borderRadius: borderRadius ?? BorderRadius.circular(5.r),
           borderSide: BorderSide(
-              color: Theme.of(context)
-                  .colorScheme
-                  .inverseSurface
-                  .withOpacity(0.5)),
+            color: Theme.of(
+              context,
+            ).colorScheme.inverseSurface.withOpacity(0.5),
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: borderRadius ?? BorderRadius.circular(5.r),
           borderSide: BorderSide(
-              color: Theme.of(context)
-                  .colorScheme
-                  .inverseSurface
-                  .withOpacity(0.5)),
+            color: Theme.of(
+              context,
+            ).colorScheme.inverseSurface.withOpacity(0.5),
+          ),
         ),
         disabledBorder: OutlineInputBorder(
           borderRadius: borderRadius ?? BorderRadius.circular(5.r),
           borderSide: BorderSide(
-              color: Theme.of(context)
-                  .colorScheme
-                  .inverseSurface
-                  .withOpacity(0.5)),
+            color: Theme.of(
+              context,
+            ).colorScheme.inverseSurface.withOpacity(0.5),
+          ),
         ),
       ),
     );

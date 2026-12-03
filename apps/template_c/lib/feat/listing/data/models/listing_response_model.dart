@@ -89,8 +89,11 @@ class ListingResponseModel extends BaseModel<ListingResponseModel> {
 
   bool get isEmpty => items == null || items!.isEmpty;
   bool get isNotEmpty => !isEmpty;
-  bool get hasNextPage => meta?.hasNextPage ?? (page != null && totalPages != null && page! < totalPages!);
-  bool get hasPreviousPage => meta?.hasPreviousPage ?? (page != null && page! > 1);
+  bool get hasNextPage =>
+      meta?.hasNextPage ??
+      (page != null && totalPages != null && page! < totalPages!);
+  bool get hasPreviousPage =>
+      meta?.hasPreviousPage ?? (page != null && page! > 1);
 }
 
 class ListingMetaModel extends BaseModel<ListingMetaModel> {

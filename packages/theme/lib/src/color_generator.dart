@@ -14,7 +14,7 @@ class ColorGenerator {
   static const surfaceLight = Color(0xFFECF0F1);
   static const surfaceDark = Color(0xFF1A1A1A);
   static const fontLight = Color(0xFFFFFFFF);
-  static const fontDark = Color(0xFF2C3E50);
+  static const fontDark = Color(0xFF000000);
   static const dividerColor = Color(0xFFE8E8E8);
 
   static DerivedColors generate() {

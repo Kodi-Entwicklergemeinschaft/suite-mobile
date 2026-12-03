@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'fallback_localizations_delegate.dart';
 import 'localizations.dart';
 
 class AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
@@ -12,6 +13,11 @@ class AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
     GlobalMaterialLocalizations.delegate,
     GlobalCupertinoLocalizations.delegate,
     GlobalWidgetsLocalizations.delegate,
+    // Must stay after the global delegates: they only claim locales Flutter
+    // has no framework translations for (e.g. Kurmanji 'kmr').
+    const FallbackMaterialLocalizationsDelegate(),
+    const FallbackCupertinoLocalizationsDelegate(),
+    const FallbackWidgetsLocalizationsDelegate(),
   ];
 
   static List<Locale> get supportedLocales {

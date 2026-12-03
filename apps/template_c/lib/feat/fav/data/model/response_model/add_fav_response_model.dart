@@ -19,11 +19,7 @@ class AddFavResponseModel extends BaseModel<AddFavResponseModel> {
     final message = json['message'] as String?;
     final data = (json['data'] as Map<String, dynamic>?) ?? json;
 
-    return AddFavResponseModel(
-      success: success,
-      message: message,
-      data: data,
-    );
+    return AddFavResponseModel(success: success, message: message, data: data);
   }
 
   @override
@@ -35,4 +31,3 @@ class AddFavResponseModel extends BaseModel<AddFavResponseModel> {
     };
   }
 }
-

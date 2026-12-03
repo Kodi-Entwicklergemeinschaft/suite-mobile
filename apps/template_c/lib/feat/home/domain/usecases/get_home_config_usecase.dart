@@ -17,7 +17,5 @@ class GetHomeConfigUseCase implements BaseUseCase<HomeConfigModel, NoParams> {
 }
 
 final getHomeConfigUseCaseProvider = Provider<GetHomeConfigUseCase>((ref) {
-  return GetHomeConfigUseCase(
-    repository: ref.watch(homeRepositoryProvider),
-  );
+  return GetHomeConfigUseCase(repository: ref.watch(homeRepositoryProvider));
 });

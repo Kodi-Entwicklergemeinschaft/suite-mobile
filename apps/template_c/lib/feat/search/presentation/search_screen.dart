@@ -11,7 +11,7 @@ import 'package:template_c/core/widgets/common_calendar.dart';
 import 'package:template_c/core/widgets/template_c_loader.dart';
 import 'package:template_c/feat/home/widgets/listing/listing_item_card.dart';
 import 'package:template_c/core/utils/listing_utils.dart';
-import 'package:template_c/feat/location_onboarding/presentation/location_onboarding_params.dart';
+import 'package:template_c/feat/location_selection/presentation/location_selection_params.dart';
 import 'package:template_c/feat/profile/presentation/profile_bottom_sheet.dart';
 import 'package:template_c/feat/search/controller/search_controller.dart';
 import 'package:template_c/feat/search/filter/search_filter_controller.dart';
@@ -124,8 +124,8 @@ class _SearchScreenState extends BaseStatefulWidgetState<SearchScreen> {
                       padding: EdgeInsets.only(
                         left: 16.w,
                         right: 16.w,
-                        top: 12.h,
-                        bottom: 10.h,
+                        top: 24.h,
+                        bottom: 12.h,
                       ),
                       child: _buildSearchRow(
                         context,
@@ -138,7 +138,7 @@ class _SearchScreenState extends BaseStatefulWidgetState<SearchScreen> {
                   // Filter chips
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.only(left: 16.w, bottom: 8.h),
+                      padding: EdgeInsets.only(left: 16.w, bottom: 24.h),
                       child: _buildFilterChips(context, state, controller),
                     ),
                   ),
@@ -168,18 +168,20 @@ class _SearchScreenState extends BaseStatefulWidgetState<SearchScreen> {
                     ),
                   ] else ...[
                     // Banner — hidden when search/filter is active
-                    if (!_isSearchActive)
+                    if (!_isSearchActive) ...[
                       SliverPadding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 0.w,
+                        ).copyWith(bottom: 48.h),
                         sliver: SliverToBoxAdapter(child: SearchBannerWidget()),
                       ),
+                    ],
 
                     // Section header
                     SliverPadding(
                       padding: EdgeInsets.only(
                         left: 20.w,
                         right: 20.w,
-                        top: 24.h,
                         bottom: 16.h,
                       ),
                       sliver: SliverToBoxAdapter(
@@ -209,13 +211,35 @@ class _SearchScreenState extends BaseStatefulWidgetState<SearchScreen> {
                                       if (state.stateConstant ==
                                               StateConstant.success &&
                                           state.totalCount != null)
-                                        CommonText(
-                                          titleText:
-                                              '${state.totalCount! >= 200 ? '200+' : state.totalCount} ${'search_events_count'.tr}',
-                                          textStyle: TextStyle(
-                                            fontSize: 14.sp,
-                                            fontWeight: FontWeight.w500,
-                                          ),
+                                        Row(
+                                          children: [
+                                            CommonText(
+                                              titleText:
+                                                  '${state.totalCount! >= 200 ? '200+' : state.totalCount} ',
+                                              textStyle: TextStyle(
+                                                fontSize: 14.sp,
+                                                fontWeight: FontWeight.w600,
+                                                color: context.isDarkMode
+                                                    ? TemplateCColors
+                                                          .textDescriptionLight
+                                                    : TemplateCColors
+                                                          .textDescriptionDark,
+                                              ),
+                                            ),
+                                            CommonText(
+                                              titleText:
+                                                  'search_events_count'.tr,
+                                              textStyle: TextStyle(
+                                                fontSize: 14.sp,
+                                                fontWeight: FontWeight.w400,
+                                                color: context.isDarkMode
+                                                    ? TemplateCColors
+                                                          .textDescriptionLight
+                                                    : TemplateCColors
+                                                          .textDescriptionDark,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                     ],
                                   ),
@@ -244,7 +268,12 @@ class _SearchScreenState extends BaseStatefulWidgetState<SearchScreen> {
 
                     // Content
                     if (state.stateConstant == StateConstant.loading)
-                      SliverToBoxAdapter(child: TemplateCLoader(height: 200.h))
+                      SliverToBoxAdapter(
+                        child: TemplateCLoader(
+                          height: 200.h,
+                          dimBackground: false,
+                        ),
+                      )
                     else if (state.items.isEmpty)
                       SliverToBoxAdapter(
                         child: Padding(
@@ -268,7 +297,12 @@ class _SearchScreenState extends BaseStatefulWidgetState<SearchScreen> {
 
                     // Pagination loader
                     if (state.isPaginationLoading)
-                      SliverToBoxAdapter(child: TemplateCLoader(height: 80.h)),
+                      SliverToBoxAdapter(
+                        child: TemplateCLoader(
+                          height: 80.h,
+                          dimBackground: false,
+                        ),
+                      ),
                   ],
 
                   SliverToBoxAdapter(
@@ -290,7 +324,7 @@ class _SearchScreenState extends BaseStatefulWidgetState<SearchScreen> {
     Color dividerColor,
     Color iconColor,
   ) {
-    final primaryColor = Theme.of(context).colorScheme.primary;
+    final accentColor = context.templateColors.navAccent;
     final isLight = Theme.of(context).brightness == Brightness.light;
 
     return Row(
@@ -314,8 +348,8 @@ class _SearchScreenState extends BaseStatefulWidgetState<SearchScreen> {
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: SvgPicture.asset(
                 'assets/svg/search.svg',
-                width: 18.sp,
-                height: 18.sp,
+                width: 18.w,
+                height: 18.h,
                 colorFilter: ColorFilter.mode(
                   isLight
                       ? TemplateCColors.textDark
@@ -327,8 +361,9 @@ class _SearchScreenState extends BaseStatefulWidgetState<SearchScreen> {
             filled: true,
             fillColor: isLight ? null : TemplateCColors.darkModeCardBg,
             borderRadius: 12,
-            focusColor: primaryColor,
-            borderColor: _isSearchFocused ? primaryColor : dividerColor,
+            focusColor: accentColor,
+            cursorColor: accentColor,
+            borderColor: _isSearchFocused ? accentColor : dividerColor,
             showClearButton: false,
             contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
           ),
@@ -346,7 +381,7 @@ class _SearchScreenState extends BaseStatefulWidgetState<SearchScreen> {
               textStyle: TextStyle(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w500,
-                color: primaryColor,
+                color: accentColor,
               ),
             ),
           ),
@@ -451,6 +486,7 @@ class _SearchScreenState extends BaseStatefulWidgetState<SearchScreen> {
                 child: _buildActiveChip(
                   context,
                   interest.title ?? '',
+                  iconUrl: interest.iconUrl,
                   onRemove: () {
                     ref
                         .read(searchFilterControllerProvider.notifier)
@@ -503,10 +539,8 @@ class _SearchScreenState extends BaseStatefulWidgetState<SearchScreen> {
                 onTap: () async {
                   final result = await context
                       .pushNamed<(double, double, double, String)>(
-                        RouteConstant.locationOnboarding.name,
-                        extra: LocationOnboardingParams(
-                          isSkip: true,
-                          onConfirm: (_) {},
+                        RouteConstant.locationSelection.name,
+                        extra: const LocationSelectionParams(
                           isSearchFilter: true,
                         ),
                       );
@@ -608,6 +642,7 @@ class _SearchScreenState extends BaseStatefulWidgetState<SearchScreen> {
     BuildContext context,
     String label, {
     required VoidCallback onRemove,
+    String? iconUrl,
   }) {
     return Container(
       height: 42.h,
@@ -623,6 +658,10 @@ class _SearchScreenState extends BaseStatefulWidgetState<SearchScreen> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (iconUrl != null && iconUrl.isNotEmpty) ...[
+            SvgPicture.network(iconUrl, width: 16.w, height: 16.w),
+            SizedBox(width: 6.w),
+          ],
           CommonText(
             titleText: label,
             textStyle: TextStyle(
@@ -662,10 +701,7 @@ class _SearchScreenState extends BaseStatefulWidgetState<SearchScreen> {
                           .read(searchControllerProvider.notifier)
                           .persistCurrentQueryIfEligible();
                       if (!context.mounted) return;
-                      context.pushNamed(
-                        RouteConstant.listingDetail.name,
-                        pathParameters: {'id': item.id!},
-                      );
+                      openListingDetail(context, ref, item, familyKey: '');
                     },
             ),
           );

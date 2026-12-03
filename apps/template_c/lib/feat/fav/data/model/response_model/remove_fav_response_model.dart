@@ -35,4 +35,3 @@ class RemoveFavResponseModel extends BaseModel<RemoveFavResponseModel> {
     };
   }
 }
-

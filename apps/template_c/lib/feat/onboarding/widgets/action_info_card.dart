@@ -26,7 +26,6 @@ class ActionInfoCard extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-
         /// CARD
         InkWell(
           borderRadius: BorderRadius.circular(20.r),
@@ -56,7 +55,6 @@ class ActionInfoCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 /// TITLE
                 CommonText(
                   titleText: title,
@@ -65,8 +63,8 @@ class ActionInfoCard extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
                     height: 1.0,
-                    letterSpacing: 0.2
-                  ),  
+                    letterSpacing: 0.2,
+                  ),
                 ),
 
                 SizedBox(height: 8.h),
@@ -78,7 +76,7 @@ class ActionInfoCard extends StatelessWidget {
                     fontSize: 12.sp,
                     color: Colors.white,
                     height: 1.5,
-                    letterSpacing: 0.2
+                    letterSpacing: 0.2,
                   ),
                   overflow: TextOverflow.visible,
                 ),
@@ -122,7 +120,7 @@ class ActionInfoCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                )
+                ),
               ],
             ),
           ),
@@ -136,13 +134,13 @@ class ActionInfoCard extends StatelessWidget {
             child: Container(
               alignment: Alignment.center,
               child: BadgeIconWidget(
-              foregroundIconPath: icon??"",
+                foregroundIconPath: icon ?? "",
                 width: 60.w,
                 height: 60.h,
               ),
             ),
           ),
-        ],
+      ],
     );
   }
 }

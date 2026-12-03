@@ -24,7 +24,8 @@ class EditProfileScreen extends BaseStatefulWidget {
   ConsumerState<EditProfileScreen> createState() => _EditProfileScreenState();
 }
 
-class _EditProfileScreenState extends BaseStatefulWidgetState<EditProfileScreen> {
+class _EditProfileScreenState
+    extends BaseStatefulWidgetState<EditProfileScreen> {
   late TextEditingController _usernameController;
   late TextEditingController _firstNameController;
   late TextEditingController _lastNameController;
@@ -79,7 +80,7 @@ class _EditProfileScreenState extends BaseStatefulWidgetState<EditProfileScreen>
             firstName: _firstNameController.text,
             lastName: _lastNameController.text,
             email: _emailController.text,
-            website: _websiteController.text,
+            website: Validators.normalizeWebsite(_websiteController.text),
             information: _informationController.text,
           );
     }
@@ -93,7 +94,9 @@ class _EditProfileScreenState extends BaseStatefulWidgetState<EditProfileScreen>
     final isLoading = editState.state.isLoading;
 
     // Hide the avatar URL when the user has marked it for deletion.
-    final avatarUrl = editState.pendingDelete ? null : profileState.data?.avatarUrl;
+    final avatarUrl = editState.pendingDelete
+        ? null
+        : profileState.data?.avatarUrl;
 
     ref.listen<EditProfileState>(editProfileControllerProvider, (
       previous,
@@ -226,13 +229,16 @@ class _EditProfileScreenState extends BaseStatefulWidgetState<EditProfileScreen>
                 ),
               ),
             ),
-          if (isLoading)
-            const Positioned.fill(
-              child: AbsorbPointer(absorbing: true, child: TemplateCLoader()),
-            ),
-        ],
+            if (isLoading)
+              const Positioned.fill(
+                child: AbsorbPointer(
+                  absorbing: true,
+                  child: TemplateCLoader(dimBackground: false),
+                ),
+              ),
+          ],
+        ),
       ),
-    ),
     );
   }
 }

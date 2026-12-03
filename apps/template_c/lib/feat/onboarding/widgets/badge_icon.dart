@@ -5,10 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class BadgeIcon extends StatelessWidget {
   final IconData icon;
 
-  const BadgeIcon({
-    super.key,
-    required this.icon,
-  });
+  const BadgeIcon({super.key, required this.icon});
 
   @override
   Widget build(BuildContext context) {
@@ -18,11 +15,7 @@ class BadgeIcon extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          SvgPicture.asset(
-            "assets/Vector.svg",
-            width: 48.w,
-            height: 48.w,
-          ),
+          SvgPicture.asset("assets/Vector.svg", width: 48.w, height: 48.w),
 
           Icon(
             icon,

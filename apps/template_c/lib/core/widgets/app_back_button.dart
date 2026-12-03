@@ -19,17 +19,17 @@ class AppBackButton extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.only(left: 16.w),
         child: Transform.flip(
-        flipX: true,
-        child: SvgPicture.asset(
-          'assets/icons/arrow_icon.svg',
-          width: 24.w,
-          height: 24.h,
-          colorFilter: ColorFilter.mode(
-            Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black,
-            BlendMode.srcIn,
+          flipX: true,
+          child: SvgPicture.asset(
+            'assets/icons/arrow_icon.svg',
+            width: 24.w,
+            height: 24.h,
+            colorFilter: ColorFilter.mode(
+              Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black,
+              BlendMode.srcIn,
+            ),
           ),
         ),
-      ),
       ),
     );
   }

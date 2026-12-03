@@ -3,8 +3,6 @@ import 'package:template_c/feat/interest/data/models/interest_config_response_mo
 import 'package:template_c/feat/interest/data/models/selected_response_model.dart';
 
 class InterestSheetState {
-
-
   final StateEnum state;
   final String? message;
 
@@ -16,6 +14,8 @@ class InterestSheetState {
 
   final InterestConfigResponseModel? data;
   final Map<String, String> idToTitle;
+  final Map<String, String> idToIconUrl;
+  final Map<String, int> idToCount;
 
   //load selected interest state
   final bool loadingSelectedInterests;
@@ -24,7 +24,6 @@ class InterestSheetState {
   final String? loadingSelectedInterestsMessage;
 
   final SelectedResponseModel? selectedIds;
-
 
   const InterestSheetState({
     this.state = StateEnum.initial,
@@ -37,6 +36,8 @@ class InterestSheetState {
 
     this.data,
     this.idToTitle = const {},
+    this.idToIconUrl = const {},
+    this.idToCount = const {},
 
     this.loadingSelectedInterests = false,
     this.isSelectedInterestsLoaded = false,
@@ -57,6 +58,8 @@ class InterestSheetState {
 
     InterestConfigResponseModel? data,
     Map<String, String>? idToTitle,
+    Map<String, String>? idToIconUrl,
+    Map<String, int>? idToCount,
 
     bool? loadingSelectedInterests,
     bool? isSelectedInterestsLoaded,
@@ -76,11 +79,19 @@ class InterestSheetState {
 
       data: data ?? this.data,
       idToTitle: idToTitle ?? this.idToTitle,
+      idToIconUrl: idToIconUrl ?? this.idToIconUrl,
+      idToCount: idToCount ?? this.idToCount,
 
-      loadingSelectedInterests: loadingSelectedInterests ?? this.loadingSelectedInterests,
-      isSelectedInterestsLoaded: isSelectedInterestsLoaded ?? this.isSelectedInterestsLoaded,
-      isLoadingSelectedInterestsError: isLoadingSelectedInterestsError ?? this.isLoadingSelectedInterestsError,
-      loadingSelectedInterestsMessage: loadingSelectedInterestsMessage ?? this.loadingSelectedInterestsMessage,
+      loadingSelectedInterests:
+          loadingSelectedInterests ?? this.loadingSelectedInterests,
+      isSelectedInterestsLoaded:
+          isSelectedInterestsLoaded ?? this.isSelectedInterestsLoaded,
+      isLoadingSelectedInterestsError:
+          isLoadingSelectedInterestsError ??
+          this.isLoadingSelectedInterestsError,
+      loadingSelectedInterestsMessage:
+          loadingSelectedInterestsMessage ??
+          this.loadingSelectedInterestsMessage,
 
       selectedIds: selectedIds ?? this.selectedIds,
     );

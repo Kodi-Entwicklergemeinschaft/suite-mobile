@@ -4,10 +4,7 @@ class AppTextColors extends ThemeExtension<AppTextColors> {
   final Color normal;
   final Color inverse;
 
-  const AppTextColors({
-    required this.normal,
-    required this.inverse,
-  });
+  const AppTextColors({required this.normal, required this.inverse});
 
   @override
   AppTextColors copyWith({Color? normal, Color? inverse}) {

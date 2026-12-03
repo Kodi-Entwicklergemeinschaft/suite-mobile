@@ -1,1 +1,1 @@
-enum SearchSortOption { newestFirst, oldestFirst, alphabetical }
+enum SearchSortOption { newestFirst, dateAscending, dateDescending }

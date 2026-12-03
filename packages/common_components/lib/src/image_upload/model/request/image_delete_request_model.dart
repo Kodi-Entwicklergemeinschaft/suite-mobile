@@ -4,10 +4,7 @@ class ImageDeleteRequestModel implements BaseModel<ImageDeleteRequestModel> {
   final String? mediaUrl;
   final String? entityType;
 
-  ImageDeleteRequestModel({
-    this.mediaUrl,
-    this.entityType,
-  });
+  ImageDeleteRequestModel({this.mediaUrl, this.entityType});
 
   @override
   ImageDeleteRequestModel fromJson(Map<String, dynamic> json) {
@@ -19,9 +16,6 @@ class ImageDeleteRequestModel implements BaseModel<ImageDeleteRequestModel> {
 
   @override
   Map<String, dynamic> toJson() {
-    return {
-      'mediaUrl': mediaUrl,
-      'entityType': entityType,
-    };
+    return {'mediaUrl': mediaUrl, 'entityType': entityType};
   }
 }

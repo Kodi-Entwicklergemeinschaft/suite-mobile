@@ -7,6 +7,7 @@ import 'package:template_c/feat/fav/data/model/request_model/remove_fav_request_
 import 'package:template_c/feat/fav/domain/usecase/add_fav_use_case.dart';
 import 'package:template_c/feat/fav/domain/usecase/remove_fav_use_case.dart';
 import 'package:template_c/feat/bottom_navigation/controller/bottom_navigation_controller.dart';
+import 'package:template_c/feat/home/controller/expandable_section_controller.dart';
 import 'package:template_c/feat/home/controller/home_controller.dart';
 import 'package:template_c/feat/home/constants/home_screen_constant.dart';
 import 'package:template_c/feat/home/widgets/listing/listing_family_key.dart';
@@ -14,6 +15,7 @@ import 'package:template_c/feat/listing/controller/listing_controller.dart';
 import 'package:template_c/feat/listing/controller/listing_detail_controller.dart';
 import 'package:template_c/feat/listing/controller/listing_screen_controller.dart';
 import 'package:template_c/feat/profile/controllers/profile_controller.dart';
+import 'package:template_c/offline/fav_offline/controller/fav_offline_controller.dart';
 
 final favouriteToggleServiceProvider = Provider<FavouriteToggleService>(
   (ref) => FavouriteToggleService(ref),
@@ -64,6 +66,7 @@ class FavouriteToggleService {
               name: 'FavouriteToggleService',
             );
             _broadcastFavChange(id, true);
+            _syncOfflineFavs();
           },
         );
       } else {
@@ -81,6 +84,7 @@ class FavouriteToggleService {
               name: 'FavouriteToggleService',
             );
             _broadcastFavChange(id, false);
+            _syncOfflineFavs();
           },
         );
       }
@@ -91,16 +95,25 @@ class FavouriteToggleService {
     }
   }
 
+  /// Mirrors the server's favourites into the offline cache so a change made
+  /// on any screen is visible offline without revisiting that category.
+  void _syncOfflineFavs() {
+    _ref.read(favOfflineControllerProvider.notifier).syncFromServer();
+  }
+
   /// Propagates the [isFav] change to all active providers locally.
   void _broadcastFavChange(String id, bool isFav) {
     _updateListingControllers(id, isFav);
     _updateListingScreenControllers(id, isFav);
+    _updateExpandableSectionControllers(id, isFav);
     _updateListingDetailControllers(id, isFav);
     _updateFavScreen(id, isFav);
     _updateProfile(isFav);
   }
 
   // ── listingControllerProvider (NOT autoDispose — persists in memory) ─────
+  // Default-view home components + listing-detail sliders. Day-tab data
+  // now lives in _updateExpandableSectionControllers below.
 
   void _updateListingControllers(String id, bool isFav) {
     final homeState = _ref.read(homeControllerProvider);
@@ -108,11 +121,6 @@ class FavouriteToggleService {
     final keys = <String>[
       for (final c in homeState.components)
         if (c.visible) ListingFamilyKey.of(c.variant, c.uniqueKey),
-      ListingFamilyKey.heute,
-      ListingFamilyKey.morgen,
-      for (final day in HomeWeekDay.values) ListingFamilyKey.weekDay(day),
-      if (homeState.selectedDateRange != null)
-        ListingFamilyKey.customRange(homeState.selectedDateRange!),
       // Detail-screen sliders: similar events and more dates per active listing
       for (final key in ListingDetailController.activeKeys) ...[
         ListingFamilyKey.similarEvents(key.id),
@@ -122,29 +130,21 @@ class FavouriteToggleService {
 
     for (final key in keys) {
       final provider = listingControllerProvider(key);
-      if (_ref.exists(provider)) {
+      if (_ref.read(provider.exists)) {
         _ref.read(provider.notifier).updateList(id, isFav);
       }
     }
   }
 
   // ── listingScreenControllerProvider (autoDispose) ─────────────────────────
+  // Pushed "See All" screens (home default-view components, listing-detail
+  // sliders) + bottom-nav category/subcategory tabs.
 
   void _updateListingScreenControllers(String id, bool isFav) {
     final homeState = _ref.read(homeControllerProvider);
 
-    // Candidate seeAll keys derived from home components + well-known tabs
     final seeAllKeys = <String>[
       ListingFamilyKey.seeAll(),
-      ListingFamilyKey.seeAll('heute'),
-      ListingFamilyKey.seeAll('morgen'),
-      for (final day in HomeWeekDay.values)
-        ListingFamilyKey.seeAll(day.filterKey),
-      if (homeState.selectedDateRange != null)
-        ListingFamilyKey.seeAll(
-          'custom_${_formatDate(homeState.selectedDateRange!.start)}'
-          '_${_formatDate(homeState.selectedDateRange!.end)}',
-        ),
       for (final c in homeState.components)
         if (c.visible) ListingFamilyKey.seeAll(c.uniqueKey),
       // See All screens opened from listing detail sliders (similar events, more dates)
@@ -158,7 +158,39 @@ class FavouriteToggleService {
 
     for (final key in seeAllKeys) {
       final provider = listingScreenControllerProvider(key);
-      if (_ref.exists(provider)) {
+      if (_ref.read(provider.exists)) {
+        _ref.read(provider.notifier).updateFavStatus(id, isFav);
+      }
+    }
+  }
+
+  // ── expandableSectionControllerProvider (autoDispose) ─────────────────────
+  // Home-screen day-tab split sections: Today/Tomorrow/rolling "Seven Days"/
+  // Custom Calendar, each split into an interest-matched and "more events"
+  // half (HomeEventSplitSection).
+
+  void _updateExpandableSectionControllers(String id, bool isFav) {
+    final homeState = _ref.read(homeControllerProvider);
+
+    final dayKeys = <String>[
+      'heute',
+      'morgen',
+      for (final day in HomeWeekDay.rollingDays()) day.filterKey,
+      if (homeState.selectedDateRange != null)
+        'custom_${_formatDate(homeState.selectedDateRange!.start)}'
+            '_${_formatDate(homeState.selectedDateRange!.end)}',
+    ];
+
+    final keys = <String>[
+      for (final dayKey in dayKeys) ...[
+        ListingFamilyKey.interestSection(dayKey),
+        ListingFamilyKey.othersSection(dayKey),
+      ],
+    ];
+
+    for (final key in keys) {
+      final provider = expandableSectionControllerProvider(key);
+      if (_ref.read(provider.exists)) {
         _ref.read(provider.notifier).updateFavStatus(id, isFav);
       }
     }
@@ -170,7 +202,7 @@ class FavouriteToggleService {
     for (final key in ListingDetailController.activeKeys.toList()) {
       if (key.id == id) {
         final provider = listingDetailControllerProvider(key);
-        if (_ref.exists(provider)) {
+        if (_ref.read(provider.exists)) {
           log(
             'updateListingDetailController: id=$id isFav=$isFav',
             name: 'FavouriteToggleService',
@@ -185,14 +217,16 @@ class FavouriteToggleService {
 
   void _updateFavScreen(String id, bool isFav) {
     final provider = favScreenControllerProvider;
-    if (_ref.exists(provider)) {
+    if (_ref.read(provider.exists)) {
       log(
         'updateFavScreen: id=$id isFav=$isFav — ${isFav ? 'refetching list' : 'removing locally'}',
         name: 'FavouriteToggleService',
       );
       _ref.read(provider.notifier).updateFavForListing(id, isFav);
-      // Refresh categories only on add — on remove the category list shrinks
-      // and the current _selectedSlug would no longer match, breaking the title.
+      // On add, also refresh categories here so a brand-new category shows up
+      // immediately. On remove, updateFavForListing already resyncs
+      // dropdownCategories itself (a removal can empty out a category other
+      // than the one currently selected).
       if (isFav) _ref.read(provider.notifier).fetchDropdownCategories();
     }
   }
@@ -201,7 +235,7 @@ class FavouriteToggleService {
 
   void _updateProfile(bool isFav) {
     final provider = profileControllerProvider;
-    if (!_ref.exists(provider)) return;
+    if (!_ref.read(provider.exists)) return;
     log(
       'updateProfile: adjusting fav count isFav=$isFav',
       name: 'FavouriteToggleService',

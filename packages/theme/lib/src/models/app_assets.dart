@@ -24,5 +24,4 @@ class AppAssets {
       if (contactUsUrl != null) 'contactUsUrl': contactUsUrl,
     };
   }
-
 }

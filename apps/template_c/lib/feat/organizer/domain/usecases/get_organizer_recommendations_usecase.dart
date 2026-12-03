@@ -7,9 +7,10 @@ import 'package:template_c/feat/organizer/domain/repositories/organizer_reposito
 
 final getOrganizerRecommendationsUseCaseProvider =
     Provider<GetOrganizerRecommendationsUseCase>(
-  (ref) => GetOrganizerRecommendationsUseCase(
-      ref.read(organizerRepositoryProvider)),
-);
+      (ref) => GetOrganizerRecommendationsUseCase(
+        ref.read(organizerRepositoryProvider),
+      ),
+    );
 
 class GetOrganizerRecommendationsUseCase
     implements BaseUseCase<OrganizerRecommendationsResponseModel, NoParams> {
@@ -19,6 +20,6 @@ class GetOrganizerRecommendationsUseCase
 
   @override
   Future<Either<Exception, OrganizerRecommendationsResponseModel>> call(
-          NoParams _) =>
-      _repo.getRecommendations();
+    NoParams _,
+  ) => _repo.getRecommendations();
 }

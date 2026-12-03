@@ -32,9 +32,8 @@ class OrganizerRepositoryImpl implements OrganizerRepository {
 
   @override
   Future<Either<Exception, OrganizerRecommendationsResponseModel>>
-      getRecommendations({int limit = 10}) async {
-    final result =
-        await getOrganizerService.getRecommendations(limit: limit);
+  getRecommendations({int limit = 10}) async {
+    final result = await getOrganizerService.getRecommendations(limit: limit);
     return result.fold((l) => Left(l), (r) => Right(r));
   }
 

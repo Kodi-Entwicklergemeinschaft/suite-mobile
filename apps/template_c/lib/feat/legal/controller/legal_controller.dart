@@ -19,7 +19,10 @@ class LegalController extends Notifier<LegalState> {
     return LegalState(null, false);
   }
 
-  void getLegal({required LegalType legalType, required Function(String) onError}) async {
+  void getLegal({
+    required LegalType legalType,
+    required Function(String) onError,
+  }) async {
     try {
       state = state.copyWith(isLoading: true, legalResponseModel: null);
       final result = await _legalUsecase(

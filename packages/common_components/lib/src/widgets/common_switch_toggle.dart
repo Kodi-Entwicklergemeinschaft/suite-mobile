@@ -6,6 +6,10 @@ class CommonSwitchToggle extends StatelessWidget {
   final ValueChanged<bool> onChanged;
   final Color? activeColor;
   final Color? inactiveColor;
+
+  /// Thumb color while on. Null keeps the default white thumb; pass a dark
+  /// color when [activeColor] is white/light. The off thumb stays white.
+  final Color? thumbColor;
   final double? scale;
 
   const CommonSwitchToggle({
@@ -14,6 +18,7 @@ class CommonSwitchToggle extends StatelessWidget {
     required this.onChanged,
     this.activeColor,
     this.inactiveColor,
+    this.thumbColor,
     this.scale,
   });
 
@@ -25,6 +30,10 @@ class CommonSwitchToggle extends StatelessWidget {
       applyTheme: true,
       value: value,
       onChanged: onChanged,
+      // Null keeps the theme-derived track color, as before.
+      activeTrackColor: activeColor,
+      thumbColor: thumbColor,
+      inactiveThumbColor: thumbColor != null ? CupertinoColors.white : null,
     );
   }
 }

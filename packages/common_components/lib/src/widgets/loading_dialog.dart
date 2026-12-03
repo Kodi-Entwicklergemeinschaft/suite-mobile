@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locale/locale.dart';
 import 'common_text.dart';
 
 class LoadingDialog {
@@ -23,7 +24,13 @@ class LoadingDialog {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const CircularProgressIndicator(),
+                  Semantics(
+                    label: 'loading_label'.tr,
+                    liveRegion: true,
+                    child: const ExcludeSemantics(
+                      child: CircularProgressIndicator(),
+                    ),
+                  ),
                   if (message != null) ...[
                     const SizedBox(height: 16),
                     Material(

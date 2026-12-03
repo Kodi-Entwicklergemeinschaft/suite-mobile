@@ -6,10 +6,10 @@ import 'package:template_c/feat/auth/data/models/register_request_model.dart';
 import 'package:template_c/feat/auth/domain/usecases/register_usecase.dart';
 import 'package:template_c/feat/auth/state/signup_state.dart';
 
-final signupControllerProvider = NotifierProvider<SignupController, SignupState>(()=>SignupController());  
+final signupControllerProvider =
+    NotifierProvider<SignupController, SignupState>(() => SignupController());
 
 class SignupController extends Notifier<SignupState> {
-
   late RegisterUseCase _registerUseCase;
 
   @override
@@ -18,22 +18,22 @@ class SignupController extends Notifier<SignupState> {
     return SignupState();
   }
 
-  void changeShowPasswordStatus ({required bool showPasswordStatus}) {
-    state = state.copywith(showPassword:  showPasswordStatus);
+  void changeShowPasswordStatus({required bool showPasswordStatus}) {
+    state = state.copywith(showPassword: showPasswordStatus);
   }
 
-  void changeShowConfirmPasswordStatus ({required bool showConfirmPasswordStatus}) {
-    state = state.copywith(showConfirmPassword:  showConfirmPasswordStatus);
+  void changeShowConfirmPasswordStatus({
+    required bool showConfirmPasswordStatus,
+  }) {
+    state = state.copywith(showConfirmPassword: showConfirmPasswordStatus);
   }
 
-  void signUp (
-    {
-      required String userName, 
-      required String email, 
-      required String password, 
-      required String confirmPassword
-    }
-    ) async {
+  void signUp({
+    required String userName,
+    required String email,
+    required String password,
+    required String confirmPassword,
+  }) async {
     state = state.copywith(state: StateEnum.loadingDialog);
 
     try {
@@ -63,10 +63,7 @@ class SignupController extends Notifier<SignupState> {
         },
         (result) {
           // Log success response
-          developer.log(
-            'Register Success',
-            name: 'SignupController.signUp',
-          );
+          developer.log('Register Success', name: 'SignupController.signUp');
           // Handle success - user registered but not logged in (no tokens)
           state = state.copywith(
             state: StateEnum.success,
@@ -81,5 +78,4 @@ class SignupController extends Notifier<SignupState> {
       );
     }
   }
-  
 }

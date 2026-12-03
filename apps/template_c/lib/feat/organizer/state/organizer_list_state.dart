@@ -38,18 +38,17 @@ class OrganizerListState {
     int? currentPage,
     bool? isLoadingMore,
     int? subscribedCount,
-  }) =>
-      OrganizerListState(
-        stateConstant ?? this.stateConstant,
-        organizers ?? this.organizers,
-        message ?? this.message,
-        recommendationsState: recommendationsState ?? this.recommendationsState,
-        recommendations: recommendations ?? this.recommendations,
-        recommendationsMessage:
-            recommendationsMessage ?? this.recommendationsMessage,
-        hasMore: hasMore ?? this.hasMore,
-        currentPage: currentPage ?? this.currentPage,
-        isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-        subscribedCount: subscribedCount ?? this.subscribedCount,
-      );
+  }) => OrganizerListState(
+    stateConstant ?? this.stateConstant,
+    organizers ?? this.organizers,
+    message ?? this.message,
+    recommendationsState: recommendationsState ?? this.recommendationsState,
+    recommendations: recommendations ?? this.recommendations,
+    recommendationsMessage:
+        recommendationsMessage ?? this.recommendationsMessage,
+    hasMore: hasMore ?? this.hasMore,
+    currentPage: currentPage ?? this.currentPage,
+    isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    subscribedCount: subscribedCount ?? this.subscribedCount,
+  );
 }

@@ -23,4 +23,3 @@ class RemoveFavUseCase
     return repo.removeFav(params);
   }
 }
-

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:locale/localizations.dart';
 import 'package:template_c/core/utils/template_c_colors.dart';
+import 'package:theme/theme.dart';
 
 class DetailTitleWidget extends StatelessWidget {
   final String title;
@@ -19,6 +20,13 @@ class DetailTitleWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasSubcategory = subcategoryTitle?.isNotEmpty == true;
+    final baseFamily = Theme.of(context).textTheme.bodyMedium?.fontFamily;
+    final categoryFontFamily =
+        FontResolver.resolveVariantFamily(baseFamily, FontWeight.w500) ??
+        baseFamily;
+    final subcategoryFontFamily =
+        FontResolver.resolveVariantFamily(baseFamily, FontWeight.w400) ??
+        baseFamily;
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 24.h),
       child: Column(
@@ -35,16 +43,18 @@ class DetailTitleWidget extends StatelessWidget {
                 ),
           ),
           SizedBox(height: 8.h),
-          RichText(
+          Text.rich(
             textAlign: TextAlign.center,
-            text: TextSpan(
+            TextSpan(
               children: [
                 TextSpan(
                   // text: 'listing_event'.tr,
                   text: categoryTitle ?? 'listing_event'.tr,
                   style: TextStyle(
                     fontSize: 14.sp,
-                    fontWeight: FontWeight.w400,
+                    fontFamily: categoryFontFamily,
+                    letterSpacing: 0.02,
+
                     color: Theme.of(context).textTheme.bodyLarge?.color,
                   ),
                 ),
@@ -53,7 +63,8 @@ class DetailTitleWidget extends StatelessWidget {
                     text: ' · ${subcategoryTitle ?? ''}',
                     style: TextStyle(
                       fontSize: 14.sp,
-                      fontWeight: FontWeight.w400,
+                      fontFamily: subcategoryFontFamily,
+                      letterSpacing: 0.02,
                       color: const Color(0xFF808080),
                     ),
                   ),

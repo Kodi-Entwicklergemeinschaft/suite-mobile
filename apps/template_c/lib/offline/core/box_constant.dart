@@ -9,6 +9,7 @@ enum BoxKey {
 enum BoxItemKeyConstant {
   favKey('fav_key'),
   unselectedFavKey('unselected_fav_key'),
+  favCategoriesKey('fav_categories_key'),
   themeKey('theme_key'),
   bottomNavConfigKey('bottom_nav_config');
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:locale/localizations.dart';
 import 'package:theme/theme.dart';
 import 'common_text.dart';
 
@@ -11,11 +12,14 @@ import 'common_text.dart';
 /// [onClose] is called when the X button is tapped.
 /// [onBack]  is called when the back button is tapped (required when
 ///           [showBackButton] is true).
+/// [trailing] is an optional small widget (e.g. an info icon) rendered
+///            directly after the title text.
 class CommonBottomSheetHeader extends StatelessWidget {
   final String title;
   final bool showBackButton;
   final VoidCallback onClose;
   final VoidCallback? onBack;
+  final Widget? trailing;
 
   const CommonBottomSheetHeader({
     super.key,
@@ -23,6 +27,7 @@ class CommonBottomSheetHeader extends StatelessWidget {
     required this.onClose,
     this.showBackButton = false,
     this.onBack,
+    this.trailing,
   }) : assert(
           !showBackButton || onBack != null,
           'onBack must be provided when showBackButton is true',
@@ -31,12 +36,11 @@ class CommonBottomSheetHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textColor = AppTextColors.of(context).normal;
-    final surfaceColor = Theme.of(context).colorScheme.surface;
+    final surfaceColor = context.featureSurface;
     final borderColor = Theme.of(context).dividerTheme.color ??
         Theme.of(context).colorScheme.outlineVariant;
 
     return Container(
-      height: 82.h,
       padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 20.h),
       decoration: BoxDecoration(
         color: surfaceColor,
@@ -50,46 +54,75 @@ class CommonBottomSheetHeader extends StatelessWidget {
         children: [
           // ── Left: back button or sizebox ──────────────────────────────
           if (showBackButton)
-            GestureDetector(
-              onTap: onBack,
-              child: SizedBox(
-                width: 42.w,
-                height: 42.h,
-                child: Icon(Icons.chevron_left, size: 28.sp, color: textColor),
+            Semantics(
+              button: true,
+              label: 'back_button_label'.tr,
+              child: GestureDetector(
+                onTap: onBack,
+                child: SizedBox(
+                  width: 42.w,
+                  height: 42.h,
+                  child: ExcludeSemantics(
+                    child: Icon(
+                      Icons.chevron_left,
+                      size: 28.sp,
+                      color: textColor,
+                    ),
+                  ),
+                ),
               ),
             )
           else
-             SizedBox(
-                width: 42.w,
-                height: 42.h,
-              ),
+            SizedBox(width: 42.w, height: 42.h),
 
-          // ── Centre: title ─────────────────────────────────────────────
+          // ── Centre: title (+ optional trailing widget) ──────────────────
           Expanded(
             child: Center(
-              child: CommonText(
-                titleText: title,
-                textStyle: TextStyle(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.bold,
-                  color: textColor,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Semantics(
+                      header: true,
+                      child: MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: 1.34,
+                        child: CommonText(
+                          titleText: title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textStyle: TextStyle(
+                            fontSize: 20.sp,
+                            fontWeight: FontWeight.bold,
+                            color: textColor,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (trailing != null) ...[SizedBox(width: 8.w), trailing!],
+                ],
               ),
             ),
           ),
 
           // ── Right: close (X) button ───────────────────────────────────
-          GestureDetector(
-            onTap: onClose,
-            child: Container(
-              width: 42.w,
-              height: 42.h,
-              decoration: BoxDecoration(
-                color: surfaceColor,
-                shape: BoxShape.circle,
-                border: Border.all(color: borderColor, width: 0.875),
+          Semantics(
+            button: true,
+            label: 'close_label'.tr,
+            child: GestureDetector(
+              onTap: onClose,
+              child: Container(
+                width: 42.w,
+                height: 42.h,
+                decoration: BoxDecoration(
+                  color: surfaceColor,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: borderColor, width: 0.875),
+                ),
+                child: ExcludeSemantics(
+                  child: Icon(Icons.close, size: 14.sp, color: textColor),
+                ),
               ),
-              child: Icon(Icons.close, size: 14.sp, color: textColor),
             ),
           ),
         ],

@@ -4,13 +4,15 @@ import 'package:template_c/feat/interest/data/models/interest_config_response_mo
 import 'package:template_c/feat/interest/domain/repositories/interest_repo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final getInterestConfigUsecaseProvider = Provider<GetInterestConfigUsecase>((ref) {
+final getInterestConfigUsecaseProvider = Provider<GetInterestConfigUsecase>((
+  ref,
+) {
   final repository = ref.watch(interestRepositoryProvider);
   return GetInterestConfigUsecase(repository: repository);
 });
 
-class GetInterestConfigUsecase implements BaseUseCase<InterestConfigResponseModel, NoParams> {
-
+class GetInterestConfigUsecase
+    implements BaseUseCase<InterestConfigResponseModel, NoParams> {
   final InterestRepo repository;
 
   GetInterestConfigUsecase({required this.repository});

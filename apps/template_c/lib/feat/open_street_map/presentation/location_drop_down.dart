@@ -5,8 +5,11 @@ import 'package:common_components/common_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:locale/locale.dart';
 import 'package:template_c/core/utils/template_c_colors.dart';
+import 'package:template_c/core/widgets/template_c_loader.dart';
+import 'package:theme/theme.dart';
 
 class LocationDropDown<T extends Object> extends BaseStatefulWidget {
   final T? value;
@@ -17,10 +20,21 @@ class LocationDropDown<T extends Object> extends BaseStatefulWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
   final String Function(T) itemLabelBuilder;
-  final IconData? prefixIcon;
   final Duration queryDebounce;
   final bool isLoading;
   final double? menuHeight;
+
+  /// Leading icon in the field; defaults to the location pin.
+  final Widget? prefixIcon;
+
+  /// Overrides the field's default background/border decoration.
+  final BoxDecoration? fieldDecoration;
+
+  /// Horizontal padding inside the field. Defaults to 14.
+  final double? fieldHorizontalPadding;
+
+  /// Space between the leading icon and the text. Defaults to 8.
+  final double? iconSpacing;
 
   const LocationDropDown({
     super.key,
@@ -32,10 +46,13 @@ class LocationDropDown<T extends Object> extends BaseStatefulWidget {
     required this.focusNode,
     required this.itemLabelBuilder,
     required this.hintText,
-    this.prefixIcon = Icons.location_on_outlined,
-    this.queryDebounce = const Duration(milliseconds: 300),
+    this.queryDebounce = const Duration(seconds: 1),
     this.isLoading = false,
     this.menuHeight,
+    this.prefixIcon,
+    this.fieldDecoration,
+    this.fieldHorizontalPadding,
+    this.iconSpacing,
   });
 
   @override
@@ -182,42 +199,50 @@ class _LocationDropDownState<T extends Object>
         );
         final width = size.width;
 
-        return Stack(
-          children: [
-            Positioned.fill(
-              child: _OutsideTapDetector(
-                fieldOrigin: origin,
-                fieldSize: size,
-                dropdownOrigin: Offset(origin.dx, origin.dy + size.height + 4),
-                dropdownSize: Size(width, maxHeight),
-                onTapOutside: widget.focusNode.unfocus,
+        // Overlay lives in the root overlay; carry over the field's theme
+        // so screens that override the theme (e.g. forced light) match.
+        return Theme(
+          data: Theme.of(context),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: _OutsideTapDetector(
+                  fieldOrigin: origin,
+                  fieldSize: size,
+                  dropdownOrigin: Offset(
+                    origin.dx,
+                    origin.dy + size.height + 4,
+                  ),
+                  dropdownSize: Size(width, maxHeight),
+                  onTapOutside: widget.focusNode.unfocus,
+                ),
               ),
-            ),
 
-            CompositedTransformFollower(
-              link: _layerLink,
-              showWhenUnlinked: false,
-              offset: Offset(0, size.height + 4),
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: Material(
-                  color: Colors.transparent,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: width,
-                      maxHeight: maxHeight,
-                    ),
-                    child: _DropdownPanel(
-                      isLoading: widget.isLoading,
-                      items: widget.items,
-                      itemLabelBuilder: widget.itemLabelBuilder,
-                      onSelected: _selectItem,
+              CompositedTransformFollower(
+                link: _layerLink,
+                showWhenUnlinked: false,
+                offset: Offset(0, size.height + 4),
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: width,
+                        maxHeight: maxHeight,
+                      ),
+                      child: _DropdownPanel(
+                        isLoading: widget.isLoading,
+                        items: widget.items,
+                        itemLabelBuilder: widget.itemLabelBuilder,
+                        onSelected: _selectItem,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );
@@ -226,53 +251,87 @@ class _LocationDropDownState<T extends Object>
   @override
   Widget build(BuildContext context) {
     final isLight = Theme.of(context).brightness == Brightness.light;
+    const fieldFontWeight = FontWeight.w500;
+    final fieldFontFamily = FontResolver.resolveVariantFamily(
+      Theme.of(context).textTheme.bodyMedium?.fontFamily,
+      fieldFontWeight,
+    );
+    final fieldTextColor = isLight
+        ? TemplateCColors.textDark
+        : TemplateCColors.textAndIconWhite;
 
     return CompositedTransformTarget(
       link: _layerLink,
       child: Container(
         key: _fieldKey,
-        decoration: BoxDecoration(
-          color: isLight
-              ? const Color(0xFFF8F8F9)
-              : TemplateCColors.darkModeBackground,
-          borderRadius: BorderRadius.circular(10.r),
-          border: Border.all(color: const Color(0xFFEBEBEB)),
+        height: 48.h,
+        padding: EdgeInsets.symmetric(
+          horizontal: widget.fieldHorizontalPadding ?? 14.w,
         ),
-        child: TextField(
-          controller: widget.controller,
-          focusNode: widget.focusNode,
-          onTap: _showOverlay,
-          style: TextStyle(
-            fontSize: 14.sp,
-            fontWeight: FontWeight.w500,
-            color: isLight ? const Color(0xFF151B23) : Colors.white,
-          ),
-          decoration: InputDecoration(
-            hintText: widget.hintText,
-            prefixIcon: Icon(widget.prefixIcon, size: 20.r),
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 14.w,
-              vertical: 12.h,
+        decoration:
+            widget.fieldDecoration ??
+            BoxDecoration(
+              color: isLight
+                  ? TemplateCColors.lightModeCardBg
+                  : TemplateCColors.darkModeBackground,
+              borderRadius: BorderRadius.circular(10.r),
+              border: Border.all(color: context.templateColors.stroke),
             ),
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            suffixIcon: ValueListenableBuilder<TextEditingValue>(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            widget.prefixIcon ??
+                SvgPicture.asset(
+                  'assets/icons/location_icon.svg',
+                  width: 20.r,
+                  height: 20.r,
+                  colorFilter: ColorFilter.mode(
+                    fieldTextColor,
+                    BlendMode.srcIn,
+                  ),
+                ),
+            SizedBox(width: widget.iconSpacing ?? 8.w),
+            Expanded(
+              child: TextField(
+                controller: widget.controller,
+                focusNode: widget.focusNode,
+                onTap: _showOverlay,
+                textAlignVertical: TextAlignVertical.center,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: fieldFontWeight,
+                  fontFamily: fieldFontFamily,
+                  color: fieldTextColor,
+                ),
+                decoration: InputDecoration(
+                  isCollapsed: true,
+                  hintText: widget.hintText,
+                  border: InputBorder.none,
+                ),
+              ),
+            ),
+            ValueListenableBuilder<TextEditingValue>(
               valueListenable: widget.controller,
               builder: (_, value, __) {
                 if (value.text.isEmpty) return const SizedBox.shrink();
-                return IconButton(
-                  icon: Icon(Icons.close_rounded, size: 18.r),
-                  onPressed: () {
-                    _lastQueriedText = '';
-                    widget.controller.clear();
-                    widget.onQueryChanged('');
-                    widget.focusNode.requestFocus();
-                  },
+                return Padding(
+                  padding: EdgeInsets.only(left: 8.w),
+                  child: IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(Icons.close_rounded, size: 18.r),
+                    onPressed: () {
+                      _lastQueriedText = '';
+                      widget.controller.clear();
+                      widget.onQueryChanged('');
+                      widget.focusNode.requestFocus();
+                    },
+                  ),
                 );
               },
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -333,23 +392,28 @@ class _DropdownPanel<T extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLight = Theme.of(context).brightness == Brightness.light;
-    final textColor = isLight ? const Color(0xFF151B23) : Colors.white;
+    final textColor = isLight
+        ? TemplateCColors.textDark
+        : TemplateCColors.textAndIconWhite;
 
     Widget child;
 
     if (isLoading && items.isEmpty) {
       child = const Padding(
         padding: EdgeInsets.all(20),
-        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        child: Center(child: TemplateCLoader(compact: true, size: 24)),
       );
     } else if (items.isEmpty) {
       child = Padding(
         padding: EdgeInsets.all(20),
         child: Center(
-          child: Text(
-            'no_results_found'.tr,
+          child: CommonText(
+            titleText: 'no_results_found'.tr,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13.sp, color: Colors.grey),
+            textStyle: TextStyle(
+              fontSize: 13.sp,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       );
@@ -368,9 +432,9 @@ class _DropdownPanel<T extends Object> extends StatelessWidget {
             onTap: () => onSelected(item),
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
-              child: Text(
-                label,
-                style: TextStyle(
+              child: CommonText(
+                titleText: label,
+                textStyle: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
                   color: textColor,
@@ -384,16 +448,17 @@ class _DropdownPanel<T extends Object> extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
+        // Overlay level: sits above the page, so use the modal surface.
+        color: context.templateColors.surfaceBg,
         borderRadius: BorderRadius.circular(12.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 15.r,
             offset: const Offset(0, 5),
           ),
         ],
-        border: Border.all(color: const Color(0xFFEBEBEB)),
+        border: Border.all(color: context.templateColors.stroke),
       ),
       child: ClipRRect(borderRadius: BorderRadius.circular(12.r), child: child),
     );

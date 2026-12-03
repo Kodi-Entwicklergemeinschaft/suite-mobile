@@ -17,56 +17,53 @@ void main() {
       registry.clear();
     });
 
-    test('should handle complete workflow: initialize -> use -> change locale',
-        () {
-      // Step 1: Initialize app translations
-      LocaleInitializer.initializeAppTranslations({
-        'en': {
-          'welcome': 'Welcome',
-          'hello': 'Hello',
-        },
-        'es': {
-          'welcome': 'Bienvenido',
-          'hello': 'Hola',
-        },
-        'de': {
-          'welcome': 'Willkommen',
-          'hello': 'Hallo',
-        },
-      });
+    test(
+      'should handle complete workflow: initialize -> use -> change locale',
+      () {
+        // Step 1: Initialize app translations
+        LocaleInitializer.initializeAppTranslations({
+          'en': {'welcome': 'Welcome', 'hello': 'Hello'},
+          'es': {'welcome': 'Bienvenido', 'hello': 'Hola'},
+          'de': {'welcome': 'Willkommen', 'hello': 'Hallo'},
+        });
 
-      // Step 2: Verify translations are registered
-      expect(registry.getRegisteredLocales(), containsAll(['en', 'es', 'de']));
+        // Step 2: Verify translations are registered
+        expect(
+          registry.getRegisteredLocales(),
+          containsAll(['en', 'es', 'de']),
+        );
 
-      // Step 3: Create localizations and verify English
-      final enLocalizations = AppLocalizations(const Locale('en'));
-      expect(enLocalizations.getTranslatedString('welcome'), equals('Welcome'));
-      expect(enLocalizations.getTranslatedString('hello'), equals('Hello'));
+        // Step 3: Create localizations and verify English
+        final enLocalizations = AppLocalizations(const Locale('en'));
+        expect(
+          enLocalizations.getTranslatedString('welcome'),
+          equals('Welcome'),
+        );
+        expect(enLocalizations.getTranslatedString('hello'), equals('Hello'));
 
-      // Step 4: Verify Spanish
-      final esLocalizations = AppLocalizations(const Locale('es'));
-      expect(
-          esLocalizations.getTranslatedString('welcome'), equals('Bienvenido'));
-      expect(esLocalizations.getTranslatedString('hello'), equals('Hola'));
+        // Step 4: Verify Spanish
+        final esLocalizations = AppLocalizations(const Locale('es'));
+        expect(
+          esLocalizations.getTranslatedString('welcome'),
+          equals('Bienvenido'),
+        );
+        expect(esLocalizations.getTranslatedString('hello'), equals('Hola'));
 
-      // Step 5: Verify German
-      final deLocalizations = AppLocalizations(const Locale('de'));
-      expect(
-          deLocalizations.getTranslatedString('welcome'), equals('Willkommen'));
-      expect(deLocalizations.getTranslatedString('hello'), equals('Hallo'));
-    });
+        // Step 5: Verify German
+        final deLocalizations = AppLocalizations(const Locale('de'));
+        expect(
+          deLocalizations.getTranslatedString('welcome'),
+          equals('Willkommen'),
+        );
+        expect(deLocalizations.getTranslatedString('hello'), equals('Hallo'));
+      },
+    );
 
     test('should handle feature module translation merging', () {
       // Step 1: Initialize app-level translations
       LocaleInitializer.initializeAppTranslations({
-        'en': {
-          'appTitle': 'My App',
-          'welcome': 'Welcome',
-        },
-        'es': {
-          'appTitle': 'Mi App',
-          'welcome': 'Bienvenido',
-        },
+        'en': {'appTitle': 'My App', 'welcome': 'Welcome'},
+        'es': {'appTitle': 'Mi App', 'welcome': 'Bienvenido'},
       });
 
       // Step 2: Add feature module translations
@@ -83,17 +80,25 @@ void main() {
       // Step 3: Verify merged translations
       final enLocalizations = AppLocalizations(const Locale('en'));
       expect(enLocalizations.getTranslatedString('appTitle'), equals('My App'));
-      expect(enLocalizations.getTranslatedString('welcome'),
-          equals('Welcome to Feature'));
-      expect(enLocalizations.getTranslatedString('featureTitle'),
-          equals('Feature'));
+      expect(
+        enLocalizations.getTranslatedString('welcome'),
+        equals('Welcome to Feature'),
+      );
+      expect(
+        enLocalizations.getTranslatedString('featureTitle'),
+        equals('Feature'),
+      );
 
       final esLocalizations = AppLocalizations(const Locale('es'));
       expect(esLocalizations.getTranslatedString('appTitle'), equals('Mi App'));
-      expect(esLocalizations.getTranslatedString('welcome'),
-          equals('Bienvenido a la Característica'));
-      expect(esLocalizations.getTranslatedString('featureTitle'),
-          equals('Característica'));
+      expect(
+        esLocalizations.getTranslatedString('welcome'),
+        equals('Bienvenido a la Característica'),
+      );
+      expect(
+        esLocalizations.getTranslatedString('featureTitle'),
+        equals('Característica'),
+      );
     });
 
     test('should handle fallback when locale not found', () {
@@ -133,10 +138,14 @@ void main() {
 
       final localizations = AppLocalizations(const Locale('en'));
       expect(localizations.getTranslatedString('appTitle'), equals('My App'));
-      expect(localizations.getTranslatedString('feature1Title'),
-          equals('Feature 1 Updated'));
-      expect(localizations.getTranslatedString('feature2Title'),
-          equals('Feature 2'));
+      expect(
+        localizations.getTranslatedString('feature1Title'),
+        equals('Feature 1 Updated'),
+      );
+      expect(
+        localizations.getTranslatedString('feature2Title'),
+        equals('Feature 2'),
+      );
     });
 
     test('should handle locale controller with translations', () {
@@ -160,9 +169,7 @@ void main() {
     });
 
     test('should handle empty translations gracefully', () {
-      LocaleInitializer.initializeAppTranslations({
-        'en': {},
-      });
+      LocaleInitializer.initializeAppTranslations({'en': {}});
 
       final localizations = AppLocalizations(const Locale('en'));
       expect(localizations.getTranslatedString('anyKey'), equals('anyKey'));
@@ -186,7 +193,9 @@ void main() {
       expect(localizations.getTranslatedString('arabic'), equals('مرحبا'));
       expect(localizations.getTranslatedString('emoji'), equals('Hello 👋 🌍'));
       expect(
-          localizations.getTranslatedString('accent'), equals('Café résumé'));
+        localizations.getTranslatedString('accent'),
+        equals('Café résumé'),
+      );
     });
   });
 }

@@ -38,7 +38,7 @@ class ServiceCard extends BaseStatelessWidget {
 
               Center(
                 child: Padding(
-                  padding:  EdgeInsets.symmetric(horizontal: 8.w),
+                  padding: EdgeInsets.symmetric(horizontal: 8.w),
                   child: CommonText(
                     titleText: titleText,
                     textAlign: TextAlign.center,

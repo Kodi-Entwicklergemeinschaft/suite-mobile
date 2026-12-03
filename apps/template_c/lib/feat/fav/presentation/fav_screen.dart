@@ -18,7 +18,6 @@ import 'package:template_c/feat/profile/presentation/profile_bottom_sheet.dart';
 import 'package:template_c/feat/fav/presentation/widgets/fav_chips_row.dart';
 import 'package:template_c/feat/fav/presentation/widgets/organizer_view.dart';
 import 'package:template_c/feat/fav/presentation/widgets/event_view.dart';
-import 'package:template_c/feat/search/presentation/search_screen.dart';
 import 'package:theme/theme.dart';
 import 'package:go_router/go_router.dart';
 import 'package:template_c/router/route_constant.dart';
@@ -37,11 +36,9 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
     with SingleTickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
 
-  // True when the organizer tab is selected in the dropdown.
-  bool _isOrganizerMode = false;
+  bool? _lastHasCategories;
 
-  // Whether the first-category auto-select has already been applied.
-  bool _autoSelectApplied = false;
+  bool _hasLoadedFreshData = false;
 
   bool _isDropdownOpen = false;
 
@@ -72,8 +69,11 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
 
     Future.microtask(() async {
       final notifier = ref.read(favScreenControllerProvider.notifier);
+      notifier.resetForReload();
       await notifier.fetchDropdownCategories();
       await notifier.getFavListing();
+      if (!mounted) return;
+      setState(() => _hasLoadedFreshData = true);
     });
   }
 
@@ -87,15 +87,13 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
   }
 
   void _navigateToSearch() {
-    final navState = ref.read(bottomNavigationControllerProvider);
-    final searchIndex = navState.screenList.indexWhere(
-      (s) => s is SearchScreen,
-    );
-    if (searchIndex != -1) {
-      ref
-          .read(bottomNavigationControllerProvider.notifier)
-          .updateSelectedIndex(searchIndex);
+    final navController = ref.read(bottomNavigationControllerProvider.notifier);
+    final searchIndex = navController.indexOfSlug(RouteConstant.search.name);
+    if (searchIndex == -1) {
+      debugPrint('[FavScreen] no search tab configured — ignoring banner tap');
+      return;
     }
+    navController.updateSelectedIndex(searchIndex);
   }
 
   void _onScroll() {
@@ -105,34 +103,31 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
     }
   }
 
-  /// Resolves the initial mode once categories arrive (one-shot):
-  /// - No categories at all → start in organizer mode (e.g. fresh restart
-  ///   with no favorites left), so the placeholder "Events" entry never shows.
-  /// - Otherwise → auto-select the first category.
   void _maybeAutoSelect(List<FavCategoryItemModel> categories) {
-    if (_autoSelectApplied) return;
-    // Wait until the categories fetch has resolved before deciding — an empty
-    // list while still loading would wrongly flip us into organizer mode.
-    if (ref.read(favScreenControllerProvider).stateConstant ==
-        StateConstant.loading) {
+    if (!_hasLoadedFreshData ||
+        ref.read(favScreenControllerProvider).stateConstant ==
+            StateConstant.loading) {
       return;
     }
-    if (categories.isEmpty) {
-      _autoSelectApplied = true;
+    final hasCategories = categories.any((c) => c.slug?.isNotEmpty == true);
+    if (_lastHasCategories == hasCategories) return;
+    _lastHasCategories = hasCategories;
+
+    if (!hasCategories) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        setState(() => _isOrganizerMode = true);
+        ref.read(favScreenControllerProvider.notifier).setOrganizerMode(true);
       });
       return;
     }
+
     final firstSlug = categories.first.slug;
     if (firstSlug == null || firstSlug.isEmpty) return;
-    _autoSelectApplied = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref
-          .read(favScreenControllerProvider.notifier)
-          .updateSelectedCategory(firstSlug, allowToggle: false);
+      final notifier = ref.read(favScreenControllerProvider.notifier);
+      notifier.setOrganizerMode(false);
+      notifier.updateSelectedCategory(firstSlug, allowToggle: false);
     });
   }
 
@@ -152,10 +147,11 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
   }
 
   String _appBarTitle(
+    bool isOrganizerMode,
     List<FavCategoryItemModel> categories,
     String activeSlug,
   ) {
-    if (_isOrganizerMode) return 'organizer'.tr;
+    if (isOrganizerMode) return 'organizer'.tr;
     final parent = _resolveParentCategory(activeSlug, categories);
     return parent?.title ?? 'events_dropdown'.tr;
   }
@@ -164,18 +160,19 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
   Widget build(BuildContext context) {
     final controller = ref.read(favScreenControllerProvider.notifier);
     final state = ref.watch(favScreenControllerProvider);
+    final isOrganizerMode = state.isOrganizerMode;
 
     // Auto-select first category once categories arrive.
     _maybeAutoSelect(state.dropdownCategories);
 
-    // When the last category empties out, the controller flags this — switch
-    // the screen to organizer mode and reset the one-shot flag.
+    // When the last category empties out, the controller already flips
+    // isOrganizerMode to true alongside switchToOrganizer — just reset the
+    // one-shot flag here.
     ref.listen(favScreenControllerProvider.select((s) => s.switchToOrganizer), (
       previous,
       next,
     ) {
-      if (next == true && !_isOrganizerMode) {
-        setState(() => _isOrganizerMode = true);
+      if (next == true) {
         ref
             .read(favScreenControllerProvider.notifier)
             .consumeSwitchToOrganizer();
@@ -205,6 +202,7 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
                     position: _appBarSlide,
                     child: _buildFavAppBarWidget(
                       context,
+                      isOrganizerMode,
                       state.dropdownCategories,
                       activeSlug,
                     ),
@@ -217,32 +215,8 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              if (!_isOrganizerMode)
-                                Padding(
-                                  padding: EdgeInsets.only(
-                                    left: 16.w,
-                                    right: 16.w,
-                                    top: 16.h,
-                                  ),
-                                  child: FavChipsRow(
-                                    onCalendarTap: () {
-                                      controller.updateIsCalendarOpenState(
-                                        true,
-                                      );
-                                      _calendarAnimController.forward();
-                                    },
-                                    // Always custom chips (subcategories of the
-                                    // selected category) — empty when none, so the
-                                    // old meta.categories fallback never shows.
-                                    customChips: subcategoryChips,
-                                    customSelectedSlug:
-                                        state.selectedFavCategory,
-                                    onCustomChipTap: (slug) =>
-                                        controller.updateSelectedCategory(slug),
-                                  ),
-                                ),
                               Expanded(
-                                child: _isOrganizerMode
+                                child: isOrganizerMode
                                     ? RefreshIndicator(
                                         onRefresh: () async {},
                                         child: OrganizerView(
@@ -255,14 +229,34 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
                                         child: EventView(
                                           scrollController: _scrollController,
                                           onNavigateToSearch: _navigateToSearch,
+                                          chipsRow: FavChipsRow(
+                                            onCalendarTap: () {
+                                              controller
+                                                  .updateIsCalendarOpenState(
+                                                    true,
+                                                  );
+                                              _calendarAnimController.forward();
+                                            },
+                                            // Always custom chips (subcategories of the
+                                            // selected category) — empty when none, so the
+                                            // old meta.categories fallback never shows.
+                                            customChips: subcategoryChips,
+                                            customSelectedSlug:
+                                                state.selectedFavCategory,
+                                            onCustomChipTap: (slug) =>
+                                                controller
+                                                    .updateSelectedCategory(
+                                                      slug,
+                                                    ),
+                                          ),
                                         ),
                                       ),
                               ),
                             ],
                           ),
-                          if (!_isOrganizerMode &&
+                          if (!isOrganizerMode &&
                               state.stateConstant == StateConstant.loading)
-                            const TemplateCLoader(),
+                            const TemplateCLoader(dimBackground: false),
                         ],
                       ),
                     ),
@@ -282,6 +276,7 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
                 left: 16.w,
                 top: MediaQuery.of(context).padding.top + kToolbarHeight - 8.h,
                 child: _buildDropdownCard(
+                  isOrganizerMode,
                   state.dropdownCategories,
                   selectedCategory?.slug,
                 ),
@@ -313,6 +308,7 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
   }
 
   Widget _buildDropdownCard(
+    bool isOrganizerMode,
     List<FavCategoryItemModel> categories,
     String? activeParentSlug,
   ) {
@@ -326,7 +322,7 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 36, sigmaY: 36),
         child: Container(
-          width: 212.w,
+          width: 240.w,
           padding: EdgeInsets.all(24.w),
           decoration: BoxDecoration(
             color: bgColor,
@@ -355,15 +351,17 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
                     _buildDropdownItem(
                       label: cat.title ?? '',
                       iconPath: 'assets/svg/event_icon.svg',
-                      isSelected: !_isOrganizerMode && activeParentSlug == slug,
+                      isSelected: !isOrganizerMode && activeParentSlug == slug,
                       onTap: () {
-                        setState(() {
-                          _isOrganizerMode = false;
-                          _isDropdownOpen = false;
-                        });
-                        ref
-                            .read(favScreenControllerProvider.notifier)
-                            .updateSelectedCategory(slug, allowToggle: false);
+                        setState(() => _isDropdownOpen = false);
+                        final notifier = ref.read(
+                          favScreenControllerProvider.notifier,
+                        );
+                        notifier.setOrganizerMode(false);
+                        notifier.updateSelectedCategory(
+                          slug,
+                          allowToggle: false,
+                        );
                       },
                     ),
                   ],
@@ -373,30 +371,31 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
               // Fallback when categories haven't loaded yet. Suppressed in
               // organizer mode — once the last category empties out there are
               // no events left, so the placeholder "Events" entry must not show.
-              if (categories.isEmpty && !_isOrganizerMode)
+              if (categories.isEmpty && !isOrganizerMode)
                 _buildDropdownItem(
                   label: 'events_dropdown'.tr,
                   iconPath: 'assets/svg/event_icon.svg',
-                  isSelected: !_isOrganizerMode,
+                  isSelected: !isOrganizerMode,
                   onTap: () => setState(() => _isDropdownOpen = false),
                 ),
 
               // Spacer above "Organizer" only when there's an entry above it.
-              if (categories.isNotEmpty || !_isOrganizerMode)
+              if (categories.isNotEmpty || !isOrganizerMode)
                 SizedBox(height: 32.h),
 
               // Organizer — always last
               _buildDropdownItem(
                 label: 'organizer'.tr,
                 iconPath: 'assets/svg/organizer_icon.svg',
-                isSelected: _isOrganizerMode,
+                isSelected: isOrganizerMode,
                 onTap: () {
-                  setState(() {
-                    _isOrganizerMode = true;
-                    _isDropdownOpen = false;
-                  });
+                  setState(() => _isDropdownOpen = false);
+                  final notifier = ref.read(
+                    favScreenControllerProvider.notifier,
+                  );
+                  notifier.setOrganizerMode(true);
                   // Clear fav list so switching back to a category shows no stale data.
-                  ref.read(favScreenControllerProvider.notifier).clearFavList();
+                  notifier.clearFavList();
                 },
               ),
             ],
@@ -426,15 +425,19 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
             colorFilter: ColorFilter.mode(textColor, BlendMode.srcIn),
           ),
           SizedBox(width: 12.w),
-          CommonText(
-            titleText: label,
-            textStyle: TextStyle(
-              fontWeight: FontWeight.w500,
-              fontSize: 16.sp,
-              height: 1.0,
+          Expanded(
+            child: CommonText(
+              titleText: label,
+              textStyle: TextStyle(
+                fontWeight: FontWeight.w500,
+                fontSize: 16.sp,
+                height: 1.0,
+              ),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
             ),
           ),
-          const Spacer(),
+          if (isSelected) SizedBox(width: 8.w),
           if (isSelected)
             Container(
               width: 6,
@@ -451,6 +454,7 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
 
   Widget _buildFavAppBarWidget(
     BuildContext context,
+    bool isOrganizerMode,
     List<FavCategoryItemModel> categories,
     String activeSlug,
   ) {
@@ -467,34 +471,42 @@ class _FavScreenState extends BaseStatefulWidgetState<FavScreen>
             padding: EdgeInsets.symmetric(horizontal: 18.w),
             child: Row(
               children: [
-                GestureDetector(
-                  onTap: () =>
-                      setState(() => _isDropdownOpen = !_isDropdownOpen),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CommonText(
-                        titleText: _appBarTitle(categories, activeSlug),
-                        textStyle: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 24.sp,
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () =>
+                        setState(() => _isDropdownOpen = !_isDropdownOpen),
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: CommonText(
+                            titleText: _appBarTitle(
+                              isOrganizerMode,
+                              categories,
+                              activeSlug,
+                            ),
+                            textStyle: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 24.sp,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      SizedBox(width: 8.w),
-                      SvgPicture.asset(
-                        'assets/icons/chevron_down.svg',
-                        width: 24.w,
-                        height: 24.h,
-                        colorFilter: ColorFilter.mode(
-                          invertedColor,
-                          BlendMode.srcIn,
+                        SizedBox(width: 8.w),
+                        SvgPicture.asset(
+                          'assets/icons/chevron_down.svg',
+                          width: 24.w,
+                          height: 24.h,
+                          colorFilter: ColorFilter.mode(
+                            invertedColor,
+                            BlendMode.srcIn,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-                const Spacer(),
+                SizedBox(width: 8.w),
                 if (AppBarActions.isPoiIncluded) ...[
                   GestureDetector(
                     onTap: () {

@@ -32,28 +32,16 @@ class CustomUnderlinedDropdown extends StatelessWidget {
         filled: true,
         fillColor: colors.surface,
         hintText: hintText,
-        hintStyle: TextStyle(
-          fontSize: 10,
-          color: theme.hintColor,
-        ),
+        hintStyle: TextStyle(fontSize: 10, color: theme.hintColor),
         enabledBorder: UnderlineInputBorder(
-          borderSide: BorderSide(
-            width: 2,
-            color: colors.primary,
-          ),
+          borderSide: BorderSide(width: 2, color: colors.primary),
         ),
         focusedBorder: UnderlineInputBorder(
-          borderSide: BorderSide(
-            width: 2,
-            color: colors.primary,
-          ),
+          borderSide: BorderSide(width: 2, color: colors.primary),
         ),
       ),
       icon: suffixIcon,
-      style: TextStyle(
-        fontSize: 16,
-        color: colors.onSurface,
-      ),
+      style: TextStyle(fontSize: 16, color: colors.onSurface),
       items: items.map((String item) {
         return DropdownMenuItem<String>(
           value: item,

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:template_c/core/constant/common_enums.dart';
 import 'package:template_c/core/constant/state_constant.dart';
 import 'package:template_c/core/providers/auth_state_provider.dart';
+import 'package:template_c/core/widgets/template_c_loader.dart';
 import 'package:template_c/feat/bottom_navigation/controller/bottom_navigation_controller.dart';
 import 'package:template_c/feat/bottom_navigation/presentation/dynamic_bottom_navigation.dart';
 import 'package:template_c/feat/profile/controllers/profile_controller.dart';
@@ -71,7 +72,7 @@ class _BottomNavigationScreenState
     });
 
     if (state.stateConstant == StateConstant.loading) {
-      return Scaffold(body: CommonCircularProgessIndicator());
+      return Scaffold(body: TemplateCLoader());
     }
 
     if (state.stateConstant == StateConstant.error) {
@@ -97,6 +98,7 @@ class _BottomNavigationScreenState
       child: Scaffold(
         extendBody: true,
         body: IndexedStack(
+          key: state.indexedStackKey,
           index: state.selectedIndex,
           children: state.screenList,
         ),

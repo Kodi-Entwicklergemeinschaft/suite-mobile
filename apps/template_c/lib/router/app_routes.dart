@@ -1,13 +1,19 @@
 import 'package:go_router/go_router.dart';
+import 'package:template_c/feat/fav/presentation/organizer_detail_screen.dart';
+import 'package:template_c/feat/organizer/params/organizer_detail_route_params.dart';
 import 'package:template_c/feat/auth/presentation/signin_screen.dart';
 import 'package:template_c/feat/auth/presentation/signup_screen.dart';
 import 'package:template_c/feat/bottom_navigation/presentation/bottom_navigation_screen.dart';
 import 'package:template_c/feat/fav/presentation/fav_screen.dart';
 import 'package:template_c/feat/home/presentation/home_screen.dart';
+import 'package:template_c/feat/home/presentation/home_single_day_screen.dart';
+import 'package:template_c/feat/home/widgets/home_single_day_view.dart';
 import 'package:template_c/feat/interest/presentation/interest_selection_params.dart';
 import 'package:template_c/feat/interest/presentation/interest_selection_screen.dart';
 import 'package:template_c/feat/location_onboarding/presentation/location_onboarding.dart';
 import 'package:template_c/feat/location_onboarding/presentation/location_onboarding_params.dart';
+import 'package:template_c/feat/location_selection/presentation/location_selection_params.dart';
+import 'package:template_c/feat/location_selection/presentation/location_selection_screen.dart';
 import 'package:template_c/feat/profile/presentation/change_password_screen.dart';
 import 'package:template_c/feat/profile/presentation/edit_profile_screen.dart';
 import 'package:template_c/feat/profile/presentation/legal_screen.dart';
@@ -16,6 +22,7 @@ import 'package:template_c/feat/onboarding/presentation/onboarding_screen.dart';
 import 'package:template_c/feat/splash/presentation/splash_screen.dart';
 import 'package:template_c/feat/listing/ui/listing_detail_screen.dart';
 import 'package:template_c/feat/listing/ui/listing_screen.dart';
+import 'package:template_c/feat/listing/params/listing_detail_route_params.dart';
 import 'package:template_c/feat/listing/params/listing_screen_params.dart';
 import 'package:template_c/feat/sub_service/presentation/sub_service_screen.dart';
 import 'package:template_c/router/route_constant.dart';
@@ -74,6 +81,17 @@ final appRoute = <GoRoute>[
     },
   ),
   GoRoute(
+    path: RouteConstant.locationSelection.path,
+    name: RouteConstant.locationSelection.name,
+    builder: (context, state) {
+      return LocationSelectionScreen(
+        params:
+            state.extra as LocationSelectionParams? ??
+            const LocationSelectionParams(),
+      );
+    },
+  ),
+  GoRoute(
     path: RouteConstant.listingScreen.path,
     name: RouteConstant.listingScreen.name,
     builder: (context, state) {
@@ -88,9 +106,39 @@ final appRoute = <GoRoute>[
     path: RouteConstant.listingDetail.path,
     name: RouteConstant.listingDetail.name,
     builder: (context, state) {
-      final id = state.pathParameters['id']!;
-      final familyKey = state.uri.queryParameters['familyKey'] ?? '';
-      return ListingDetailScreen(listingId: id, familyKey: familyKey);
+      final params = ListingDetailRouteParams.fromRoute(
+        query: state.uri.queryParameters,
+        extra: state.extra,
+      );
+      return ListingDetailScreen(
+        listingId: params.listingId,
+        familyKey: params.familyKey,
+        referenceDate: params.referenceDate,
+      );
+    },
+  ),
+  GoRoute(
+    path: RouteConstant.organizerDetail.path,
+    name: RouteConstant.organizerDetail.name,
+    builder: (context, state) {
+      final params = OrganizerDetailRouteParams.fromQuery(
+        state.uri.queryParameters,
+      );
+      return OrganizerDetailScreen(
+        id: params.id,
+        name: params.name,
+        category: params.category,
+        logoUrl: params.logoUrl,
+        initiallySubscribed: params.initiallySubscribed,
+      );
+    },
+  ),
+
+  GoRoute(
+    path: RouteConstant.homeSingleDay.path,
+    name: RouteConstant.homeSingleDay.name,
+    builder: (context, state) {
+      return HomeSingleDayScreen(dayView: state.extra as HomeSingleDayView);
     },
   ),
 

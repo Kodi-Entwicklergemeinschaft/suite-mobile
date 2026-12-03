@@ -12,19 +12,41 @@ enum HomeScreenConstant {
   }
 }
 
-/// Stable filter keys for the week day listing views.
-/// Keys are fixed English identifiers — independent of display labels/translations.
-/// [dayOffset] is days from Monday of the current week (0 = Mon … 6 = Sun).
-enum HomeWeekDay {
-  monday(filterKey: 'monday', dayOffset: 0),
-  tuesday(filterKey: 'tuesday', dayOffset: 1),
-  wednesday(filterKey: 'wednesday', dayOffset: 2),
-  thursday(filterKey: 'thursday', dayOffset: 3),
-  friday(filterKey: 'friday', dayOffset: 4),
-  saturday(filterKey: 'saturday', dayOffset: 5),
-  sunday(filterKey: 'sunday', dayOffset: 6);
+const List<String> _weekdayFilterKeys = [
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+  'sunday',
+];
 
+/// A single rolling day-tab beyond Today/Tomorrow — one of the 5 additional
+/// "Seven Days" chips. A plain class rather than a fixed Mon–Sun enum since
+/// the day set rolls forward daily and never shows an already-passed day.
+class HomeWeekDay {
+  /// Stable filter key derived from the actual weekday name — independent
+  /// of display labels/translations. e.g. `"monday"`, `"friday"`.
   final String filterKey;
-  final int dayOffset;
-  const HomeWeekDay({required this.filterKey, required this.dayOffset});
+
+  /// The concrete calendar date this chip represents.
+  final DateTime date;
+
+  const HomeWeekDay({required this.filterKey, required this.date});
+
+  /// The 5 rolling days beyond Today/Tomorrow: `today+2 … today+6`.
+  /// Computed fresh from [DateTime.now()] so the set — and each day's
+  /// [filterKey] — rolls forward automatically and never includes an
+  /// already-passed day.
+  static List<HomeWeekDay> rollingDays() {
+    final today = DateTime.now();
+    return List.generate(5, (i) {
+      final date = today.add(Duration(days: i + 2));
+      return HomeWeekDay(
+        filterKey: _weekdayFilterKeys[date.weekday - 1],
+        date: DateTime(date.year, date.month, date.day),
+      );
+    });
+  }
 }

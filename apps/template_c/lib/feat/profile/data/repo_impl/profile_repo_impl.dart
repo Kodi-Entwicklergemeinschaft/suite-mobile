@@ -2,9 +2,13 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:network/network.dart';
 import 'package:template_c/feat/auth/serivces/auth_service.dart';
+import 'package:template_c/feat/profile/data/models/city_languages_model.dart';
 import 'package:template_c/feat/profile/data/models/edit_profile_request_model.dart';
 import 'package:template_c/feat/profile/data/models/faq_model.dart';
+import 'package:template_c/feat/profile/data/models/language_preference_model.dart';
 import 'package:template_c/feat/profile/data/models/profile_model.dart';
+import 'package:template_c/feat/profile/data/models/notification_prefs_model.dart';
+import 'package:template_c/feat/profile/data/models/profile_page_config_model.dart';
 import 'package:template_c/feat/profile/domain/repositories/profile_repository.dart';
 import 'package:template_c/feat/profile/services/profile_service.dart';
 
@@ -28,8 +32,9 @@ class ProfileRepositoryImpl implements ProfileRepository {
 
   @override
   Future<Either<Exception, ProfileModel>> updateProfile(
-    EditProfileRequestModel request, {required String userId}
-  ) async {
+    EditProfileRequestModel request, {
+    required String userId,
+  }) async {
     final result = await _profileService.updateProfile(
       request.toJson(),
       userId: userId,
@@ -43,22 +48,79 @@ class ProfileRepositoryImpl implements ProfileRepository {
   @override
   Future<Either<Exception, void>> deleteAccount({String? userId}) async {
     final result = await _profileService.deleteAccount(userId: userId);
-    return result.fold(
-      (error) => Left(error),
-      (_) async {
-        await _authService.clearTokens();
-        return const Right(null);
-      },
-    );
+    return result.fold((error) => Left(error), (_) async {
+      await _authService.clearTokens();
+      return const Right(null);
+    });
   }
 
   @override
   Future<Either<Exception, FAQModel>> getFAQ() async {
     final result = await _profileService.getFAQ();
-    return result.fold(
-      (error) => Left(error),
-      (faq) => Right(faq),
+    return result.fold((error) => Left(error), (faq) => Right(faq));
+  }
+
+  @override
+  Future<Either<Exception, NotificationPrefsResponseModel>>
+  getNotificationPrefs() async {
+    final result = await _profileService.getNotificationPrefs();
+    return result.fold((error) => Left(error), (response) => Right(response));
+  }
+
+  @override
+  Future<Either<Exception, NotificationPrefsResponseModel>>
+  saveNotificationPrefs({
+    bool? notificationsEnabled,
+    bool? newsletterSubscribed,
+    String? newsletterEmail,
+  }) async {
+    final result = await _profileService.saveNotificationPrefs(
+      notificationsEnabled: notificationsEnabled,
+      newsletterSubscribed: newsletterSubscribed,
+      newsletterEmail: newsletterEmail,
     );
+    return result.fold((error) => Left(error), (response) => Right(response));
+  }
+
+  @override
+  Future<Either<Exception, CityLanguagesModel>> getCityLanguages() async {
+    final result = await _profileService.getCityLanguages();
+    return result.fold((error) => Left(error), (cityLanguages) {
+      if (cityLanguages.statusCode == '200') return Right(cityLanguages);
+      return Left(
+        Exception(cityLanguages.message ?? 'Failed to load city languages'),
+      );
+    });
+  }
+
+  @override
+  Future<Either<Exception, LanguagePreferenceModel>>
+  getLanguagePreference() async {
+    final result = await _profileService.getLanguagePreference();
+    return result.fold((error) => Left(error), (preference) {
+      if (preference.statusCode == '200') return Right(preference);
+      return Left(
+        Exception(preference.message ?? 'Failed to load language preference'),
+      );
+    });
+  }
+
+  @override
+  Future<Either<Exception, LanguagePreferenceModel>> updateLanguage(
+    String language,
+  ) async {
+    final result = await _profileService.updateLanguage(language);
+    return result.fold((error) => Left(error), (preference) {
+      if (preference.statusCode == '200') return Right(preference);
+      return Left(Exception(preference.message ?? 'Failed to update language'));
+    });
+  }
+
+  @override
+  Future<Either<Exception, ProfilePageConfigModel>>
+  getProfilePageConfig() async {
+    final result = await _profileService.getProfilePageConfig();
+    return result.fold((error) => Left(error), (config) => Right(config));
   }
 }
 

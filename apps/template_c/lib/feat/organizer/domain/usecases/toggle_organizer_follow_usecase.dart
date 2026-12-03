@@ -6,8 +6,9 @@ import 'package:template_c/feat/organizer/domain/repositories/organizer_reposito
 
 final toggleOrganizerFollowUseCaseProvider =
     Provider<ToggleOrganizerFollowUseCase>(
-  (ref) => ToggleOrganizerFollowUseCase(ref.read(organizerRepositoryProvider)),
-);
+      (ref) =>
+          ToggleOrganizerFollowUseCase(ref.read(organizerRepositoryProvider)),
+    );
 
 class ToggleOrganizerFollowUseCase {
   final OrganizerRepository _repo;
@@ -17,8 +18,7 @@ class ToggleOrganizerFollowUseCase {
   Future<Either<Exception, OrganizerFollowResponseModel>> call(
     String userId, {
     required bool subscribe,
-  }) =>
-      subscribe
-          ? _repo.followOrganizer(userId)
-          : _repo.unfollowOrganizer(userId);
+  }) => subscribe
+      ? _repo.followOrganizer(userId)
+      : _repo.unfollowOrganizer(userId);
 }

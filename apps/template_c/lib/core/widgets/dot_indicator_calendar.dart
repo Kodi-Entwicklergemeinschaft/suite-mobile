@@ -40,7 +40,8 @@ class DotIndicatorCalendar extends BaseStatefulWidget {
       _DotIndicatorCalendarState();
 }
 
-class _DotIndicatorCalendarState extends BaseStatefulWidgetState<DotIndicatorCalendar> {
+class _DotIndicatorCalendarState
+    extends BaseStatefulWidgetState<DotIndicatorCalendar> {
   late DateTime _displayedMonth;
   DateTime? _selectedDate;
   bool _showingPicker = false;
@@ -291,8 +292,8 @@ class _DotIndicatorCalendarState extends BaseStatefulWidgetState<DotIndicatorCal
                 decoration: BoxDecoration(
                   color: isSelected
                       ? colorScheme.primary
-                      : colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8.r),
+                      : context.templateColors.chipBg,
+                  borderRadius: BorderRadius.circular(100.r),
                 ),
                 child: CommonText(
                   titleText: _monthNames[index],
@@ -301,9 +302,7 @@ class _DotIndicatorCalendarState extends BaseStatefulWidgetState<DotIndicatorCal
                     fontWeight: isSelected
                         ? FontWeight.w600
                         : FontWeight.normal,
-                    color: isSelected
-                        ? colorScheme.onPrimary
-                        : colorScheme.onSurface,
+                    color: isSelected ? Colors.white : colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -385,7 +384,9 @@ class _DotIndicatorCalendarState extends BaseStatefulWidgetState<DotIndicatorCal
 
     if (isSelected) {
       bgColor = widget.selectedDayColor ?? colorScheme.primary;
-      textColor = colorScheme.onPrimary;
+      textColor = widget.selectedDayColor != null
+          ? colorScheme.onSecondary
+          : colorScheme.onPrimary;
     } else if (isToday) {
       textColor = colorScheme.primary;
     } else if (!isCurrentMonth) {

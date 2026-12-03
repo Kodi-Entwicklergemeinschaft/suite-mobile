@@ -43,26 +43,26 @@ void main() {
     });
 
     test('should return key when translation not found', () {
-      registry.registerTranslations('en', {
-        'hello': 'Hello',
-      });
+      registry.registerTranslations('en', {'hello': 'Hello'});
 
       final localizations = AppLocalizations(const Locale('en'));
-      expect(localizations.getTranslatedString('nonexistent'),
-          equals('nonexistent'));
+      expect(
+        localizations.getTranslatedString('nonexistent'),
+        equals('nonexistent'),
+      );
     });
 
-    test('should return key when locale not registered and no translations exist', () {
-      // Don't register any translations - test when registry is empty
-      final localizations = AppLocalizations(const Locale('fr'));
-      expect(localizations.getTranslatedString('hello'), equals('hello'));
-    });
+    test(
+      'should return key when locale not registered and no translations exist',
+      () {
+        // Don't register any translations - test when registry is empty
+        final localizations = AppLocalizations(const Locale('fr'));
+        expect(localizations.getTranslatedString('hello'), equals('hello'));
+      },
+    );
 
     test('should get localized values for registered locale', () {
-      final translations = {
-        'key1': 'value1',
-        'key2': 'value2',
-      };
+      final translations = {'key1': 'value1', 'key2': 'value2'};
 
       registry.registerTranslations('en', translations);
 
@@ -73,17 +73,18 @@ void main() {
     });
 
     test(
-        'should fallback to first available locale when requested locale not found',
-        () {
-      registry.registerTranslations('en', {'hello': 'Hello'});
-      registry.registerTranslations('es', {'hello': 'Hola'});
+      'should fallback to first available locale when requested locale not found',
+      () {
+        registry.registerTranslations('en', {'hello': 'Hello'});
+        registry.registerTranslations('es', {'hello': 'Hola'});
 
-      final localizations = AppLocalizations(const Locale('fr'));
-      final values = localizations.getLocalizedValues(const Locale('fr'));
+        final localizations = AppLocalizations(const Locale('fr'));
+        final values = localizations.getLocalizedValues(const Locale('fr'));
 
-      // Should fallback to 'en' (first registered)
-      expect(values['hello'], equals('Hello'));
-    });
+        // Should fallback to 'en' (first registered)
+        expect(values['hello'], equals('Hello'));
+      },
+    );
 
     test('should return empty map when no translations registered', () {
       final localizations = AppLocalizations(const Locale('en'));
@@ -107,10 +108,7 @@ void main() {
     });
 
     test('should handle empty translation values', () {
-      registry.registerTranslations('en', {
-        'empty': '',
-        'normal': 'Normal',
-      });
+      registry.registerTranslations('en', {'empty': '', 'normal': 'Normal'});
 
       final localizations = AppLocalizations(const Locale('en'));
       expect(localizations.getTranslatedString('empty'), equals(''));

@@ -12,10 +12,9 @@ String resolveLabel(
   if (label == null) return fallback;
   if (!label.contains('{{LOCALITY}}')) return label;
 
-  final locality =
-      selectedLocation?.split(',').first.trim().isNotEmpty == true
-          ? selectedLocation!.split(',').first.trim()
-          : fallback;
+  final locality = selectedLocation?.split(',').first.trim().isNotEmpty == true
+      ? selectedLocation!.split(',').first.trim()
+      : fallback;
 
   return label.replaceAll('{{LOCALITY}}', locality);
 }

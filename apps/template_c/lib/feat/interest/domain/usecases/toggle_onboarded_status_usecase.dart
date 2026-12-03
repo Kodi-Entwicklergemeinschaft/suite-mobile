@@ -6,9 +6,9 @@ import 'package:template_c/feat/interest/domain/repositories/interest_repo.dart'
 
 final toggleOnboardedStatusUsecaseProvider =
     Provider<ToggleOnboardedStatusUsecase>((ref) {
-  final repository = ref.watch(interestRepositoryProvider);
-  return ToggleOnboardedStatusUsecase(repository: repository);
-});
+      final repository = ref.watch(interestRepositoryProvider);
+      return ToggleOnboardedStatusUsecase(repository: repository);
+    });
 
 class ToggleOnboardedStatusUsecase
     implements BaseUseCase<ToggleOnboardedStatusResponseModel, bool> {
@@ -17,7 +17,9 @@ class ToggleOnboardedStatusUsecase
   ToggleOnboardedStatusUsecase({required this.repository});
 
   @override
-  Future<Either<Exception, ToggleOnboardedStatusResponseModel>> call(bool params) {
+  Future<Either<Exception, ToggleOnboardedStatusResponseModel>> call(
+    bool params,
+  ) {
     return repository.toggleOnboardedStatus(params);
   }
 }

@@ -49,15 +49,7 @@ class _LegalScreenState extends BaseStatefulWidgetState<LegalScreen> {
                     _executeAction(LegalType.imprint, 'imprint'.tr);
                   },
                 ),
-                MenuItemWidget(
-                  title: 'privacy_policy'.tr,
-                  onTap: () async {
-                    _executeAction(
-                      LegalType.privacyPolicy,
-                      'privacy_policy'.tr,
-                    );
-                  },
-                ),
+
                 MenuItemWidget(
                   title: 'terms_of_use'.tr,
                   onTap: () async {

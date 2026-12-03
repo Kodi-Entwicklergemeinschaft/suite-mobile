@@ -6,8 +6,7 @@ import '../../data/models/respnse_model/forgot_password_response_model.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 
 /// Provider for forgot password usecase
-final forgotPasswordUseCaseProvider =
-    Provider<ForgotPasswordUseCase>((ref) {
+final forgotPasswordUseCaseProvider = Provider<ForgotPasswordUseCase>((ref) {
   final authRepository = ref.watch(authRepositoryProvider);
   return ForgotPasswordUseCase(authRepository);
 });

@@ -4,9 +4,10 @@ import 'package:template_c/feat/organizer/controller/organizer_list_controller.d
 import 'package:template_c/feat/organizer/domain/usecases/toggle_organizer_follow_usecase.dart';
 import 'package:template_c/feat/profile/controllers/profile_controller.dart';
 
-final organizerSubscriptionsProvider = NotifierProvider<OrganizerSubscriptionsNotifier, Map<String, bool>>(
-  () => OrganizerSubscriptionsNotifier(),
-);
+final organizerSubscriptionsProvider =
+    NotifierProvider<OrganizerSubscriptionsNotifier, Map<String, bool>>(
+      () => OrganizerSubscriptionsNotifier(),
+    );
 
 class OrganizerSubscriptionsNotifier extends Notifier<Map<String, bool>> {
   @override
@@ -21,9 +22,10 @@ class OrganizerSubscriptionsNotifier extends Notifier<Map<String, bool>> {
   }
 }
 
-final organizerToggleControllerProvider = Provider<OrganizerFollowToggleController>(
-  (ref) => OrganizerFollowToggleController(ref),
-);
+final organizerToggleControllerProvider =
+    Provider<OrganizerFollowToggleController>(
+      (ref) => OrganizerFollowToggleController(ref),
+    );
 
 class OrganizerFollowToggleController {
   final Ref _ref;
@@ -38,7 +40,7 @@ class OrganizerFollowToggleController {
     result.fold(
       (_) {}, // API failed — leave UI unchanged
       (_) {
-        // API succeeded — update locally without refetching
+        // API succeeded — update locally for an instant UI response
         _ref
             .read(organizerSubscriptionsProvider.notifier)
             .updateSubscription(userId, subscribe);
@@ -47,14 +49,23 @@ class OrganizerFollowToggleController {
             .updateSubscription(userId, subscribe);
 
         final detailProvider = organizerDetailControllerProvider(userId);
-        if (_ref.exists(detailProvider)) {
+        if (_ref.read(detailProvider.exists)) {
           _ref.read(detailProvider.notifier).updateSubscription(subscribe);
         }
 
         // Refresh profile to update counts
-        if (_ref.exists(profileControllerProvider)) {
+        if (_ref.read(profileControllerProvider.exists)) {
           _ref.read(profileControllerProvider.notifier).getProfile();
         }
+
+        // Silently refetch the organizer list/recommendations so ordering
+        // follows whatever the backend returns (e.g. subscribed organizers
+        // at top), without flashing the full-list loading state.
+        final listNotifier = _ref.read(
+          organizerListControllerProvider.notifier,
+        );
+        listNotifier.refetchOrganizersSilently();
+        // listNotifier.fetchRecommendations(silent: true);
       },
     );
   }

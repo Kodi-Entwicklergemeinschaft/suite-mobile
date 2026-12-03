@@ -20,6 +20,5 @@ class GetOrganizersUseCase
     NoParams _, {
     int page = 1,
     int limit = 20,
-  }) =>
-      _repo.getOrganizers(page: page, limit: limit);
+  }) => _repo.getOrganizers(page: page, limit: limit);
 }

@@ -4,7 +4,8 @@ enum SortBy {
   viewCount,
   likeCount,
   updatedAt,
-  createdAt;
+  createdAt,
+  favoritedAt;
 
   String toApiValue() => name;
 

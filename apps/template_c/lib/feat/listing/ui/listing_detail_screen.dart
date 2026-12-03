@@ -7,12 +7,14 @@ import 'package:locale/localizations.dart';
 import 'package:template_c/core/constant/state_constant.dart';
 import 'package:template_c/core/utils/template_c_colors.dart';
 import 'package:template_c/core/utils/listing_utils.dart';
+import 'package:template_c/core/widgets/template_c_loader.dart';
 import 'package:template_c/router/route_constant.dart';
 
 import 'package:template_c/feat/listing/controller/listing_detail_controller.dart';
 import 'package:template_c/feat/listing/data/models/listing_filter_model.dart';
 import 'package:template_c/feat/listing/data/models/listing_model.dart';
 import 'package:template_c/feat/listing/ui/widgets/detail_about_widget.dart';
+import 'package:template_c/feat/listing/ui/widgets/detail_accessibility_widget.dart';
 import 'package:template_c/feat/listing/ui/widgets/detail_app_bar.dart';
 import 'package:template_c/feat/listing/ui/widgets/detail_bottom_cta.dart';
 import 'package:template_c/feat/listing/ui/widgets/detail_facts_row.dart';
@@ -28,10 +30,18 @@ class ListingDetailScreen extends BaseStatefulWidget {
   final String listingId;
   final String familyKey;
 
+  /// The day the caller was showing when this listing was opened (e.g.
+  /// "today"/"tomorrow" or a specific day-tab date) — keeps the top badge
+  /// consistent with the date shown on the card that was tapped, for
+  /// multi-day events. Falls back to [DateTime.now] when absent (e.g. deep
+  /// links, search, favorites).
+  final DateTime? referenceDate;
+
   const ListingDetailScreen({
     super.key,
     required this.listingId,
     this.familyKey = '',
+    this.referenceDate,
   });
 
   @override
@@ -51,17 +61,15 @@ class _ListingDetailScreenState
     final listing = state.listing;
 
     return Scaffold(
-      backgroundColor: context.templateColors.bgColor,
       appBar: DetailAppBar(providerKey: providerKey),
       body: switch (state.stateConstant) {
-        StateConstant.loading => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        StateConstant.loading => const TemplateCLoader(dimBackground: false),
         StateConstant.error => Center(child: Icon(Icons.error)),
         _ when listing == null => Center(child: Icon(Icons.error)),
         _ => _DetailBody(
           listing: listing,
           providerKey: providerKey,
+          referenceDate: widget.referenceDate,
           onFavTap: () => ref
               .read(listingDetailControllerProvider(providerKey).notifier)
               .toggleFav(),
@@ -78,6 +86,7 @@ class _ListingDetailScreenState
 class _DetailBody extends BaseStatelessWidget {
   final ListingModel listing;
   final ({String id, String familyKey}) providerKey;
+  final DateTime? referenceDate;
 
   final VoidCallback onFavTap;
 
@@ -85,6 +94,7 @@ class _DetailBody extends BaseStatelessWidget {
     required this.listing,
     required this.providerKey,
     required this.onFavTap,
+    this.referenceDate,
   });
 
   List<String> get _imageUrls {
@@ -105,11 +115,16 @@ class _DetailBody extends BaseStatelessWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final badgeDate = resolvedBadgeDate(listing);
+    final badgeDate = resolvedBadgeDate(
+      listing,
+      referenceDate: referenceDate ?? DateTime.now(),
+    );
 
     final dayText = badgeDate?.day.toString() ?? '';
     final monthText = badgeDate != null ? monthAbbr(badgeDate.month) : '';
 
+    // The ticket button floats over the content in a frosted bar, as in
+    // the Figma design ("Menu List"); content scrolls behind it.
     return Stack(
       children: [
         CustomScrollView(
@@ -128,6 +143,7 @@ class _DetailBody extends BaseStatelessWidget {
                   borderRadius: 20,
                   badgeBorderRadius: 8,
                   onFavoriteTap: onFavTap,
+                  showGradientOverlay: false,
                 ),
               ),
             ),
@@ -143,13 +159,23 @@ class _DetailBody extends BaseStatelessWidget {
 
             // ── Facts row ────────────────────────────────────────────────
             SliverPadding(
-              padding: EdgeInsets.only(bottom: 36.h),
+              padding: EdgeInsets.only(bottom: 48.h),
               sliver: SliverToBoxAdapter(
                 child: DetailFactsRow(providerKey: providerKey),
               ),
             ),
 
-            // ── Accessibility — section removed (no API data) ────────────
+            // ── Accessibility — only if importer supplied Barrierefrei data ──
+            if (listing.accessibilityFeatures.isNotEmpty) ...[
+              SliverPadding(
+                padding: EdgeInsets.only(bottom: 60.h),
+                sliver: SliverToBoxAdapter(
+                  child: DetailAccessibilityWidget(
+                    features: listing.accessibilityFeatures,
+                  ),
+                ),
+              ),
+            ],
 
             // ── About — only if content or summary present ───────────────
             if (listing.content?.isNotEmpty == true) ...[
@@ -167,7 +193,7 @@ class _DetailBody extends BaseStatelessWidget {
                   child: DetailMapWidget(
                     lat: listing.geoLat!,
                     lng: listing.geoLng!,
-                    address: listing.address ?? '',
+                    address: listing.displayAddress ?? '',
                   ),
                 ),
               ),
@@ -211,12 +237,15 @@ class _DetailBody extends BaseStatelessWidget {
                 filterKey: 'similar_${providerKey.id}',
                 sectionTitle: 'listing_detail_similar_events'.tr,
                 scrollDirection: Axis.horizontal,
+                excludeId: providerKey.id,
                 initialFilter: ListingFilterModel(
                   categorySlug: listing.categorySlug,
                   subcategorySlug: listing.subcategorySlug,
                 ),
               ),
             ),
+            // Room for the floating ticket bar, so the last lines can
+            // scroll clear of it.
             SliverToBoxAdapter(
               child: SizedBox(
                 height: listing.registrationUrl?.isNotEmpty == true

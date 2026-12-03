@@ -4,9 +4,11 @@ import 'package:network/network.dart';
 import 'listing_tag_model.dart';
 import 'listing_media_model.dart';
 import 'listing_metadata_model.dart';
+import 'listing_accessibility_model.dart';
 import 'enums/moderation_status.dart';
 import 'enums/visibility.dart';
 import 'enums/source_type.dart';
+import 'package:template_c/core/model/action_response_model.dart';
 import 'package:template_c/feat/organizer/data/models/organizer_model.dart';
 
 part 'listing_model.g.dart';
@@ -121,6 +123,18 @@ class ListingModel extends BaseModel<ListingModel> {
   final String? createdByUserId;
   @HiveField(51)
   final OrganizerModel? createdByUser;
+  @HiveField(53)
+  final String? apiRegistrationUrl;
+
+  /// Backend-normalised accessibility facts (top-level `accessibility`),
+  /// each with its own icon. Empty for most listings.
+  @HiveField(54)
+  final List<ListingAccessibilityModel>? accessibility;
+
+  /// Backend-driven navigation for this listing's card tap (e.g. open the
+  /// detail screen, or something else entirely). Not Hive-cached — offline
+  /// listings fall back to the default detail-screen navigation.
+  final ActionResponseModel? action;
 
   ListingModel({
     this.id,
@@ -176,15 +190,89 @@ class ListingModel extends BaseModel<ListingModel> {
     this.path,
     this.createdByUserId,
     this.createdByUser,
+    this.apiRegistrationUrl,
+    this.accessibility,
+    this.action,
   });
 
   /// Convenience getters derived from metadataInfo — avoids scattered null
   /// checks across the UI layer.
   bool get isFreeEntry => metadataInfo?.isFree ?? false;
   String? get priceTag => metadataInfo?.priceLabel;
-  String? get registrationUrl => metadataInfo?.externalParticipationUrl;
+
+  /// Ticket/registration URL. The API returns this both as a top-level
+  /// `registrationUrl` and (sometimes) as `metadata.externalParticipationUrl`;
+  /// prefer the top-level field since it's populated more consistently.
+  String? get registrationUrl => apiRegistrationUrl?.isNotEmpty == true
+      ? apiRegistrationUrl
+      : metadataInfo?.externalParticipationUrl;
   String? get organizerName => metadataInfo?.publisher?.name;
   OrganizerModel? get organizer => createdByUser;
+
+  /// Address to display. Mobilizon imports often leave `address` empty and
+  /// put venue + address into the location name line
+  /// (`metadata.address.description`), so fall back to that line as-is.
+  String? get displayAddress {
+    if (address?.trim().isNotEmpty == true) return address!.trim();
+    final line = metadataInfo?.address?.description
+        ?.replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    return line?.isNotEmpty == true ? line : null;
+  }
+
+  bool get hasCoordinates => geoLat != null && geoLng != null;
+
+  /// True when the listing has a real address a map app can search for
+  /// ([mapSearchQuery] is set) and the source has not flagged the location as
+  /// not an address. Decides whether the address card opens the map app when
+  /// there are no coordinates.
+  bool get hasMapAddress =>
+      !(metadataInfo?.isNotAnAddress ?? false) && mapSearchQuery != null;
+
+  /// Text to search for in the device's map app when the listing has no
+  /// coordinates, or null when the listing has no real address.
+  ///
+  /// Uses the separate street / postal code / locality fields, else the
+  /// top-level `address`. The importer's free-text location line
+  /// (`metadata.address.description`) is shown but never searched: it is often
+  /// "Online", a placeholder or a bare venue name, which a map app would
+  /// resolve to the wrong place. The venue name is prefixed only when there is
+  /// no street: to the postal code and locality, or to the top-level
+  /// `address` when that does not already contain it.
+  String? get mapSearchQuery {
+    String? clean(String? value) {
+      final text = value?.replaceAll(RegExp(r'\s+'), ' ').trim();
+      // Some records carry the literal string "None" instead of null.
+      return text == null || text.isEmpty || text == 'None' ? null : text;
+    }
+
+    final meta = metadataInfo?.address;
+    final street = clean(meta?.street);
+    final postalCode = clean(meta?.postalCode);
+    final locality = clean(meta?.locality);
+    final venue = clean(venueName);
+
+    if (street != null || (postalCode != null && locality != null)) {
+      final cityLine = [postalCode, locality].whereType<String>().join(' ');
+      return [
+        if (street == null) venue,
+        street,
+        if (cityLine.isNotEmpty) cityLine,
+      ].whereType<String>().join(', ');
+    }
+
+    final topLevel = clean(address);
+    if (topLevel == null) return null;
+    if (venue != null &&
+        !topLevel.toLowerCase().contains(venue.toLowerCase())) {
+      return '$venue, $topLevel';
+    }
+    return topLevel;
+  }
+
+  /// Accessibility entries with something to show on a chip.
+  List<ListingAccessibilityModel> get accessibilityFeatures =>
+      (accessibility ?? const []).where((e) => e.hasLabel).toList();
 
   /// Primary display image: heroImageUrl if present, else categoryFallbackImage.
   String? get resolvedImageUrl =>
@@ -269,6 +357,16 @@ class ListingModel extends BaseModel<ListingModel> {
               dataMap['createdByUser'] as Map<String, dynamic>,
             )
           : null,
+      apiRegistrationUrl: dataMap['registrationUrl'] as String?,
+      accessibility: (dataMap['accessibility'] as List<dynamic>?)
+          ?.whereType<Map<String, dynamic>>()
+          .map(ListingAccessibilityModel.fromJson)
+          .toList(),
+      action: dataMap['action'] != null
+          ? ActionResponseModel().fromJson(
+              dataMap['action'] as Map<String, dynamic>,
+            )
+          : null,
       success: json['success'] as bool?,
       message: json['message'] as String?,
       statusCode: json['statusCode']?.toString(),
@@ -328,6 +426,9 @@ class ListingModel extends BaseModel<ListingModel> {
       'isFavorite': isFavorite,
       'createdByUserId': createdByUserId,
       'createdByUser': createdByUser?.toJson(),
+      'registrationUrl': apiRegistrationUrl,
+      'accessibility': accessibility?.map((e) => e.toJson()).toList(),
+      'action': action?.toJson(),
       'success': success,
       'message': message,
       'statusCode': statusCode,
@@ -390,6 +491,9 @@ class ListingModel extends BaseModel<ListingModel> {
     String? path,
     String? createdByUserId,
     OrganizerModel? createdByUser,
+    String? apiRegistrationUrl,
+    List<ListingAccessibilityModel>? accessibility,
+    ActionResponseModel? action,
   }) {
     return ListingModel(
       id: id ?? this.id,
@@ -441,6 +545,9 @@ class ListingModel extends BaseModel<ListingModel> {
       isFavorite: isFavorite ?? this.isFavorite,
       createdByUserId: createdByUserId ?? this.createdByUserId,
       createdByUser: createdByUser ?? this.createdByUser,
+      apiRegistrationUrl: apiRegistrationUrl ?? this.apiRegistrationUrl,
+      accessibility: accessibility ?? this.accessibility,
+      action: action ?? this.action,
       success: success ?? this.success,
       message: message ?? this.message,
       statusCode: statusCode ?? this.statusCode,
@@ -451,4 +558,44 @@ class ListingModel extends BaseModel<ListingModel> {
 
   bool get isEmpty => id == null || id!.isEmpty;
   bool get isNotEmpty => !isEmpty;
+}
+
+extension ListingModelNavigation on ListingModel {
+  /// Secondary links for this listing's card, keyed by purpose (`poi`,
+  /// `participation`). Empty for ordinary listings.
+  ///
+  /// TODO(BE): citizen participation still ships only a `url_webview` main
+  /// action, with no `more.participation`. Until it does, that action is
+  /// exposed here as the `participation` link (and [openListingDetail] sends
+  /// its tap to the detail screen). Delete the fallback branch once the
+  /// backend returns `listing_detail` + `more.participation`.
+  Map<String, ActionResponseModel> get moreActions {
+    final a = action;
+    if (a == null) return const {};
+    final more = a.more;
+    if (more != null && more.isNotEmpty) return more;
+    if (a.isLegacyParticipation) return {'participation': a};
+    return const {};
+  }
+
+  /// False when the backend set `action.isNotTappable`: the card's own tap
+  /// does nothing and only the [moreActions] links navigate.
+  bool get isCardTappable => action?.isNotTappable != true;
+
+  /// Caller-side navigation context for this listing's tap — which listing,
+  /// which origin screen, which day was showing. Kept separate from
+  /// [ListingModel.action]'s backend-authored `config`, and forwarded as
+  /// query params by [TemplateCHandler.executeAction].
+  Map<String, String> buildNavigationContext({
+    required String familyKey,
+    DateTime? referenceDate,
+  }) {
+    final listingId = this.id;
+    return {
+      if (listingId != null && listingId.isNotEmpty) 'id': listingId,
+      if (familyKey.isNotEmpty) 'familyKey': familyKey,
+      if (referenceDate != null)
+        'referenceDate': referenceDate.toIso8601String(),
+    };
+  }
 }

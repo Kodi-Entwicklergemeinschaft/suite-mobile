@@ -19,7 +19,7 @@ void main() {
     });
 
     test('should have correct delegate list', () {
-      expect(AppLocalizationsDelegate.delegate.length, equals(4));
+      expect(AppLocalizationsDelegate.delegate.length, equals(7));
       expect(AppLocalizationsDelegate.delegate.first,
           isA<AppLocalizationsDelegate>());
     });
@@ -32,12 +32,13 @@ void main() {
       final supportedLocales = AppLocalizationsDelegate.supportedLocales;
       expect(supportedLocales.length, equals(3));
       expect(
-          supportedLocales,
-          containsAll([
-            const Locale('en'),
-            const Locale('es'),
-            const Locale('de'),
-          ]));
+        supportedLocales,
+        containsAll([
+          const Locale('en'),
+          const Locale('es'),
+          const Locale('de'),
+        ]),
+      );
     });
 
     test('should return empty list when no translations registered', () {

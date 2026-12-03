@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:common_components/common_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:template_c/core/widgets/template_c_loader.dart';
 
 class ProfileAvatarWidget extends StatelessWidget {
   final VoidCallback onTap;
@@ -57,8 +58,9 @@ class ProfileAvatarWidget extends StatelessWidget {
                           child: SizedBox(
                             width: 32.w,
                             height: 32.h,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
+                            child: TemplateCLoader(
+                              compact: true,
+                              size: 32,
                               color: Theme.of(context).colorScheme.onPrimary,
                             ),
                           ),
@@ -70,19 +72,19 @@ class ProfileAvatarWidget extends StatelessWidget {
             ),
           ),
           if (onDeletePressed != null)
-          Positioned(
-            top: 0,
-            right: 5.w,
-            child: GestureDetector(
-              onTap: _isBusy ? null : onDeletePressed,
-              child: CommonImage(
-                imagePath: 'assets/svg/delete.svg',
-                height: 24.h,
-                width: 24.w,
-                fit: BoxFit.contain,
+            Positioned(
+              top: 0,
+              right: 5.w,
+              child: GestureDetector(
+                onTap: _isBusy ? null : onDeletePressed,
+                child: CommonImage(
+                  imagePath: 'assets/svg/delete.svg',
+                  height: 24.h,
+                  width: 24.w,
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

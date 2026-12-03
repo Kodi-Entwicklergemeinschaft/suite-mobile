@@ -2,6 +2,7 @@ import 'package:common_components/common_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:theme/theme.dart';
 
 class FavBannerWidget extends StatelessWidget {
   const FavBannerWidget({
@@ -12,7 +13,7 @@ class FavBannerWidget extends StatelessWidget {
     this.descriptionMiddle,
     this.descriptionHighlight2,
     required this.descriptionSuffix,
-    required this.actionText,
+    this.actionText,
     this.onActionTap,
   });
 
@@ -25,15 +26,34 @@ class FavBannerWidget extends StatelessWidget {
   final String? descriptionMiddle;
   final String? descriptionHighlight2;
   final String descriptionSuffix;
-  final String actionText;
+
+  /// Link row under the description. Null or empty hides the row and makes
+  /// the banner purely informational (no tap target).
+  final String? actionText;
   final VoidCallback? onActionTap;
 
   @override
   Widget build(BuildContext context) {
+    final action = actionText;
+    final hasAction = action != null && action.isNotEmpty;
+    final baseFamily = Theme.of(context).textTheme.bodyMedium?.fontFamily;
+
+    TextStyle spanStyle(Color color, FontWeight weight) {
+      final resolvedFamily =
+          FontResolver.resolveVariantFamily(baseFamily, weight) ?? baseFamily;
+      return TextStyle(
+        fontWeight: weight,
+        fontSize: 20.sp,
+        height: 1.2,
+        fontFamily: resolvedFamily,
+        color: color,
+      );
+    }
+
     return GestureDetector(
-      onTap: onActionTap,
+      onTap: hasAction ? onActionTap : null,
       child: Padding(
-        padding: EdgeInsets.only(top: 48.h, bottom: 24.h),
+        padding: EdgeInsets.only(top: 40.h, bottom: 24.h),
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -72,73 +92,68 @@ class FavBannerWidget extends StatelessWidget {
                   ),
                   SizedBox(height: 20.h),
                   // Description with highlighted phrase(s)
-                  RichText(
-                    text: TextSpan(
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 20.sp,
-                        color: Colors.white,
-                      ),
+                  Text.rich(
+                    TextSpan(
                       children: [
                         TextSpan(
                           text: descriptionHighlight,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.secondary,
+                          style: spanStyle(
+                            Theme.of(context).colorScheme.secondary,
+                            FontWeight.w700,
                           ),
                         ),
                         if (descriptionMiddle != null)
                           TextSpan(
                             text: descriptionMiddle,
-                            style: const TextStyle(color: Colors.white),
+                            style: spanStyle(Colors.white, FontWeight.w700),
                           ),
                         if (descriptionHighlight2 != null)
                           TextSpan(
                             text: descriptionHighlight2,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.secondary,
+                            style: spanStyle(
+                              Theme.of(context).colorScheme.secondary,
+                              FontWeight.w700,
                             ),
                           ),
                         TextSpan(
                           text: descriptionSuffix,
-                          style: const TextStyle(color: Colors.white),
+                          style: spanStyle(Colors.white, FontWeight.w700),
                         ),
                       ],
                     ),
                   ),
-                  SizedBox(height: 20.h),
-                  // Action row
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CommonText(
-                        titleText: actionText,
-                        textStyle: TextStyle(
-                          fontWeight: FontWeight.w500,
-                          fontSize: 16.sp,
-                          color: Colors.white,
+                  if (hasAction) ...[
+                    SizedBox(height: 20.h),
+                    // Action row
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CommonText(
+                          titleText: action,
+                          textStyle: TextStyle(
+                            fontWeight: FontWeight.w500,
+                            fontSize: 16.sp,
+                            color: Colors.white,
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 12.w),
-                      SvgPicture.asset(
-                        'assets/icons/arrow_icon.svg',
-                        width: 20.w,
-                        height: 20.h,
-                        colorFilter: const ColorFilter.mode(
-                          Colors.white,
-                          BlendMode.srcIn,
+                        SizedBox(width: 12.w),
+                        SvgPicture.asset(
+                          'assets/icons/arrow_icon.svg',
+                          width: 20.w,
+                          height: 20.h,
+                          colorFilter: const ColorFilter.mode(
+                            Colors.white,
+                            BlendMode.srcIn,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
             // Badge positioned top-left, partially outside the card
-            Positioned(
-              left: 16.w,
-              top: -32.h,
-              child: badge,
-            ),
+            Positioned(left: 16.w, top: -32.h, child: badge),
           ],
         ),
       ),

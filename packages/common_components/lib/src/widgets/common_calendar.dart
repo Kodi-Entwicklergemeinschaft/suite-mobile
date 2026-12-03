@@ -3,6 +3,11 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:locale/localizations.dart';
+import 'package:theme/theme.dart';
+
+/// Neutral fill for calendar pills/cells: a faded tinted container.
+Color _containerTone(BuildContext context, double alpha) =>
+    context.featureSurfaceVariant.withValues(alpha: alpha);
 
 enum CalendarSelectionMode { single, range }
 
@@ -22,6 +27,10 @@ class CommonCalendar extends StatefulWidget {
   final bool showButtons;
   final bool isLineGrid;
   final Color? selectedDayColor;
+  // Dates before this are shown greyed-out and are not tappable — e.g. a
+  // "To Date" picker constrained to not go earlier than an already-picked
+  // "From Date".
+  final DateTime? minSelectableDate;
 
   const CommonCalendar({
     super.key,
@@ -40,6 +49,7 @@ class CommonCalendar extends StatefulWidget {
     this.showButtons = true,
     this.isLineGrid = false,
     this.selectedDayColor,
+    this.minSelectableDate,
   });
 
   /// Shows the calendar as a dialog. Returns the selected [DateTime] for
@@ -55,6 +65,7 @@ class CommonCalendar extends StatefulWidget {
     String cancelLabel = 'calendar_cancel',
     String confirmLabel = 'calendar_confirm_range',
     CalendarSelectionMode selectionMode = CalendarSelectionMode.range,
+    DateTime? minSelectableDate,
   }) {
     DateTime? selectedDate = initialDate;
     DateTime? rangeStart = initialRangeStart;
@@ -75,6 +86,7 @@ class CommonCalendar extends StatefulWidget {
           cancelLabel: cancelLabel,
           confirmLabel: confirmLabel,
           selectionMode: selectionMode,
+          minSelectableDate: minSelectableDate,
           onDateSelected: (date) => selectedDate = date,
           onRangeChanged: (start, end) {
             rangeStart = start;
@@ -88,8 +100,9 @@ class CommonCalendar extends StatefulWidget {
               if (rangeStart != null) {
                 // Single date selected → treat as same-day range
                 final end = rangeEnd ?? rangeStart!;
-                Navigator.of(ctx)
-                    .pop(DateTimeRange(start: rangeStart!, end: end) as T?);
+                Navigator.of(
+                  ctx,
+                ).pop(DateTimeRange(start: rangeStart!, end: end) as T?);
               } else {
                 Navigator.of(ctx).pop(null);
               }
@@ -105,6 +118,12 @@ class CommonCalendar extends StatefulWidget {
 }
 
 class _CommonCalendarState extends State<CommonCalendar> {
+  // Fill for selected days / Confirm and the label drawn on it.
+  Color _fill(ColorScheme scheme) =>
+      context.featureColors.buttonBackground ?? scheme.primary;
+  Color _onFill(ColorScheme scheme) =>
+      context.featureColors.buttonForeground ?? scheme.onPrimary;
+
   late DateTime _displayedMonth;
   DateTime? _selectedDate;
   DateTime? _rangeStart;
@@ -113,29 +132,29 @@ class _CommonCalendarState extends State<CommonCalendar> {
   late int _pickerYear;
 
   List<String> get _weekdays => [
-    'calendar_weekday_mo'.tr,
-    'calendar_weekday_tu'.tr,
-    'calendar_weekday_we'.tr,
-    'calendar_weekday_th'.tr,
-    'calendar_weekday_fr'.tr,
-    'calendar_weekday_sa'.tr,
-    'calendar_weekday_su'.tr,
-  ];
+        'calendar_weekday_mo'.tr,
+        'calendar_weekday_tu'.tr,
+        'calendar_weekday_we'.tr,
+        'calendar_weekday_th'.tr,
+        'calendar_weekday_fr'.tr,
+        'calendar_weekday_sa'.tr,
+        'calendar_weekday_su'.tr,
+      ];
 
   List<String> get _monthNames => [
-    'calendar_month_jan'.tr,
-    'calendar_month_feb'.tr,
-    'calendar_month_mar'.tr,
-    'calendar_month_apr'.tr,
-    'calendar_month_may'.tr,
-    'calendar_month_jun'.tr,
-    'calendar_month_jul'.tr,
-    'calendar_month_aug'.tr,
-    'calendar_month_sep'.tr,
-    'calendar_month_oct'.tr,
-    'calendar_month_nov'.tr,
-    'calendar_month_dec'.tr,
-  ];
+        'calendar_month_jan'.tr,
+        'calendar_month_feb'.tr,
+        'calendar_month_mar'.tr,
+        'calendar_month_apr'.tr,
+        'calendar_month_may'.tr,
+        'calendar_month_jun'.tr,
+        'calendar_month_jul'.tr,
+        'calendar_month_aug'.tr,
+        'calendar_month_sep'.tr,
+        'calendar_month_oct'.tr,
+        'calendar_month_nov'.tr,
+        'calendar_month_dec'.tr,
+      ];
 
   @override
   void initState() {
@@ -180,8 +199,7 @@ class _CommonCalendarState extends State<CommonCalendar> {
   }
 
   bool _isCurrentMonth(DateTime date) =>
-      date.month == _displayedMonth.month &&
-      date.year == _displayedMonth.year;
+      date.month == _displayedMonth.month && date.year == _displayedMonth.year;
 
   bool _isToday(DateTime date) {
     final now = DateTime.now();
@@ -198,10 +216,16 @@ class _CommonCalendarState extends State<CommonCalendar> {
   bool _isInRange(DateTime date) {
     if (_rangeStart == null || _rangeEnd == null) return false;
     final normalizedDate = DateTime(date.year, date.month, date.day);
-    final normalizedStart =
-        DateTime(_rangeStart!.year, _rangeStart!.month, _rangeStart!.day);
-    final normalizedEnd =
-        DateTime(_rangeEnd!.year, _rangeEnd!.month, _rangeEnd!.day);
+    final normalizedStart = DateTime(
+      _rangeStart!.year,
+      _rangeStart!.month,
+      _rangeStart!.day,
+    );
+    final normalizedEnd = DateTime(
+      _rangeEnd!.year,
+      _rangeEnd!.month,
+      _rangeEnd!.day,
+    );
     return normalizedDate.isAfter(normalizedStart) &&
         normalizedDate.isBefore(normalizedEnd);
   }
@@ -209,14 +233,22 @@ class _CommonCalendarState extends State<CommonCalendar> {
   bool _isRangeEndpoint(DateTime date) =>
       _isSameDay(date, _rangeStart) || _isSameDay(date, _rangeEnd);
 
+  bool _isBeforeMinSelectable(DateTime date) {
+    final min = widget.minSelectableDate;
+    if (min == null) return false;
+    final normalizedDate = DateTime(date.year, date.month, date.day);
+    final normalizedMin = DateTime(min.year, min.month, min.day);
+    return normalizedDate.isBefore(normalizedMin);
+  }
+
   void _onDayTapped(DateTime date) {
+    if (_isBeforeMinSelectable(date)) return;
     if (widget.selectionMode == CalendarSelectionMode.single) {
       setState(() => _selectedDate = date);
       widget.onDateSelected?.call(date);
     } else {
       setState(() {
-        if (_rangeStart == null ||
-            (_rangeStart != null && _rangeEnd != null)) {
+        if (_rangeStart == null || (_rangeStart != null && _rangeEnd != null)) {
           _rangeStart = date;
           _rangeEnd = null;
         } else if (date.isBefore(_rangeStart!)) {
@@ -238,7 +270,7 @@ class _CommonCalendarState extends State<CommonCalendar> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).dividerColor,
+        color: context.featureSurface,
         borderRadius: BorderRadius.circular(20.r),
       ),
       padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 20.h),
@@ -294,41 +326,48 @@ class _CommonCalendarState extends State<CommonCalendar> {
           SizedBox(width: 44.r),
         SizedBox(width: 12.w),
         Expanded(
-          child: GestureDetector(
-            onTap: () => setState(() {
-              _showingPicker = !_showingPicker;
-              _pickerYear = _displayedMonth.year;
-            }),
-            child: Container(
-              height: 44.h,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(100.r),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    monthLabel,
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600,
-                      color: colorScheme.onSurface,
-                    ),
+          child: Semantics(
+            button: true,
+            label: monthLabel,
+            hint: 'select'.tr,
+            child: GestureDetector(
+              onTap: () => setState(() {
+                _showingPicker = !_showingPicker;
+                _pickerYear = _displayedMonth.year;
+              }),
+              child: Container(
+                height: 44.h,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: _containerTone(context, 0.6),
+                  borderRadius: BorderRadius.circular(100.r),
+                ),
+                child: ExcludeSemantics(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        monthLabel,
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w600,
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                      SizedBox(width: 4.w),
+                      AnimatedRotation(
+                        turns: _showingPicker ? 0.5 : 0,
+                        duration: const Duration(milliseconds: 250),
+                        child: Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 20.r,
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(width: 4.w),
-                  AnimatedRotation(
-                    turns: _showingPicker ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 250),
-                    child: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 20.r,
-                      color: colorScheme.onSurface,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -397,27 +436,36 @@ class _CommonCalendarState extends State<CommonCalendar> {
           itemBuilder: (_, index) {
             final isSelected = index + 1 == _displayedMonth.month &&
                 _pickerYear == _displayedMonth.year;
-            return GestureDetector(
-              onTap: () => setState(() {
-                _displayedMonth = DateTime(_pickerYear, index + 1);
-                _showingPicker = false;
-              }),
-              child: Container(
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? colorScheme.primary
-                      : colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: Text(
-                  _monthNames[index],
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+            return Semantics(
+              button: true,
+              label: '${_monthNames[index]} $_pickerYear',
+              selected: isSelected,
+              child: GestureDetector(
+                onTap: () => setState(() {
+                  _displayedMonth = DateTime(_pickerYear, index + 1);
+                  _showingPicker = false;
+                }),
+                child: Container(
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
                     color: isSelected
-                        ? colorScheme.onPrimary
-                        : colorScheme.onSurface,
+                        ? _fill(colorScheme)
+                        : _containerTone(context, 0.5),
+                    borderRadius: BorderRadius.circular(100.r),
+                  ),
+                  child: ExcludeSemantics(
+                    child: Text(
+                      _monthNames[index],
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight:
+                            isSelected ? FontWeight.w600 : FontWeight.normal,
+                        color: isSelected
+                            ? (context.featureColors.buttonForeground ??
+                                Colors.white)
+                            : colorScheme.onSurface,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -450,10 +498,7 @@ class _CommonCalendarState extends State<CommonCalendar> {
     );
   }
 
-  Widget _buildDaysGrid(
-    List<DateTime> days,
-    ColorScheme colorScheme,
-  ) {
+  Widget _buildDaysGrid(List<DateTime> days, ColorScheme colorScheme) {
     final weeks = <List<DateTime>>[];
     for (int i = 0; i < days.length; i += 7) {
       weeks.add(days.sublist(i, (i + 7).clamp(0, days.length)));
@@ -462,15 +507,19 @@ class _CommonCalendarState extends State<CommonCalendar> {
     return Column(
       children: weeks.map((week) {
         return Container(
-          padding: EdgeInsets.only(bottom: 8.h,top: 1.h),
+          padding: EdgeInsets.only(bottom: 8.h, top: 1.h),
           decoration: BoxDecoration(
-            border: widget.isLineGrid?Border(bottom: BorderSide(color: Theme.of(context).dividerColor)):null,
+            border: widget.isLineGrid
+                ? Border(
+                    bottom: BorderSide(color: Theme.of(context).dividerColor),
+                  )
+                : null,
           ),
           child: Row(
             children: week
-                .map((date) => Expanded(
-                      child: _buildDayCell(date, colorScheme),
-                    ))
+                .map(
+                  (date) => Expanded(child: _buildDayCell(date, colorScheme)),
+                )
                 .toList(),
           ),
         );
@@ -478,19 +527,19 @@ class _CommonCalendarState extends State<CommonCalendar> {
     );
   }
 
-  Widget _buildDayCell(
-    DateTime date,
-    ColorScheme colorScheme,
-  ) {
+  Widget _buildDayCell(DateTime date, ColorScheme colorScheme) {
     final isCurrentMonth = _isCurrentMonth(date);
     final isToday = _isToday(date);
+    final isDisabled = _isBeforeMinSelectable(date);
     final isSelected = widget.selectionMode == CalendarSelectionMode.single
         ? _isSameDay(date, _selectedDate)
         : _isRangeEndpoint(date);
-    final isInRange = widget.selectionMode == CalendarSelectionMode.range &&
-        _isInRange(date);
-    
-    final hasHighlight = widget.highlightedDates.any((d) => _isSameDay(d, date));
+    final isInRange =
+        widget.selectionMode == CalendarSelectionMode.range && _isInRange(date);
+
+    final hasHighlight = widget.highlightedDates.any(
+      (d) => _isSameDay(d, date),
+    );
     final dayEvents = <Color>[];
     if (widget.events != null) {
       widget.events!.forEach((key, value) {
@@ -505,15 +554,20 @@ class _CommonCalendarState extends State<CommonCalendar> {
     const double borderWidth = 1.5;
     Color textColor;
 
-    if (isSelected) {
-      bgColor = widget.selectedDayColor ?? colorScheme.primary;
-      textColor = colorScheme.onPrimary;
+    if (isDisabled) {
+      textColor = colorScheme.onSurface.withValues(alpha: 0.3);
+    } else if (isSelected) {
+      bgColor = widget.selectedDayColor ?? _fill(colorScheme);
+      textColor = widget.selectedDayColor != null
+          ? colorScheme.onPrimary
+          : _onFill(colorScheme);
     } else if (isToday && !isInRange) {
-      textColor = colorScheme.primary;
+      textColor = context.featureAccent;
     } else if (isInRange) {
+      final accent = context.featureAccent;
       bgColor = colorScheme.primaryContainer.withAlpha(50);
-      borderColor = colorScheme.primary;
-      textColor = colorScheme.primary;
+      borderColor = accent;
+      textColor = accent;
     } else if (!isCurrentMonth) {
       textColor = colorScheme.onSurface.withValues(alpha: 0.3);
     } else {
@@ -524,51 +578,61 @@ class _CommonCalendarState extends State<CommonCalendar> {
 
     final hasDot = dayEvents.isNotEmpty || (hasHighlight);
 
-    return GestureDetector(
-      onTap: isCurrentMonth ? () => _onDayTapped(date) : null,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Center(
-            child: Container(
-              width: 36.r,
-              height: 36.r,
-              decoration: BoxDecoration(
-                color: bgColor,
-                shape: BoxShape.circle,
-                border: borderColor != null
-                    ? Border.all(color: borderColor, width: borderWidth)
-                    : null,
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                '${date.day}',
-                style: TextStyle(
-                  fontSize: 15.sp,
-                  fontWeight: isBold ? FontWeight.w700 : FontWeight.normal,
-                  color: textColor,
+    final daySemanticLabel = [
+      '${date.day} ${_monthNames[date.month - 1]} ${date.year}',
+      if (hasDot) 'has_events_label'.tr,
+    ].join(', ');
+
+    return Semantics(
+      button: isCurrentMonth && !isDisabled,
+      selected: isSelected,
+      label: daySemanticLabel,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: isCurrentMonth && !isDisabled ? () => _onDayTapped(date) : null,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Center(
+              child: Container(
+                width: 36.r,
+                height: 36.r,
+                decoration: BoxDecoration(
+                  color: bgColor,
+                  shape: BoxShape.circle,
+                  border: borderColor != null
+                      ? Border.all(color: borderColor, width: borderWidth)
+                      : null,
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  '${date.day}',
+                  style: TextStyle(
+                    fontSize: 15.sp,
+                    fontWeight: isBold ? FontWeight.w700 : FontWeight.normal,
+                    color: textColor,
+                  ),
                 ),
               ),
             ),
-          ),
-          SizedBox(height: 3.r),
-          // Fixed-height dot row keeps all cells the same height
-          SizedBox(
-            height: 5.r,
-
-            child: hasDot
-                ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (dayEvents.isEmpty && hasHighlight)
-                        _buildDot(colorScheme.primary),
-                      ...dayEvents.map((color) => _buildDot(color)),
-                    ],
-                  )
-                : null,
-          ),
-        ],
+            SizedBox(height: 3.r),
+            // Fixed-height dot row keeps all cells the same height
+            SizedBox(
+              height: 5.r,
+              child: hasDot
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (dayEvents.isEmpty && hasHighlight)
+                          _buildDot(context.featureAccent),
+                        ...dayEvents.map((color) => _buildDot(color)),
+                      ],
+                    )
+                  : null,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -578,10 +642,7 @@ class _CommonCalendarState extends State<CommonCalendar> {
       margin: EdgeInsets.symmetric(horizontal: 1.r),
       width: 5.r,
       height: 5.r,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 
@@ -591,35 +652,41 @@ class _CommonCalendarState extends State<CommonCalendar> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          GestureDetector(
-            onTap: widget.onCancel,
-            child: Text(
-              widget.cancelLabel.tr,
-              style: TextStyle(
-                fontSize: 13.sp,
-                fontWeight: FontWeight.w600,
-                color: colorScheme.onSurface,
-                decoration: TextDecoration.underline,
-                decorationColor: colorScheme.onSurface,
+          Semantics(
+            button: true,
+            child: GestureDetector(
+              onTap: widget.onCancel,
+              child: Text(
+                widget.cancelLabel.tr,
+                style: TextStyle(
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                  decoration: TextDecoration.underline,
+                  decorationColor: colorScheme.onSurface,
+                ),
               ),
             ),
           ),
-          GestureDetector(
-            onTap: widget.onConfirm,
-            child: Container(
-              height: 46.h,
-              padding: EdgeInsets.symmetric(horizontal: 18.w),
-              decoration: BoxDecoration(
-                color: colorScheme.primary,
-                borderRadius: BorderRadius.circular(100.r),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                widget.confirmLabel.tr,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onPrimary,
+          Semantics(
+            button: true,
+            child: GestureDetector(
+              onTap: widget.onConfirm,
+              child: Container(
+                height: 46.h,
+                padding: EdgeInsets.symmetric(horizontal: 18.w),
+                decoration: BoxDecoration(
+                  color: _fill(colorScheme),
+                  borderRadius: BorderRadius.circular(100.r),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  widget.confirmLabel.tr,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                    color: _onFill(colorScheme),
+                  ),
                 ),
               ),
             ),
@@ -645,21 +712,28 @@ class _ArrowButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 44.r,
-        height: 44.r,
-        decoration: BoxDecoration(
-          color: isDark
-              ? colorScheme.surfaceContainerHighest
-              : colorScheme.surfaceVariant.withOpacity(0.3),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          isPrev ? Icons.chevron_left : Icons.chevron_right,
-          size: 20.r,
-          color: colorScheme.onSurface,
+    return Semantics(
+      button: true,
+      label: isPrev ? 'previous_label'.tr : 'next_label'.tr,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 44.r,
+          height: 44.r,
+          decoration: BoxDecoration(
+            color: context.featureColors.surfaceVariant ??
+                (isDark
+                    ? colorScheme.surfaceContainerHighest
+                    : colorScheme.surfaceVariant.withOpacity(0.3)),
+            shape: BoxShape.circle,
+          ),
+          child: ExcludeSemantics(
+            child: Icon(
+              isPrev ? Icons.chevron_left : Icons.chevron_right,
+              size: 20.r,
+              color: colorScheme.onSurface,
+            ),
+          ),
         ),
       ),
     );

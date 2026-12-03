@@ -36,7 +36,7 @@ class CustomNameMapMarker extends StatelessWidget {
           child: CircleAvatar(
             backgroundColor: backgroundColor,
             child: CommonText(
-              titleText: name,
+              titleText: _initials,
               textStyle: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w600,

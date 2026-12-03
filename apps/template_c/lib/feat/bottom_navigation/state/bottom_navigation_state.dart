@@ -7,24 +7,28 @@ class BottomNavigationState {
   List<BottomNavItemModel> listOfNavItems;
   List<Widget> screenList;
   StateConstant stateConstant;
+  Key indexedStackKey;
   BottomNavigationState(
     this.selectedIndex,
     this.listOfNavItems,
     this.screenList,
-    this.stateConstant,
-  );
+    this.stateConstant, {
+    Key? indexedStackKey,
+  }) : indexedStackKey = indexedStackKey ?? UniqueKey();
 
   BottomNavigationState copyWith({
     int? selectedIndex,
     List<BottomNavItemModel>? listOfNavItems,
     List<Widget>? screenList,
     StateConstant? stateConstant,
+    Key? indexedStackKey,
   }) {
     return BottomNavigationState(
       selectedIndex ?? this.selectedIndex,
       listOfNavItems ?? this.listOfNavItems,
       screenList ?? this.screenList,
       stateConstant ?? this.stateConstant,
+      indexedStackKey: indexedStackKey ?? this.indexedStackKey,
     );
   }
 }

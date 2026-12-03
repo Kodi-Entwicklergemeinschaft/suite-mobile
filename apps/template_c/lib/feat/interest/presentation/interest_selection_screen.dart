@@ -8,9 +8,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:locale/locale.dart';
 import 'package:template_c/core/constant/common_enums.dart';
-import 'package:template_c/core/utils/template_c_colors.dart';
 import 'package:template_c/core/widgets/template_c_loader.dart';
+import 'package:template_c/core/widgets/packed_chip_wrap.dart';
+import 'package:template_c/core/widgets/template_chip.dart';
 import 'package:template_c/feat/interest/controller/interest_sheet_controller.dart';
+import 'package:template_c/feat/interest/data/models/interest_config_response_model.dart';
 import 'package:template_c/feat/interest/presentation/interest_selection_params.dart';
 import 'package:template_c/feat/interest/state/interest_sheet_state.dart';
 
@@ -44,7 +46,14 @@ class InterestSelectionScreen extends BaseStatelessWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: CommonAppBar(
-        title: 'interest'.tr,
+        titleWidget: CommonText(
+          titleText: 'your_interests'.tr,
+          textStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w900,
+            fontSize: 18.sp,
+            color: Colors.white,
+          ),
+        ),
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
       ),
@@ -72,6 +81,9 @@ class InterestSelectionContent extends BaseStatefulWidget {
 
 class _InterestSelectionContentState
     extends BaseStatefulWidgetState<InterestSelectionContent> {
+  /// Max interests a user can select, in the settings sheet and in the
+  /// onboarding screen alike.
+  static const int _maxSelection = 10;
   String? _sheetMessage;
   bool _sheetMessageIsError = true;
   bool _sheetMessageVisible = false;
@@ -146,7 +158,6 @@ class _InterestSelectionContentState
     final state = ref.watch(interestSheetControllerProvider);
     final surfaceColor = Theme.of(context).colorScheme.surface;
     final selectedIds = state.selectedIdList;
-    final selectedTitles = state.selectedTitles;
     final isInitialLoading =
         state.loadingConfig || state.loadingSelectedInterests;
     final isApplying = state.state == StateEnum.loading;
@@ -156,7 +167,7 @@ class _InterestSelectionContentState
       children: [
         if (widget.isSheet) ...[
           CommonBottomSheetHeader(
-            title: 'interest'.tr,
+            title: 'your_interests'.tr,
             showBackButton: true,
             onBack: () => Navigator.of(context, rootNavigator: true).pop(),
             onClose: () => Navigator.of(context, rootNavigator: true).pop(),
@@ -173,14 +184,6 @@ class _InterestSelectionContentState
                   ),
                   child: Column(
                     children: [
-                      if (selectedTitles.isNotEmpty) ...[
-                        _selectedFilters(
-                          selectedIds: selectedIds,
-                          idToTitle: state.idToTitle,
-                          isApplying: isApplying,
-                        ),
-                        const Divider(),
-                      ],
                       _categories(
                         state: state,
                         selectedIds: selectedIds,
@@ -242,7 +245,10 @@ class _InterestSelectionContentState
           ),
           if (isShowingLoader)
             Positioned.fill(
-              child: AbsorbPointer(absorbing: true, child: TemplateCLoader()),
+              child: AbsorbPointer(
+                absorbing: true,
+                child: TemplateCLoader(dimBackground: false),
+              ),
             ),
           if (widget.isSheet && _sheetMessage != null)
             Positioned(
@@ -287,85 +293,6 @@ class _InterestSelectionContentState
             ),
         ],
       ),
-    );
-  }
-
-  Widget _selectedFilters({
-    required List<String> selectedIds,
-    required Map<String, String> idToTitle,
-    required bool isApplying,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(height: 24.h),
-        SizedBox(
-          width: double.infinity,
-          child: CommonText(
-            titleText: "selected_filters".tr,
-            textStyle: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 16.sp,
-              height: 1.0,
-              letterSpacing: 0.0,
-            ),
-          ),
-        ),
-        SizedBox(height: 18.h),
-        Wrap(
-          spacing: 12.h,
-          runSpacing: 12.h,
-          children: selectedIds
-              .map<Widget?>((id) {
-                final title = idToTitle[id];
-                if (title == null || title.isEmpty) return null;
-                return Container(
-                  height: 42.h,
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.secondary,
-                    borderRadius: BorderRadius.circular(100),
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.secondary,
-                      width: 1.w,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CommonText(
-                        titleText: title,
-                        textStyle: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14.sp,
-                          height: 1.0,
-                          color: Color(0xFF151B23),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: isApplying
-                            ? null
-                            : () {
-                                final nextIds = Set<String>.from(selectedIds);
-                                nextIds.remove(id);
-                                _applySelectionUpdate(nextIds);
-                              },
-                        child: const Icon(
-                          Icons.close,
-                          size: 16,
-                          color: Color(0xFF151B23),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              })
-              .whereType<Widget>()
-              .toList(),
-        ),
-        SizedBox(height: 24.h),
-      ],
     );
   }
 
@@ -414,19 +341,35 @@ class _InterestSelectionContentState
             ),
           ),
           SizedBox(height: 24.h),
-          Wrap(
-            spacing: 12.w,
-            runSpacing: 12.h,
-            children: (category.children ?? const []).map((child) {
+          PackedChipWrap<InterestCategoriesChildern>(
+            items: category.children ?? const [],
+            labelOf: (child) => child.title ?? '',
+            // Every chip shows an icon: the network SVG or a fallback circle.
+            iconSizeOf: (_) => 16,
+            chipBuilder: (context, child) {
               final childId = child.id;
               final isSelected =
                   childId != null && selectedIds.contains(childId);
 
-              return GestureDetector(
+              final label = child.title ?? '';
+
+              return TemplateChip(
+                label: label,
+                isActive: isSelected,
                 onTap: isApplying
                     ? null
                     : () {
                         if (childId == null || childId.isEmpty) return;
+                        if (!isSelected &&
+                            selectedIds.length >= _maxSelection) {
+                          final message = 'max_interest_selection_reached'.tr;
+                          if (widget.isSheet) {
+                            _showSheetMessage(message);
+                          } else {
+                            AppSnackBar.showError(context, message);
+                          }
+                          return;
+                        }
                         final nextIds = Set<String>.from(selectedIds);
                         if (isSelected) {
                           nextIds.remove(childId);
@@ -435,52 +378,28 @@ class _InterestSelectionContentState
                         }
                         _applySelectionUpdate(nextIds);
                       },
-                child: Container(
-                  height: 42.h,
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? Theme.of(context).colorScheme.secondary
-                        : const Color(0xFFF8F8F9),
-                    borderRadius: BorderRadius.circular(100),
-                    border: Border.all(
-                      color: isSelected
-                          ? Theme.of(context).colorScheme.secondary
-                          : const Color(0xFFEAEAEA),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      child.iconUrl != null
-                          ? SvgPicture.network(
-                              child.iconUrl!,
-                              width: 16,
-                              height: 16,
-                            )
-                          : Icon(
-                              Icons.circle_outlined,
-                              size: 16,
-                              color: const Color(0xFF151B23),
-                            ),
-
-                      SizedBox(width: 8.w),
-
-                      CommonText(
-                        titleText: child.title ?? '',
-                        textStyle: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14.sp,
-                          height: 1.0,
-                          color: const Color(0xFF151B23),
+                prefixIcon: child.iconUrl != null
+                    ? SvgPicture.network(
+                        child.iconUrl!,
+                        width: 16,
+                        height: 16,
+                        colorFilter: ColorFilter.mode(
+                          isSelected
+                              ? Theme.of(context).colorScheme.onSecondary
+                              : Theme.of(context).textTheme.bodyMedium!.color!,
+                          BlendMode.srcIn,
                         ),
+                      )
+                    : Icon(
+                        Icons.circle_outlined,
+                        size: 16,
+                        color: isSelected
+                            ? Theme.of(context).colorScheme.onSecondary
+                            : Theme.of(context).textTheme.bodyMedium?.color,
                       ),
-                    ],
-                  ),
-                ),
+                metrics: TemplateChipMetrics.compact,
               );
-            }).toList(),
+            },
           ),
         ],
         SizedBox(height: 24.h),

@@ -1,7 +1,8 @@
 import 'package:network/network.dart';
 
 /// Response model for forgot password request
-class ForgotPasswordResponseModel extends BaseModel<ForgotPasswordResponseModel> {
+class ForgotPasswordResponseModel
+    extends BaseModel<ForgotPasswordResponseModel> {
   final bool? success;
   final String? message;
   final String? timestamp;

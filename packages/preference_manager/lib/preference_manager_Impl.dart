@@ -106,6 +106,9 @@ class AppPreferenceManager implements PreferenceManager {
   }
 
   @override
+  bool containsKey(String key) => _pref?.containsKey(key) ?? false;
+
+  @override
   Future<bool> clear() async {
     try {
       return await _pref?.clear() ?? false;

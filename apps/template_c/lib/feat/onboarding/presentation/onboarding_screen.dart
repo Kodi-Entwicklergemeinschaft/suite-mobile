@@ -110,6 +110,9 @@ class _OnboardingScreenState extends BaseStatefulWidgetState<OnboardingScreen> {
                     actionText: "splash_personalize_action".tr,
                     icon: "assets/svg/icon-settings.svg",
                     onTap: () {
+                      ref
+                          .read(onboardingControllerProvider.notifier)
+                          .markIntroSeen();
                       context.pushNamed(
                         RouteConstant.locationOnboarding.name,
                         extra: LocationOnboardingParams(
@@ -138,6 +141,9 @@ class _OnboardingScreenState extends BaseStatefulWidgetState<OnboardingScreen> {
                     actionText: "splash_create_account_action".tr,
                     // icon: Icons.person,
                     onTap: () {
+                      ref
+                          .read(onboardingControllerProvider.notifier)
+                          .markIntroSeen();
                       context.pushNamed(RouteConstant.signup.name);
                     },
                   ),
@@ -148,6 +154,7 @@ class _OnboardingScreenState extends BaseStatefulWidgetState<OnboardingScreen> {
 
             SliderButton(
               onComplete: () {
+                ref.read(onboardingControllerProvider.notifier).markIntroSeen();
                 context.goNamed(RouteConstant.bottomNav.name);
               },
               text: "swipe_to_start_quickly".tr,

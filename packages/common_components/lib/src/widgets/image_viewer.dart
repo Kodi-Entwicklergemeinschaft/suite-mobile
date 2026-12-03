@@ -10,11 +10,7 @@ class ImageViewer extends ConsumerStatefulWidget {
   final List<String> images;
   final int initialIndex;
 
-  const ImageViewer({
-    super.key,
-    required this.images,
-    this.initialIndex = 0,
-  });
+  const ImageViewer({super.key, required this.images, this.initialIndex = 0});
 
   @override
   ConsumerState<ImageViewer> createState() => _ImageViewerState();
@@ -28,10 +24,8 @@ class ImageViewer extends ConsumerStatefulWidget {
       context: context,
       barrierDismissible: true,
       barrierColor: Colors.black87,
-      builder: (context) => ImageViewer(
-        images: images,
-        initialIndex: initialIndex,
-      ),
+      builder: (context) =>
+          ImageViewer(images: images, initialIndex: initialIndex),
     );
   }
 }
@@ -60,9 +54,7 @@ class _ImageViewerState extends ConsumerState<ImageViewer> {
     return Dialog(
       insetPadding: EdgeInsets.zero,
       backgroundColor: Theme.of(context).colorScheme.scrim,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.r),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16.r),
         child: Stack(
@@ -123,10 +115,9 @@ class _ImageViewerState extends ConsumerState<ImageViewer> {
                         ),
                         SizedBox(height: 12.h),
                         CommonText(
-                          titleText: '${_currentIndex + 1}/${widget.images.length}',
-                          textStyle: const TextStyle(
-                            color: Colors.white,
-                          ),
+                          titleText:
+                              '${_currentIndex + 1}/${widget.images.length}',
+                          textStyle: const TextStyle(color: Colors.white),
                         ),
                       ],
                     ),

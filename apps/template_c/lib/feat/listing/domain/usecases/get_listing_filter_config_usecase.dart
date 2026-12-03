@@ -12,7 +12,11 @@ class GetListingFilterConfigParams {
 }
 
 class GetListingFilterConfigUseCase
-    implements BaseUseCase<ListingFilterConfigResponseModel, GetListingFilterConfigParams> {
+    implements
+        BaseUseCase<
+          ListingFilterConfigResponseModel,
+          GetListingFilterConfigParams
+        > {
   final ListingRepository repository;
 
   GetListingFilterConfigUseCase({required this.repository});

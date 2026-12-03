@@ -16,8 +16,13 @@ class StorageKeys {
   static const String long = 'long';
   static const String radius = 'radius';
   static const String selectedLocation = 'selected_location';
+  static const String selectedLocationFullAddress =
+      'selected_location_full_address';
   static const String isOnboarded = 'is_onboarded';
   static const String userName = 'user_name';
+
+  // ==================== Device-level intro (Shared Preferences) ====================
+  static const String hasSeenIntro = 'has_seen_intro';
 
   // ==================== Device (Shared Preferences) ====================
   /// Device ID for guest authentication - stored once on app startup

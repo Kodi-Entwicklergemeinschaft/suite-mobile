@@ -20,10 +20,10 @@ class MeResponseModel extends BaseModel<MeResponseModel> {
 
   @override
   Map<String, dynamic> toJson() => {
-        'success': success,
-        'message': message,
-        'data': data?.toJson(),
-      };
+    'success': success,
+    'message': message,
+    'data': data?.toJson(),
+  };
 }
 
 class MeData {
@@ -80,19 +80,19 @@ class MeData {
   }
 
   Map<String, dynamic> toJson() => {
-        'userId': userId,
-        'email': email,
-        'role': role,
-        'tenantId': tenantId,
-        'username': username,
-        'firstName': firstName,
-        'lastName': lastName,
-        'isProfileSentForVerification': isProfileSentForVerification,
-        'isScrapperUser': isScrapperUser,
-        'onboarded': onboarded,
-        'latitude': latitude,
-        'longitude': longitude,
-        'radius': radius,
-        'localityName': localityName,
-      };
+    'userId': userId,
+    'email': email,
+    'role': role,
+    'tenantId': tenantId,
+    'username': username,
+    'firstName': firstName,
+    'lastName': lastName,
+    'isProfileSentForVerification': isProfileSentForVerification,
+    'isScrapperUser': isScrapperUser,
+    'onboarded': onboarded,
+    'latitude': latitude,
+    'longitude': longitude,
+    'radius': radius,
+    'localityName': localityName,
+  };
 }

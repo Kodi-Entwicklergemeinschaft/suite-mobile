@@ -36,9 +36,8 @@ class InterestRepoImpl implements InterestRepo {
   }
 
   @override
-  Future<Either<Exception, ToggleOnboardedStatusResponseModel>> toggleOnboardedStatus(
-    bool onboarded,
-  ) {
+  Future<Either<Exception, ToggleOnboardedStatusResponseModel>>
+  toggleOnboardedStatus(bool onboarded) {
     return _interestService.toggleOnboardedStatus(
       ToggleOnboardedStatusRequestModel(onboarded: onboarded),
     );

@@ -1,8 +1,6 @@
 import 'dart:convert';
 
 import 'package:dartz/dartz.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:network/network.dart';
 import 'package:template_c/core/constant/api_endpoints.dart';
@@ -11,22 +9,21 @@ import 'package:template_c/feat/fav/data/model/request_model/get_fav_request_mod
 import 'package:template_c/feat/fav/data/model/response_model/get_fav_categories_response_model.dart';
 import 'package:template_c/feat/fav/data/model/response_model/get_fav_listing_date_response_model.dart';
 import 'package:template_c/feat/fav/data/model/response_model/get_fav_response_model.dart';
+import 'package:template_c/core/utils/config_mode.dart';
+import 'package:flutter/services.dart';
 import 'package:template_c/feat/listing/data/models/listing_model.dart';
 
 final getFavServiceProvider = Provider<GetFavService>(
   (ref) => GetFavService(apiHelper: ref.watch(apiHelperProvider)),
 );
 
+/// Service stub for get-fav endpoint.
 class GetFavService {
   final ApiHelper apiHelper;
 
   GetFavService({required this.apiHelper});
 
-  bool get _isLiveMode {
-    final base = dotenv.maybeGet('BASE_URL') ?? '';
-    return base.isNotEmpty && !base.startsWith('YOUR_');
-  }
-
+  /// Offline mode: the first three local listings act as favourites.
   Future<List<ListingModel>> _loadDummyFavItems() async {
     final jsonStr = await rootBundle.loadString('assets/config/listings.json');
     final data = json.decode(jsonStr) as Map<String, dynamic>;
@@ -40,7 +37,7 @@ class GetFavService {
   Future<Either<Exception, GetFavResponseModel>> getFav(
     GetFavRequestModel request,
   ) async {
-    if (!_isLiveMode) {
+    if (!isLiveMode) {
       final items = await _loadDummyFavItems();
       return Right(
         GetFavResponseModel(
@@ -58,31 +55,50 @@ class GetFavService {
       );
     }
     final endPoint = ApiEndpoints.getFav;
+
     final queryParams = request.toJson().map((key, value) {
-      if (value is Iterable) return MapEntry(key, value.map((e) => e.toString()).toList());
+      if (value is Iterable) {
+        return MapEntry(key, value.map((e) => e.toString()).toList());
+      }
       return MapEntry(key, value.toString());
     });
+
     final uri = Uri.parse(endPoint).replace(queryParameters: queryParams);
-    final result = await apiHelper.getRequest(path: uri.toString(), create: () => GetFavResponseModel());
+
+    final result = await apiHelper.getRequest(
+      path: uri.toString(),
+      create: () => GetFavResponseModel(),
+    );
+
     return result.fold((l) => Left(l), (r) => Right(r));
   }
 
   Future<Either<Exception, GetFavListingDateResponseModel>> getFavListingDate(
     GetFavListingDateRequestModel request,
   ) async {
-    if (!_isLiveMode) return Right(GetFavListingDateResponseModel());
+    if (!isLiveMode) return Right(GetFavListingDateResponseModel());
     final endPoint = ApiEndpoints.getFavListingDateEndPoint;
+
     final queryParams = request.toJson().map((key, value) {
-      if (value is Iterable) return MapEntry(key, value.map((e) => e.toString()).toList());
+      if (value is Iterable) {
+        return MapEntry(key, value.map((e) => e.toString()).toList());
+      }
       return MapEntry(key, value.toString());
     });
+
     final uri = Uri.parse(endPoint).replace(queryParameters: queryParams);
-    final result = await apiHelper.getRequest(path: uri.toString(), create: () => GetFavListingDateResponseModel());
+
+    final result = await apiHelper.getRequest(
+      path: uri.toString(),
+      create: () => GetFavListingDateResponseModel(),
+    );
+
     return result.fold((l) => Left(l), (r) => Right(r));
   }
 
-  Future<Either<Exception, GetFavCategoriesResponseModel>> getFavCategories() async {
-    if (!_isLiveMode) {
+  Future<Either<Exception, GetFavCategoriesResponseModel>>
+  getFavCategories() async {
+    if (!isLiveMode) {
       return Right(
         GetFavCategoriesResponseModel(
           success: true,
@@ -97,8 +113,13 @@ class GetFavService {
         ),
       );
     }
-    final uri = Uri.parse(ApiEndpoints.getFavCategories).replace(queryParameters: {'includeSubcategories': 'true'});
-    final result = await apiHelper.getRequest(path: uri.toString(), create: () => GetFavCategoriesResponseModel());
+    final uri = Uri.parse(
+      ApiEndpoints.getFavCategories,
+    ).replace(queryParameters: {'includeSubcategories': 'true'});
+    final result = await apiHelper.getRequest(
+      path: uri.toString(),
+      create: () => GetFavCategoriesResponseModel(),
+    );
     return result.fold((l) => Left(l), (r) => Right(r));
   }
 }

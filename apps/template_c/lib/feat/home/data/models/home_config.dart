@@ -3,6 +3,8 @@ import 'dart:developer';
 import 'package:network/network.dart';
 import 'package:template_c/core/model/action_response_model.dart';
 import 'package:template_c/feat/home/constants/home_screen_constant.dart';
+import 'package:template_c/feat/listing/data/models/enums/sort_by.dart';
+import 'package:template_c/feat/listing/data/models/enums/sort_order.dart';
 import 'package:template_c/feat/listing/data/models/listing_filter_model.dart';
 
 // ============================================================================
@@ -264,14 +266,24 @@ class ContentSliderConfig {
       }
     }
 
+    // Highlights (V1) are editorially curated and must not be scoped to the
+    // user's selected interests, unlike every other home slider. Sorted
+    // soonest-first and capped to 8 so a busy highlight queue doesn't spill
+    // past the wireframe's limit.
+    final isHighlights = variant == HomeScreenConstant.contentSliderV1;
+
     return ListingFilterModel(
-      limit: limit ?? 10,
+      limit: isHighlights ? 8 : (limit ?? 10),
       categorySlug: subcategory == null ? category : null,
       subcategorySlug: subcategory,
+      isInterested: isHighlights ? null : true,
       extraParams: extraParams,
       deviceParams: deviceParams,
       suppressDefaults: true,
       requireLatLong: false,
+      sortBy: isHighlights ? SortBy.eventStart : null,
+      sortOrder: isHighlights ? SortOrder.asc : null,
+      eventStartFrom: isHighlights ? DateTime.now() : null,
     );
   }
 

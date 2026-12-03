@@ -6,8 +6,13 @@ import 'package:locale/localizations.dart';
 import 'package:preference_manager/shared_pref.dart';
 import 'package:template_c/core/constant/common_enums.dart';
 import 'package:template_c/core/constant/storage_keys.dart';
+import 'package:template_c/feat/handler/template_c_handler.dart';
+import 'package:template_c/feat/legal/constant/legal_type.dart';
+import 'package:template_c/feat/legal/controller/legal_controller.dart';
+import 'package:template_c/feat/legal/model/response/legal_response_model.dart';
 import 'package:template_c/feat/profile/controllers/delete_account_controller.dart';
 import 'package:template_c/feat/profile/controllers/profile_controller.dart';
+import 'package:template_c/feat/profile/presentation/select_language_bottom_sheet.dart';
 import 'package:template_c/feat/profile/state/delete_account_state.dart';
 import 'package:template_c/core/widgets/template_c_loader.dart';
 import 'package:template_c/router/route_constant.dart';
@@ -35,13 +40,29 @@ class SettingsBottomSheet extends BaseStatefulWidget {
       _SettingBottonSheetState();
 }
 
-class _SettingBottonSheetState extends BaseStatefulWidgetState<SettingsBottomSheet> {
+class _SettingBottonSheetState
+    extends BaseStatefulWidgetState<SettingsBottomSheet> {
+  void _executeAction(LegalType legalType, String title) {
+    final state = ref.read(legalControllerProvider);
+
+    final legalData = state.legalResponseModel?.data?.firstWhere(
+      (element) => element.key == legalType.name,
+      orElse: () => LegalData(),
+    );
+    if (legalData?.action != null) {
+      ref
+          .read(templateCHandlerProvider)
+          .executeAction(context, legalData!.action!, title: title);
+    }
+  }
+
   void _showDeleteConfirmDialog(BuildContext context) {
     final userId = ref.read(profileControllerProvider).data?.id;
     CommonSheet.showConfirmation(
       context,
       title: 'delete_account'.tr,
       content: 'delete_account_confirm'.tr,
+      cancelButtonText: 'cancel'.tr,
       onConfirm: () {
         ref
             .read(deleteAccountControllerProvider.notifier)
@@ -55,6 +76,7 @@ class _SettingBottonSheetState extends BaseStatefulWidgetState<SettingsBottomShe
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
     final deleteState = ref.watch(deleteAccountControllerProvider);
+    ref.watch(legalControllerProvider);
     final appColors = ref.watch(appThemeProvider).colors;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -129,7 +151,10 @@ class _SettingBottonSheetState extends BaseStatefulWidgetState<SettingsBottomShe
         ),
         if (deleteState.isLoading)
           const Positioned.fill(
-            child: AbsorbPointer(absorbing: true, child: TemplateCLoader()),
+            child: AbsorbPointer(
+              absorbing: true,
+              child: TemplateCLoader(dimBackground: false),
+            ),
           ),
       ],
     );
@@ -215,9 +240,23 @@ class _SettingBottonSheetState extends BaseStatefulWidgetState<SettingsBottomShe
                   ),
                 ),
                 label: 'accessibility'.tr,
-                onTap: () {},
+                onTap: () {
+                  _executeAction(LegalType.accessibility, 'accessibility'.tr);
+                },
               ),
               const SizedBox(height: 32),
+              if (ref.watch(appThemeProvider).enableLanguageChange) ...[
+                CommonMenuRow(
+                  iconWidget: SizedBox(
+                    width: 23.sp,
+                    height: 23.sp,
+                    child: Icon(Icons.language, size: 23.sp, color: textColor),
+                  ),
+                  label: 'change_language'.tr,
+                  onTap: () => showSelectLanguageBottomSheet(context),
+                ),
+                const SizedBox(height: 32),
+              ],
               // Dark mode row — toggle instead of chevron
               CommonMenuRow(
                 iconWidget: SvgPicture.asset(
@@ -282,12 +321,17 @@ class _SettingBottonSheetState extends BaseStatefulWidgetState<SettingsBottomShe
           padding: const EdgeInsets.fromLTRB(36, 36, 36, 36),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: CommonText(
-              titleText: 'Version 1.0.5',
-              textStyle: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w600,
-                color: textColor,
+            child: BuildInfoTapDetector(
+              child: FutureBuilder<String?>(
+                future: AppInfoController.getAppVersion(),
+                builder: (context, snapshot) => CommonText(
+                  titleText: 'Version ${snapshot.data ?? ''}'.trim(),
+                  textStyle: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                    color: textColor,
+                  ),
+                ),
               ),
             ),
           ),

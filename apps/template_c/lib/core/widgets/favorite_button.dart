@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:template_c/feat/listing/controller/listing_controller.dart';
+import 'package:theme/theme.dart';
 
 class FavoriteButton extends BaseStatelessWidget {
   final bool isFavorite;
@@ -20,14 +21,14 @@ class FavoriteButton extends BaseStatelessWidget {
     this.onTap,
 
     this.backgroundColor = const Color(0x33FFFFFF),
-    this.size = 42,
+    this.size = 36,
     this.blurSigma = 12,
     this.useBackdropFilter = true,
   });
 
   @override
   Widget build(BuildContext context, ref) {
-    final theme = Theme.of(context);
+    if (!ref.watch(isFavouritesEnabledProvider)) return const SizedBox.shrink();
 
     final child = Container(
       width: size.w,
@@ -36,11 +37,25 @@ class FavoriteButton extends BaseStatelessWidget {
       child: Center(
         child: Padding(
           padding: const EdgeInsets.only(top: 1),
-          child: Icon(
-            isFavorite ? Icons.favorite : Icons.favorite_border,
-            color: theme.colorScheme.secondary,
-            size: 22.sp,
-          ),
+          child: isFavorite
+              ? Icon(Icons.favorite, color: Colors.white, size: 22.sp)
+              : Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // #151B23 @ 40% fill inside the heart keeps the white
+                    // outline readable on bright images.
+                    Icon(
+                      Icons.favorite,
+                      color: const Color(0x66151B23),
+                      size: 22.sp,
+                    ),
+                    Icon(
+                      Icons.favorite_border,
+                      color: Colors.white,
+                      size: 22.sp,
+                    ),
+                  ],
+                ),
         ),
       ),
     );

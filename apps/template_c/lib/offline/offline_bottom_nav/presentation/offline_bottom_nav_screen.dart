@@ -14,9 +14,7 @@ class OfflineBottomNavScreen extends BaseStatelessWidget {
     return PopScope(
       canPop: state.selectedIndex == 0,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) {
-          
-        }
+        if (!didPop) {}
       },
       child: Scaffold(
         extendBody: true,

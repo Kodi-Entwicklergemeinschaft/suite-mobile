@@ -133,7 +133,8 @@ class GenericFilterPage extends ConsumerWidget {
         return SingleSelectSection(
           section: section,
           selectedOptionId: selectedId,
-          onSelect: (optionId, {value}) => notifier.selectOption(section.id, optionId, value: value),
+          onSelect: (optionId, {value}) =>
+              notifier.selectOption(section.id, optionId, value: value),
         );
 
       case FilterType.multiSelect:

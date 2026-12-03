@@ -132,6 +132,9 @@ class CardTitleText extends StatelessWidget {
         fontWeight: FontWeight.w600,
         fontSize: 14.sp,
         letterSpacing: 0.28,
+        color: context.isDarkMode
+            ? TemplateCColors.textAndIconWhite
+            : TemplateCColors.textDark,
       ),
     );
   }
@@ -143,18 +146,44 @@ class CardSubtitleText extends StatelessWidget {
 
   const CardSubtitleText(this.text, {super.key, this.maxLines = 2});
 
+  static TextStyle get style => TextStyle(
+    fontWeight: FontWeight.w500,
+    fontSize: 13.sp,
+    letterSpacing: 0.26,
+    color: TemplateCColors.subHeadingGrey,
+  );
+
   @override
   Widget build(BuildContext context) {
     return CommonText(
       titleText: text,
       maxLines: maxLines,
       overflow: TextOverflow.ellipsis,
-      textStyle: TextStyle(
-        fontWeight: FontWeight.w500,
-        fontSize: 13.sp,
-        letterSpacing: 0.26,
-        color: TemplateCColors.subHeadingGrey,
-      ),
+      textStyle: style,
+    );
+  }
+}
+
+/// One-line source credit, e.g. "Quelle: WVV Baustellenatlas".
+///
+/// When the full text doesn't fit, word wrapping plus a one-line clip drops
+/// the trailing words ("Quelle: WVV"), so the card never grows. A
+/// non-breaking space keeps the prefix with the first word, so the line
+/// never ends at "Quelle:" alone.
+class CardSourceText extends StatelessWidget {
+  final String prefix;
+  final String label;
+
+  const CardSourceText({super.key, required this.prefix, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return CommonText(
+      titleText: '$prefix:\u00A0$label',
+      maxLines: 1,
+      softWrap: true,
+      overflow: TextOverflow.clip,
+      textStyle: CardSubtitleText.style,
     );
   }
 }

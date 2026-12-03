@@ -8,5 +8,4 @@ Map<String, dynamic> appRouteRgistry = {
   RouteConstant.home.name: HomeScreen(),
   RouteConstant.search.name: SearchScreen(),
   RouteConstant.fav.name: FavScreen(),
-  
 };

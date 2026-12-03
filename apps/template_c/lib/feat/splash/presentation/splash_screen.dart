@@ -14,6 +14,7 @@ import 'package:go_router/go_router.dart';
 import 'package:template_c/core/widgets/template_c_loader.dart';
 import 'package:template_c/feat/interest/presentation/interest_selection_params.dart';
 import 'package:template_c/feat/location_onboarding/presentation/location_onboarding_params.dart';
+import 'package:template_c/feat/onboarding/controller/onboarding_controller.dart';
 import 'package:template_c/feat/splash/controller/splash_controller.dart';
 import 'package:template_c/router/route_constant.dart';
 import 'package:theme/theme.dart';
@@ -76,7 +77,16 @@ class _SplashScreenState extends BaseStatefulWidgetState<SplashScreen> {
             }
           } else {
             if (context.mounted) {
-              context.goNamed(RouteConstant.onboarding.name);
+              if (normalPrefManager.getBool(StorageKeys.hasSeenIntro)) {
+                await ref
+                    .read(onboardingControllerProvider.notifier)
+                    .authenticateGuest();
+                if (context.mounted) {
+                  context.goNamed(RouteConstant.bottomNav.name);
+                }
+              } else {
+                context.goNamed(RouteConstant.onboarding.name);
+              }
             }
           }
         }
@@ -101,67 +111,21 @@ class _SplashScreenState extends BaseStatefulWidgetState<SplashScreen> {
     return TemplateCLoader();
   }
 
+  /// Logo only, centred on the screen. The theme's `title` and `description`
+  /// are not shown: they are permanent backend fields (used elsewhere), so
+  /// the splash must not depend on them being cleared.
   Widget _buildSplash(AppTheme appTheme) {
     final gradient = context.templateColors.splashGradient;
+    final splashUrl = appTheme.assets?.splashUrl ?? '';
 
     return Container(
       width: double.infinity,
       height: double.infinity,
       decoration: BoxDecoration(gradient: gradient),
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: Padding(
-          padding: EdgeInsets.only(top: 193.h),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (appTheme.assets?.splashUrl.isNotEmpty == true)
-                AppImage(
-                  imagePath: appTheme.assets!.splashUrl,
-                  height: 250.h,
-                  width: 250.h,
-                )
-              else
-                SizedBox(height: 250.h),
-
-              SizedBox(height: 60.h),
-
-              if (appTheme.title != null)
-                CommonText(
-                  titleText: appTheme.title!,
-                  textAlign: TextAlign.center,
-                  textStyle: context
-                      .templateColors
-                      .secondaryTextTheme
-                      ?.bodyMedium
-                      ?.copyWith(
-                        fontWeight: FontWeight.w400,
-                        fontSize: 60.sp,
-                        color: Colors.white,
-                        height: 0.9,
-                        letterSpacing: 1.2,
-                      ),
-                  overflow: TextOverflow.visible,
-                ),
-
-              SizedBox(height: 18.h),
-
-              if (appTheme.description != null)
-                CommonText(
-                  titleText: appTheme.description!,
-                  textAlign: TextAlign.center,
-                  textStyle: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 20.0.sp,
-                    color: Colors.white,
-                    height: 1.0,
-                    letterSpacing: 0.4,
-                  ),
-                  overflow: TextOverflow.visible,
-                ),
-            ],
-          ),
-        ),
+      child: Center(
+        child: splashUrl.isNotEmpty
+            ? AppImage(imagePath: splashUrl, height: 250.h, width: 250.h)
+            : SizedBox(height: 250.h),
       ),
     );
   }

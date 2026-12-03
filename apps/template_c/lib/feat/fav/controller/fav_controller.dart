@@ -21,6 +21,37 @@ final favScreenControllerProvider = NotifierProvider<FavController, FavState>(
 class FavController extends Notifier<FavState> {
   GetFavUseCase get _getFavUseCase => ref.read(getFavUseCaseProvider);
 
+  /// The backend returns `meta.categories` in an order that changes between
+  /// fetches, which reshuffled the chips. Pin it: follow the order of the
+  /// categories endpoint (parents, then their children), then the order the
+  /// chips were already shown in, then the backend order for anything new.
+  List<FavCategoryModel> _stableChipOrder(List<FavCategoryModel> incoming) {
+    final rank = <String, int>{};
+    for (final cat in state.dropdownCategories) {
+      if (cat.slug != null) rank.putIfAbsent(cat.slug!, () => rank.length);
+      for (final child in cat.children) {
+        if (child.slug != null) {
+          rank.putIfAbsent(child.slug!, () => rank.length);
+        }
+      }
+    }
+    final previous = <String, int>{
+      for (final (i, c) in state.favCategoryList.indexed)
+        if (c.slug != null) c.slug!: i,
+    };
+    final indexed = incoming.indexed.toList()
+      ..sort((a, b) {
+        final ra = rank[a.$2.slug] ?? 1 << 20;
+        final rb = rank[b.$2.slug] ?? 1 << 20;
+        if (ra != rb) return ra.compareTo(rb);
+        final pa = previous[a.$2.slug] ?? 1 << 20;
+        final pb = previous[b.$2.slug] ?? 1 << 20;
+        if (pa != pb) return pa.compareTo(pb);
+        return a.$1.compareTo(b.$1);
+      });
+    return [for (final e in indexed) e.$2];
+  }
+
   /// Returns (categorySlug, subcategorySlug) for the current selection.
   /// If [slug] matches a top-level category → categorySlug only.
   /// If it matches a child → subcategorySlug only.
@@ -48,7 +79,7 @@ class FavController extends Notifier<FavState> {
       StateConstant.loading,
       '',
       [],
-      FavSortOption.oldestFirst,
+      FavSortOption.recentlyAdded,
       1,
       false,
       false,
@@ -66,6 +97,7 @@ class FavController extends Notifier<FavState> {
       '',
       [], // dropdownCategories
       false, // switchToOrganizer
+      false, // isOrganizerMode
     );
   }
 
@@ -98,7 +130,7 @@ class FavController extends Notifier<FavState> {
             listOfFav: items,
             currentPage: 1,
             hasNextPage: r.meta?.hasNextPage ?? false,
-            favCategoryList: r.meta?.categories ?? [],
+            favCategoryList: _stableChipOrder(r.meta?.categories ?? []),
           );
         },
       );
@@ -185,10 +217,11 @@ class FavController extends Notifier<FavState> {
             .toList();
 
         if (remaining.isEmpty) {
-          // No categories left — tell the screen to switch to organizer.
+          // No categories left — switch to organizer.
           state = state.copyWith(
             selectedFavCategory: '',
             switchToOrganizer: true,
+            isOrganizerMode: true,
           );
         } else {
           // Switch to the first remaining category.
@@ -200,22 +233,36 @@ class FavController extends Notifier<FavState> {
           ...mainList.map((e) => e.categorySlug).whereType<String>(),
           ...mainList.map((e) => e.subcategorySlug).whereType<String>(),
         };
-        final updatedCategories = mainList.isEmpty
+        // With a subcategory chip selected, mainList only holds that
+        // subcategory's items, so pruning chips from it would wrongly drop
+        // every sibling chip. Only prune when the list spans all chips.
+        final isChildSelected =
+            _resolveSlug(state.selectedFavCategory).childSubcategorySlug !=
+            null;
+        final updatedCategories = isChildSelected
+            ? state.favCategoryList
+            : mainList.isEmpty
             ? <FavCategoryModel>[]
             : state.favCategoryList
                   .where(
                     (c) => c.slug != null && remainingSlugs.contains(c.slug),
                   )
                   .toList();
-        final previousSelected = state.selectedFavCategory;
-        final selectedStillValid =
-            previousSelected.isNotEmpty &&
-            updatedCategories.any((c) => c.slug == previousSelected);
 
         state = state.copyWith(
           listOfFav: mainList,
           calendarViewListOfFav: calendarList,
           favCategoryList: updatedCategories,
+        );
+
+        await fetchDropdownCategories();
+
+        final previousSelected = state.selectedFavCategory;
+        final selectedStillValid =
+            previousSelected.isNotEmpty &&
+            _parentSlugOf(previousSelected) != null;
+
+        state = state.copyWith(
           selectedFavCategory: selectedStillValid ? previousSelected : '',
         );
       }
@@ -229,19 +276,19 @@ class FavController extends Notifier<FavState> {
 
   SortBy? getSortBy() {
     switch (state.favSortOption) {
-      case FavSortOption.oldestFirst || FavSortOption.newestFirst:
+      case FavSortOption.recentlyAdded:
+        return SortBy.favoritedAt;
+      case FavSortOption.dateAscending || FavSortOption.dateDescending:
         return SortBy.eventStart;
-      case FavSortOption.alphabetical:
-        return SortBy.title;
     }
   }
 
   SortOrder? getSorderOrder() {
     switch (state.favSortOption) {
-      case FavSortOption.oldestFirst || FavSortOption.alphabetical:
-        return SortOrder.asc;
-      case FavSortOption.newestFirst:
+      case FavSortOption.recentlyAdded || FavSortOption.dateDescending:
         return SortOrder.desc;
+      case FavSortOption.dateAscending:
+        return SortOrder.asc;
     }
   }
 
@@ -419,6 +466,10 @@ class FavController extends Notifier<FavState> {
     state = state.copyWith(switchToOrganizer: false);
   }
 
+  void setOrganizerMode(bool value) {
+    state = state.copyWith(isOrganizerMode: value);
+  }
+
   void clearFavList() {
     state = state.copyWith(
       listOfFav: [],
@@ -429,20 +480,40 @@ class FavController extends Notifier<FavState> {
     );
   }
 
+  void resetForReload() {
+    state = state.copyWith(
+      stateConstant: StateConstant.loading,
+      listOfFav: [],
+      dropdownCategories: [],
+      selectedFavCategory: '',
+      currentPage: 1,
+      hasNextPage: false,
+    );
+  }
+
+  /// Resolves the top-level parent slug for [slug] (returns [slug] itself if
+  /// it is already a top-level category, or null if not found at all).
+  String? _parentSlugOf(String slug) {
+    for (final cat in state.dropdownCategories) {
+      if (cat.slug == slug) return cat.slug;
+      if (cat.children.any((ch) => ch.slug == slug)) return cat.slug;
+    }
+    return null;
+  }
+
   /// Updates the active category/subcategory selection and re-fetches.
   ///
   /// [allowToggle] controls re-tap behavior:
   /// - `true` (subcategory chips): re-tapping the active slug clears it,
-  ///   falling back to the parent category.
+  ///   falling back to the parent category (not to no category at all).
   /// - `false` (dropdown top-level categories): re-tapping always re-applies
   ///   the slug — selecting a category from the dropdown must never deselect.
   updateSelectedCategory(String slug, {bool allowToggle = true}) async {
-    final newSlug =
-        (allowToggle &&
-            state.selectedFavCategory.isNotEmpty &&
-            slug == state.selectedFavCategory)
-        ? ''
-        : slug;
+    final isDeselect =
+        allowToggle &&
+        state.selectedFavCategory.isNotEmpty &&
+        slug == state.selectedFavCategory;
+    final newSlug = isDeselect ? (_parentSlugOf(slug) ?? '') : slug;
     state = state.copyWith(
       selectedFavCategory: newSlug,
       listOfFav: [],
@@ -461,6 +532,7 @@ class FavController extends Notifier<FavState> {
             .where((c) => c.enabled && c.slug?.isNotEmpty == true)
             .toList();
         state = state.copyWith(dropdownCategories: cats);
+        ref.read(favOfflineControllerProvider.notifier).saveCategories(cats);
       });
     } catch (e) {
       debugPrint('fetchDropdownCategories exception: $e');

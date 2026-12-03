@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locale/locale.dart';
 import 'package:theme/theme.dart';
 import 'common_text.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -17,8 +18,12 @@ class CommonAppBar extends ConsumerWidget implements PreferredSizeWidget {
   final TextStyle? titleTextStyle;
   final bool showBackButton;
   final VoidCallback? onBackPressed;
-  final Color? backButtonColor;
   final PreferredSizeWidget? bottom;
+
+  /// Color of the default back arrow. Defaults to the theme's `fontLight`
+  /// (right for a dark app bar); pass a contrasting color when the app bar
+  /// background is light in some modes.
+  final Color? backIconColor;
 
   const CommonAppBar({
     super.key,
@@ -31,43 +36,54 @@ class CommonAppBar extends ConsumerWidget implements PreferredSizeWidget {
     this.foregroundColor,
     this.elevation = 0,
     this.titleTextStyle,
-    this.showBackButton = true,
+    this.showBackButton = false,
     this.onBackPressed,
-    this.backButtonColor,
     this.bottom,
+    this.backIconColor,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final appTheme = ref.watch(appThemeProvider);
-    final isDark = theme.brightness == Brightness.dark;
-    final iconColor = isDark ? appTheme.colors.fontLight : appTheme.colors.fontDark;
+    final fontLightColor = appTheme.colors.fontLight;
 
     return AppBar(
-      actionsIconTheme: IconThemeData(color: iconColor),
+      actionsIconTheme: IconThemeData(color: fontLightColor),
       title: titleWidget ??
           (title != null
               ? CommonText(
                   titleText: title!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   textStyle: titleTextStyle ??
                       theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w900,
                         fontSize: 18.sp,
-                        color: foregroundColor ?? iconColor,
+                        color: foregroundColor ?? fontLightColor,
                       ),
                 )
               : null),
       centerTitle: centerTitle,
       actions: actions,
       actionsPadding: EdgeInsets.only(right: 8.w),
+      automaticallyImplyLeading: false,
+      // Back button only when the route can actually pop — screens embedded
+      // in a bottom-nav tab (nothing to pop back to) hide it automatically.
       leading: leading ??
-          (showBackButton
-              ? IconButton(
-                  onPressed: onBackPressed ?? () => context.pop(),
-                  icon: Icon(
-                    Icons.arrow_back_ios_new,
-                    color: backButtonColor ?? iconColor,
+          (showBackButton || (ModalRoute.of(context)?.canPop ?? false)
+              ? Semantics(
+                  button: true,
+                  label: 'back_button_label'.tr,
+                  child: IconButton(
+                    onPressed: onBackPressed ?? () => context.pop(),
+                    icon: ExcludeSemantics(
+                      child: Icon(
+                        Icons.chevron_left,
+                        color: backIconColor ?? fontLightColor,
+                        size: 22.h,
+                      ),
+                    ),
                   ),
                 )
               : null),
@@ -80,9 +96,8 @@ class CommonAppBar extends ConsumerWidget implements PreferredSizeWidget {
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(
-        kToolbarHeight + (bottom?.preferredSize.height ?? 0),
-      );
+  Size get preferredSize =>
+      Size.fromHeight(kToolbarHeight + (bottom?.preferredSize.height ?? 0));
 }
 
 // sliver app bar version
@@ -142,17 +157,24 @@ class CommonSliverAppBar extends StatelessWidget {
             )
           : null,
       leading: leading ??
-          GestureDetector(
-            onTap: onBackPressed ?? () => context.pop(),
-            child: Container(
-              margin: EdgeInsets.all(8.w),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: theme.colorScheme.surface.withValues(alpha: 0.8),
-              ),
-              child: Icon(
-                Icons.arrow_back_ios_new,
-                color: theme.colorScheme.onSurface,
+          Semantics(
+            button: true,
+            label: 'back_button_label'.tr,
+            child: GestureDetector(
+              onTap: onBackPressed ?? () => context.pop(),
+              child: Container(
+                margin: EdgeInsets.all(8.w),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: theme.colorScheme.surface.withValues(alpha: 0.8),
+                ),
+                child: ExcludeSemantics(
+                  child: Icon(
+                    Icons.chevron_left,
+                    color: theme.colorScheme.onSurface,
+                    size: 22.h,
+                  ),
+                ),
               ),
             ),
           ),

@@ -42,8 +42,7 @@ class SlideCommonImagePartial extends StatefulWidget {
       _SlideCommonImagePartialState();
 }
 
-class _SlideCommonImagePartialState
-    extends State<SlideCommonImagePartial>
+class _SlideCommonImagePartialState extends State<SlideCommonImagePartial>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
   late final Animation<double> _anim;
@@ -105,7 +104,11 @@ class _SlideCommonImagePartialState
   /// given that we render the "mapped image" into a box of width = mappedWidth,
   /// where mappedWidth = viewportW * mappingFactor. We'll keep mappingFactor = 2
   /// for compatibility with previous approach (you can adjust if needed).
-  Map<String, double> _computeFor(double viewportW, double startFrac, double windowFrac) {
+  Map<String, double> _computeFor(
+    double viewportW,
+    double startFrac,
+    double windowFrac,
+  ) {
     const mappingFactor = 2.0;
     final mappedWidth = viewportW * mappingFactor;
 
@@ -116,65 +119,80 @@ class _SlideCommonImagePartialState
     final windowPx = (w * mappedWidth).clamp(1.0, mappedWidth);
 
     final scale = viewportW / windowPx; // scale so windowPx fits viewport
-    final translate = -startPx * scale; // shift so viewport samples startPx..startPx+windowPx
+    final translate =
+        -startPx * scale; // shift so viewport samples startPx..startPx+windowPx
 
     return {'scale': scale, 'translate': translate, 'mappedWidth': mappedWidth};
   }
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, bc) {
-      final viewportW = bc.maxWidth;
-      final viewportH = bc.maxHeight;
+    return LayoutBuilder(
+      builder: (context, bc) {
+        final viewportW = bc.maxWidth;
+        final viewportH = bc.maxHeight;
 
-      // get transforms for initial and final windows
-      final tInit = _computeFor(viewportW, widget.initialStart, widget.initialWindowFraction);
-      final tFin = _computeFor(viewportW, widget.finalStart, widget.finalWindowFraction);
+        // get transforms for initial and final windows
+        final tInit = _computeFor(
+          viewportW,
+          widget.initialStart,
+          widget.initialWindowFraction,
+        );
+        final tFin = _computeFor(
+          viewportW,
+          widget.finalStart,
+          widget.finalWindowFraction,
+        );
 
-      // determine start & end transforms depending on slideForward:
-      // - slideForward == true  => start = initial, end = final
-      // - slideForward == false => start = final,   end = initial
-      final double startScale = widget.slideForward ? tInit['scale']! : tFin['scale']!;
-      final double startTx = widget.slideForward ? tInit['translate']! : tFin['translate']!;
-      final double endScale = widget.slideForward ? tFin['scale']! : tInit['scale']!;
-      final double endTx = widget.slideForward ? tFin['translate']! : tInit['translate']!;
+        // determine start & end transforms depending on slideForward:
+        // - slideForward == true  => start = initial, end = final
+        // - slideForward == false => start = final,   end = initial
+        final double startScale =
+            widget.slideForward ? tInit['scale']! : tFin['scale']!;
+        final double startTx =
+            widget.slideForward ? tInit['translate']! : tFin['translate']!;
+        final double endScale =
+            widget.slideForward ? tFin['scale']! : tInit['scale']!;
+        final double endTx =
+            widget.slideForward ? tFin['translate']! : tInit['translate']!;
 
-      // Use AnimatedBuilder on the same _anim that goes 0->1 for both directions.
-      return ClipRect(
-        child: AnimatedBuilder(
-          animation: _anim,
-          builder: (context, child) {
-            final t = _anim.value;
-            final scale = lerpDouble(startScale, endScale, t)!;
-            final tx = lerpDouble(startTx, endTx, t)!;
+        // Use AnimatedBuilder on the same _anim that goes 0->1 for both directions.
+        return ClipRect(
+          child: AnimatedBuilder(
+            animation: _anim,
+            builder: (context, child) {
+              final t = _anim.value;
+              final scale = lerpDouble(startScale, endScale, t)!;
+              final tx = lerpDouble(startTx, endTx, t)!;
 
-            // Apply translate then scale
-            final mat = Matrix4.identity()
-              ..translate(tx)
-              ..scale(scale, scale);
+              // Apply translate then scale
+              final mat = Matrix4.identity()
+                ..translate(tx)
+                ..scale(scale, scale);
 
-            final mappedWidth = tInit['mappedWidth']!;
-            return Transform(
-              transform: mat,
-              alignment: Alignment.topLeft,
-              child: SizedBox(
-                width: mappedWidth,
-                height: viewportH,
-                child: FittedBox(
-                  fit: BoxFit.cover,
-                  alignment: Alignment.centerLeft,
-                  child: SizedBox(
-                    width: mappedWidth,
-                    height: viewportH,
-                    child: widget.image,
+              final mappedWidth = tInit['mappedWidth']!;
+              return Transform(
+                transform: mat,
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: mappedWidth,
+                  height: viewportH,
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(
+                      width: mappedWidth,
+                      height: viewportH,
+                      child: widget.image,
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
-        ),
-      );
-    });
+              );
+            },
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -276,10 +294,15 @@ class _FillWindowSlideState extends State<FillWindowSlide>
 
   /// Compute scale + translate so that the image portion [startFrac .. startFrac+windowFrac]
   /// is expanded to fill the viewport width.
-  Map<String, double> _computeFor(double viewportW, double startFrac, double windowFrac) {
+  Map<String, double> _computeFor(
+    double viewportW,
+    double startFrac,
+    double windowFrac,
+  ) {
     // mappingFactor = 1.0 treats full image width as 100% == viewport width.
     const mappingFactor = 1.0;
-    final mappedWidth = viewportW * mappingFactor; // base child coordinate width
+    final mappedWidth =
+        viewportW * mappingFactor; // base child coordinate width
 
     final s = startFrac.clamp(0.0, 1.0);
     final w = windowFrac.clamp(0.0001, 1.0);
@@ -308,52 +331,66 @@ class _FillWindowSlideState extends State<FillWindowSlide>
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, bc) {
-      final viewportW = bc.maxWidth;
-      final viewportH = bc.maxHeight;
+    return LayoutBuilder(
+      builder: (context, bc) {
+        final viewportW = bc.maxWidth;
+        final viewportH = bc.maxHeight;
 
-      final tFrom = _computeFor(viewportW, widget.startFrom, widget.windowFrom);
-      final tTo = _computeFor(viewportW, widget.startTo, widget.windowTo);
+        final tFrom = _computeFor(
+          viewportW,
+          widget.startFrom,
+          widget.windowFrom,
+        );
+        final tTo = _computeFor(viewportW, widget.startTo, widget.windowTo);
 
-      return ClipRect(
-        // Clip to viewport bounds to avoid overflow
-        child: SizedBox(
-          width: viewportW,
-          height: viewportH,
-          child: AnimatedBuilder(
-            animation: _anim,
-            builder: (context, child) {
-              final t = _anim.value;
+        return ClipRect(
+          // Clip to viewport bounds to avoid overflow
+          child: SizedBox(
+            width: viewportW,
+            height: viewportH,
+            child: AnimatedBuilder(
+              animation: _anim,
+              builder: (context, child) {
+                final t = _anim.value;
 
-              final curScale = lerpDouble(tFrom['scale']!, tTo['scale']!, t)!;
-              final curTranslate = lerpDouble(tFrom['translate']!, tTo['translate']!, t)!;
-              final curChildWidth = lerpDouble(tFrom['childRenderWidth']!, tTo['childRenderWidth']!, t)!;
+                final curScale = lerpDouble(tFrom['scale']!, tTo['scale']!, t)!;
+                final curTranslate = lerpDouble(
+                  tFrom['translate']!,
+                  tTo['translate']!,
+                  t,
+                )!;
+                final curChildWidth = lerpDouble(
+                  tFrom['childRenderWidth']!,
+                  tTo['childRenderWidth']!,
+                  t,
+                )!;
 
-              // We place the image inside a Stack and position it using a left offset (curTranslate).
-              // The image is given a fixed width = curChildWidth so it renders at the proper scale.
-              // Height is not forced here — the image preserves aspect ratio and its height is
-              // implicitly scaled; ClipRect ensures any excess is clipped.
-              return Stack(
-                fit: StackFit.passthrough,
-                children: [
-                  Positioned(
-                    left: curTranslate,
-                    top: 0,
-                    width: curChildWidth,
-                    // Let the image determine its height from intrinsic aspect ratio.
-                    child: SizedBox(
+                // We place the image inside a Stack and position it using a left offset (curTranslate).
+                // The image is given a fixed width = curChildWidth so it renders at the proper scale.
+                // Height is not forced here — the image preserves aspect ratio and its height is
+                // implicitly scaled; ClipRect ensures any excess is clipped.
+                return Stack(
+                  fit: StackFit.passthrough,
+                  children: [
+                    Positioned(
+                      left: curTranslate,
+                      top: 0,
                       width: curChildWidth,
-                      // Do NOT set height so the image keeps its aspect ratio.
-                      child: widget.image,
+                      // Let the image determine its height from intrinsic aspect ratio.
+                      child: SizedBox(
+                        width: curChildWidth,
+                        // Do NOT set height so the image keeps its aspect ratio.
+                        child: widget.image,
+                      ),
                     ),
-                  ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 
   @override
@@ -362,4 +399,3 @@ class _FillWindowSlideState extends State<FillWindowSlide>
     super.dispose();
   }
 }
-

@@ -3,9 +3,9 @@ import 'package:common_components/common_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:template_c/core/utils/template_c_colors.dart';
 import 'package:template_c/offline/offline_bottom_nav/controller/offline_bottom_nav_controller.dart';
 import 'package:template_c/offline/offline_bottom_nav/presentation/offline_nav_item.dart';
-import 'package:theme/theme.dart';
 
 class OfflineDynamicBottomNavBar extends BaseStatelessWidget {
   final List<Widget> screenList;
@@ -33,8 +33,7 @@ class OfflineDynamicBottomNavBar extends BaseStatelessWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final controller =
-        ref.read(offlineBottomNavControllerProvider.notifier);
+    final controller = ref.read(offlineBottomNavControllerProvider.notifier);
 
     return ClipRect(
       child: BackdropFilter(
@@ -45,14 +44,14 @@ class OfflineDynamicBottomNavBar extends BaseStatelessWidget {
               : 90.h,
           width: double.infinity,
           decoration: BoxDecoration(
-            color: Theme.of(context)
-                .scaffoldBackgroundColor
-                .withValues(alpha: 0.4),
+            color: Theme.of(
+              context,
+            ).scaffoldBackgroundColor.withValues(alpha: 0.4),
             border: Border(
               top: BorderSide(
                 color: Theme.of(context).brightness == Brightness.light
-                    ? const Color.fromRGBO(255, 255, 255, 0.8)
-                    : const Color.fromRGBO(35, 44, 57, 0.7),
+                    ? TemplateCColors.lightModeNavBarStroke
+                    : TemplateCColors.darkModeNavBarStroke,
                 width: 1.h,
               ),
             ),
@@ -64,8 +63,8 @@ class OfflineDynamicBottomNavBar extends BaseStatelessWidget {
               final item = navItems[index];
               final isSelected = index == selectedIndex;
               final color = isSelected
-                  ? Theme.of(context).colorScheme.primary
-                  : Theme.of(context).extension<AppTextColors>()!.normal;
+                  ? context.templateColors.navAccent
+                  : TemplateCColors.textAndIconGray;
 
               return Expanded(
                 child: GestureDetector(
@@ -76,10 +75,10 @@ class OfflineDynamicBottomNavBar extends BaseStatelessWidget {
                     children: [
                       _buildIcon(item, color),
                       4.verticalSpace,
-                      Text(
-                        item.label,
+                      CommonText(
+                        titleText: item.label,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        textStyle: TextStyle(
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w500,
                           color: color,

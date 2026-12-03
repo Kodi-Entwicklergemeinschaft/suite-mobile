@@ -30,6 +30,8 @@ class FavState {
   // One-shot signal: set true when the last category empties out, telling the
   // screen to switch to organizer mode. Screen resets it after handling.
   bool switchToOrganizer;
+  // True when the organizer tab is selected.
+  bool isOrganizerMode;
 
   FavState(
     this.stateConstant,
@@ -53,6 +55,7 @@ class FavState {
     this.calendarViewErrorMessage,
     this.dropdownCategories,
     this.switchToOrganizer,
+    this.isOrganizerMode,
   );
 
   FavState copyWith({
@@ -77,6 +80,7 @@ class FavState {
     String? calendarViewErrorMessage,
     List<FavCategoryItemModel>? dropdownCategories,
     bool? switchToOrganizer,
+    bool? isOrganizerMode,
   }) {
     return FavState(
       stateConstant ?? this.stateConstant,
@@ -100,6 +104,7 @@ class FavState {
       calendarViewErrorMessage ?? this.calendarViewErrorMessage,
       dropdownCategories ?? this.dropdownCategories,
       switchToOrganizer ?? this.switchToOrganizer,
+      isOrganizerMode ?? this.isOrganizerMode,
     );
   }
 }

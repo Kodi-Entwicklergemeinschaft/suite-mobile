@@ -14,7 +14,8 @@ class ConnectivityScreen extends BaseStatefulWidget {
   ConsumerState<ConnectivityScreen> createState() => _ConnectivityScreenState();
 }
 
-class _ConnectivityScreenState extends BaseStatefulWidgetState<ConnectivityScreen> {
+class _ConnectivityScreenState
+    extends BaseStatefulWidgetState<ConnectivityScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(

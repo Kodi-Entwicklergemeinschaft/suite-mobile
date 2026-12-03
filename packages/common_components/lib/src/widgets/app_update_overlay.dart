@@ -19,8 +19,7 @@ class AppUpdateOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark =
-        MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    final isDark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
 
     return ColoredBox(
       color: Colors.black54,
@@ -114,8 +113,7 @@ class _AndroidCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor =
-        isDark ? const Color(0xFF1E1E1E) : const Color(0xFFFFFFFF);
+    final bgColor = isDark ? const Color(0xFF1E1E1E) : const Color(0xFFFFFFFF);
     final titleColor = isDark ? Colors.white : const Color(0xFF1C1B1F);
     final bodyColor =
         isDark ? const Color(0xFFCAC4D0) : const Color(0xFF49454F);
@@ -158,11 +156,7 @@ class _AndroidCard extends StatelessWidget {
             const SizedBox(height: 10),
             CommonText(
               titleText: 'app_update_required_body'.tr,
-              textStyle: TextStyle(
-                fontSize: 14,
-                color: bodyColor,
-                height: 1.4,
-              ),
+              textStyle: TextStyle(fontSize: 14, color: bodyColor, height: 1.4),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),

@@ -20,6 +20,9 @@ class GetOrganizerDetailUseCase
     String id, {
     int eventsPage = 1,
     int eventsLimit = 10,
-  }) =>
-      _repo.getOrganizerDetail(id, eventsPage: eventsPage, eventsLimit: eventsLimit);
+  }) => _repo.getOrganizerDetail(
+    id,
+    eventsPage: eventsPage,
+    eventsLimit: eventsLimit,
+  );
 }

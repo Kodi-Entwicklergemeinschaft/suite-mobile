@@ -12,12 +12,6 @@ import 'package:template_c/feat/search/filter/search_filter_controller.dart';
 import 'package:template_c/feat/search/filter/search_filter_sheet.dart';
 import 'package:template_c/feat/search/controller/search_controller.dart';
 
-const _groupIcons = [
-  'assets/svg/infrastructure.svg',
-  'assets/svg/culture.svg',
-  'assets/svg/infrastructure.svg',
-];
-
 class SearchBannerWidget extends BaseStatefulWidget {
   const SearchBannerWidget({super.key});
 
@@ -25,7 +19,8 @@ class SearchBannerWidget extends BaseStatefulWidget {
   ConsumerState<SearchBannerWidget> createState() => _SearchBannerWidgetState();
 }
 
-class _SearchBannerWidgetState extends BaseStatefulWidgetState<SearchBannerWidget> {
+class _SearchBannerWidgetState
+    extends BaseStatefulWidgetState<SearchBannerWidget> {
   final PageController _pageController = PageController(viewportFraction: 0.92);
 
   @override
@@ -38,7 +33,8 @@ class _SearchBannerWidgetState extends BaseStatefulWidgetState<SearchBannerWidge
   Widget build(BuildContext context) {
     final filterState = ref.watch(searchFilterControllerProvider);
 
-    if (filterState.stateConstant != StateConstant.success || filterState.groups.isEmpty) {
+    if (filterState.stateConstant != StateConstant.success ||
+        filterState.groups.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -48,14 +44,14 @@ class _SearchBannerWidgetState extends BaseStatefulWidgetState<SearchBannerWidge
       mainAxisSize: MainAxisSize.max,
       children: [
         SizedBox(
-          height:200.h,
+          height: 210.h,
           child: PageView.builder(
             clipBehavior: Clip.none,
             controller: _pageController,
             itemCount: groups.length,
             itemBuilder: (context, index) {
               return Padding(
-                padding: EdgeInsets.only(right: 12.w, top: 20.h),
+                padding: EdgeInsets.only(right: 8.w, top: 20.h),
                 child: _BannerCard(
                   group: groups[index],
                   iconAsset: groups[index].icon ?? '',
@@ -64,13 +60,19 @@ class _SearchBannerWidgetState extends BaseStatefulWidgetState<SearchBannerWidge
                     context,
                     focusGroupId: groups[index].id,
                     onDateRemoved: () async {
-                      await ref.read(searchControllerProvider.notifier).updateDateFilter(null);
+                      await ref
+                          .read(searchControllerProvider.notifier)
+                          .updateDateFilter(null);
                     },
                     onFreeEntryRemoved: () {
-                      ref.read(searchControllerProvider.notifier).toggleFreeEntry();
+                      ref
+                          .read(searchControllerProvider.notifier)
+                          .toggleFreeEntry();
                     },
                     onLocationRemoved: () async {
-                      await ref.read(searchControllerProvider.notifier).clearLocationFilter();
+                      await ref
+                          .read(searchControllerProvider.notifier)
+                          .clearLocationFilter();
                     },
                   ),
                 ),
@@ -78,7 +80,7 @@ class _SearchBannerWidgetState extends BaseStatefulWidgetState<SearchBannerWidge
             },
           ),
         ),
-        SizedBox(height: 12.h),
+        SizedBox(height: 24.h),
         CarouselIndicatorWidget(
           itemCount: groups.length,
           controller: _pageController,
@@ -89,7 +91,11 @@ class _SearchBannerWidgetState extends BaseStatefulWidgetState<SearchBannerWidge
 }
 
 class _BannerCard extends StatelessWidget {
-  const _BannerCard({required this.group, required this.iconAsset, required this.onTap});
+  const _BannerCard({
+    required this.group,
+    required this.iconAsset,
+    required this.onTap,
+  });
 
   final InterestConfigCategories group;
   final String iconAsset;
@@ -97,7 +103,10 @@ class _BannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final chips = (group.children ?? []).map((c) => c.title ?? '').where((t) => t.isNotEmpty).toList();
+    final chips = (group.children ?? [])
+        .map((c) => c.title ?? '')
+        .where((t) => t.isNotEmpty)
+        .toList();
 
     return GestureDetector(
       onTap: onTap,
@@ -117,31 +126,34 @@ class _BannerCard extends StatelessWidget {
               children: [
                 Padding(
                   padding: EdgeInsets.only(right: 50.w),
-                  child: Text(
-                    group.title ?? '',
+                  child: CommonText(
+                    titleText: group.title ?? '',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                    textStyle: TextStyle(
                       fontWeight: FontWeight.w700,
-                      fontSize: 18.sp,
+                      fontSize: 20.sp,
                       color: Colors.white,
                     ),
                   ),
                 ),
                 SizedBox(height: 12.h),
-              
+
                 _OverflowChipRow(chips: chips),
                 SizedBox(height: 12.h),
-                  Spacer(),
+                Spacer(),
                 Row(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      'search_banner_action'.tr,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 15.sp,
-                        color: Colors.white,
+                    Flexible(
+                      child: CommonText(
+                        titleText: 'search_banner_action'.tr,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textStyle: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          fontSize: 16.sp,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                     SizedBox(width: 4.w),
@@ -154,7 +166,12 @@ class _BannerCard extends StatelessWidget {
           Positioned(
             right: 12.w,
             top: -25.h,
-            child: BadgeIconWidget(foregroundIconPath: iconAsset,width: 60.w,height: 60.h,)
+            child: BadgeIconWidget(
+              foregroundIconPath: iconAsset,
+              width: 60.sp,
+              height: 60.sp,
+              foregroundIconSize: Size(20.w, 20.h),
+            ),
           ),
         ],
       ),
@@ -171,12 +188,18 @@ class _OverflowChipRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final spacing = 8.w;
     final chipStyle = TextStyle(
-      fontSize: 12.sp,
-      fontWeight: FontWeight.w500,
+      fontSize: 13.sp,
+      fontWeight: FontWeight.w700,
       color: Colors.white,
     );
     final horizontalPadding = 10.w * 2;
     final textScaler = MediaQuery.textScalerOf(context);
+    // Text() merges its style over the ambient DefaultTextStyle (which carries
+    // the app's branded font), so measurement must merge the same way or it
+    // silently measures a narrower fallback font and under-counts chip width.
+    final resolvedChipStyle = DefaultTextStyle.of(
+      context,
+    ).style.merge(chipStyle);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -187,11 +210,13 @@ class _OverflowChipRow extends StatelessWidget {
         bool overflow = false;
 
         final ellipsisChipWidth =
-            _textWidth('...', chipStyle, textScaler) + horizontalPadding;
+            _textWidth('...', resolvedChipStyle, textScaler) +
+            horizontalPadding;
 
         for (int i = 0; i < chips.length; i++) {
           final chipWidth =
-              _textWidth(chips[i], chipStyle, textScaler) + horizontalPadding;
+              _textWidth(chips[i], resolvedChipStyle, textScaler) +
+              horizontalPadding;
           final gap = visibleChips.isNotEmpty ? spacing : 0;
           final isLast = i == chips.length - 1;
 
@@ -242,7 +267,7 @@ class _OverflowChipRow extends StatelessWidget {
         color: Colors.white.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(100),
       ),
-      child: Text(label, style: style),
+      child: CommonText(titleText: label, textStyle: style),
     );
   }
 }
