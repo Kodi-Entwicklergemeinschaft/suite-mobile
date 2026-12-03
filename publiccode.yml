@@ -40,7 +40,7 @@ description:
       (Hive/SecureStorage), wiederverwendbare Widgets.
 
       **Merkmale:** konfigurationsgesteuertes dynamisches Routing auf Basis des im Backend
-      hinterlegten Funktionsumfangs, Offline-Modus (Hive), Firebase Cloud Messaging,
+      hinterlegten Funktionsumfangs, Offline-Modus (Hive),
       Mehrsprachigkeit (DE/EN), keine im Code hinterlegten Secrets.
 
       Die Software ist unter der EUPL-1.2 lizenziert, folgt dem Metadatenstandard
@@ -61,7 +61,7 @@ description:
       - Points of Interest — Kartenansicht mit Suche, Clustering und Filtern
       - Abfallkalender mit Erinnerungen (offline nutzbar)
       - Mängelmelder — Schadensmeldungen mit Fotos direkt an die Kommune
-      - Push-Benachrichtigungen (Firebase Cloud Messaging und lokal)
+      - Push-Benachrichtigungen (vorbereitet, Push-Dienst nicht enthalten)
       - Mehrsprachigkeit (DE/EN)
       - Offline-Modus (Hive)
       - White-Label-Branding und Theming je Kommune
@@ -91,7 +91,7 @@ description:
       white-label), localisation, preference manager (Hive/secure storage), reusable widgets.
 
       **Characteristics:** config-driven dynamic routing from the backend feature set, offline
-      mode (Hive), Firebase Cloud Messaging, multi-language (DE/EN), no hardcoded secrets.
+      mode (Hive), multi-language (DE/EN), no hardcoded secrets.
 
       The software is licensed under the EUPL-1.2, follows the publiccode.yml metadata standard
       and is discoverable through the openCode software directory so that other administrations
@@ -111,7 +111,7 @@ description:
       - Points of interest — map discovery, clustering, filters
       - Waste calendar with reminders (works offline)
       - Defect reporter — photo-based issue reports to the municipality
-      - Push notifications (Firebase Cloud Messaging + local)
+      - Push notifications (prepared, no push service included)
       - Multi-language (DE/EN)
       - Offline mode (Hive)
       - White-label branding & theming per municipality
