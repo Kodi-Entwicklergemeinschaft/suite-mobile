@@ -9,6 +9,7 @@ class DateBadge extends StatelessWidget {
   final Color dateTextColor;
   final Color monthTextColor;
   final double? width;
+  final double? height;
   final double? borderRadius;
 
   const DateBadge({
@@ -19,6 +20,7 @@ class DateBadge extends StatelessWidget {
     this.dateTextColor = Colors.white,
     this.monthTextColor = const Color(0xFFC1CAD5),
     this.width = 44,
+    this.height,
     this.borderRadius = 8,
   });
 
@@ -27,7 +29,7 @@ class DateBadge extends StatelessWidget {
     if (date.isEmpty || month.isEmpty) return SizedBox.shrink();
     return Container(
       width: (width ?? 44).w,
-      padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 6.w),
+      height: height ?? 53.h,
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular((borderRadius ?? 8).r),
@@ -40,15 +42,13 @@ class DateBadge extends StatelessWidget {
             textStyle: TextStyle(
               color: dateTextColor,
               fontWeight: FontWeight.bold,
-              fontSize: 19.sp,
-              height: 1,
+              fontSize: 18.86.sp,
             ),
             textAlign: TextAlign.center,
           ),
-          SizedBox(height: 8.h),
-          Text(
-            month,
-            style: TextStyle(color: monthTextColor, fontSize: 12.sp, height: 1),
+          CommonText(
+            titleText: month,
+            textStyle: TextStyle(color: monthTextColor, fontSize: 11.53.sp),
             textAlign: TextAlign.center,
           ),
         ],

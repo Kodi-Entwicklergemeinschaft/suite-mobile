@@ -8,7 +8,9 @@ import 'package:common_components/src/image_upload/model/request/image_delete_re
 import 'package:common_components/src/image_upload/model/response/image_upload_response_model.dart';
 
 final imageUploadRepoImplProvider = Provider<ImageUploadRepo>(
-  (ref) => ImageUploadRepoImpl(imageUploadService: ref.read(imageUploadServiceProvider)),
+  (ref) => ImageUploadRepoImpl(
+    imageUploadService: ref.read(imageUploadServiceProvider),
+  ),
 );
 
 class ImageUploadRepoImpl implements ImageUploadRepo {
@@ -17,13 +19,17 @@ class ImageUploadRepoImpl implements ImageUploadRepo {
   ImageUploadRepoImpl({required this.imageUploadService});
 
   @override
-  Future<Either<Exception, ImageUploadResponseModel>> uploadImage(ImageUploadRequestModel params) async {
+  Future<Either<Exception, ImageUploadResponseModel>> uploadImage(
+    ImageUploadRequestModel params,
+  ) async {
     final res = await imageUploadService.uploadImage(params);
     return res.fold((l) => Left(l), (r) => Right(r));
   }
 
   @override
-  Future<Either<Exception, void>> deleteImage(ImageDeleteRequestModel params) async {
+  Future<Either<Exception, void>> deleteImage(
+    ImageDeleteRequestModel params,
+  ) async {
     return imageUploadService.deleteImage(params);
   }
 }

@@ -6,8 +6,11 @@ class CommonArrowBackTitleWidget extends StatelessWidget {
   final String title;
   final VoidCallback? onBackPressed;
 
-  const CommonArrowBackTitleWidget(
-      {super.key, required this.title, this.onBackPressed});
+  const CommonArrowBackTitleWidget({
+    super.key,
+    required this.title,
+    this.onBackPressed,
+  });
 
   @override
   Widget build(BuildContext context) {

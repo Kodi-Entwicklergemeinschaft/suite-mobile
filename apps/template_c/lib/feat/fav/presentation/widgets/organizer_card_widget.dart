@@ -34,92 +34,92 @@ class OrganizerCardWidget extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-      width: 199.w,
-      padding: EdgeInsets.fromLTRB(12.w, 24.h, 12.w, 16.h),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: dividerColor, width: 1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 54,
-            offset: Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Logo circle
-          _OrganizerCardLogo(
-            name: name,
-            logoUrl: logoUrl,
-            dividerColor: dividerColor,
-            chipBg: chipBg,
-          ),
-          SizedBox(height: 20.h),
-          // Name + Category
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CommonText(
-                titleText: name,
-                textStyle: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14.sp,
-                  height: 1.2,
-                  letterSpacing: 14 * 0.02,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (category != null && category!.isNotEmpty) ...[
-                SizedBox(height: 4.h),
+        width: 199.w,
+        padding: EdgeInsets.fromLTRB(12.w, 24.h, 12.w, 16.h),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(20.r),
+          border: Border.all(color: dividerColor, width: 1),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x14000000),
+              blurRadius: 54,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Logo circle
+            _OrganizerCardLogo(
+              name: name,
+              logoUrl: logoUrl,
+              dividerColor: dividerColor,
+              chipBg: chipBg,
+            ),
+            SizedBox(height: 20.h),
+            // Name + Category
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
                 CommonText(
-                  titleText: category!,
+                  titleText: name,
                   textStyle: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.sp,
                     height: 1.2,
-                    letterSpacing: 12 * 0.02,
-                    color: const Color(0xFFBABCC5),
+                    letterSpacing: 14 * 0.02,
                   ),
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
+                if (category != null && category!.isNotEmpty) ...[
+                  SizedBox(height: 4.h),
+                  CommonText(
+                    titleText: category!,
+                    textStyle: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 12.sp,
+                      height: 1.2,
+                      letterSpacing: 12 * 0.02,
+                      color: const Color(0xFFBABCC5),
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ],
-            ],
-          ),
-          SizedBox(height: 20.h),
-          // Toggle + Label
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CupertinoSwitch(
-                value: isSubscribed,
-                onChanged: (_) => onSubscribeTap?.call(),
-                activeTrackColor: Theme.of(context).colorScheme.primary,
-              ),
-              SizedBox(height: 8.h),
-              CommonText(
-                titleText: isSubscribed
-                    ? 'organizer_subscribed'.tr
-                    : 'listing_detail_organizer_subscribe'.tr,
-                textStyle: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14.sp,
-                  height: 1.0,
-                  letterSpacing: 14 * 0.02,
+            ),
+            SizedBox(height: 20.h),
+            // Toggle + Label
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CupertinoSwitch(
+                  value: isSubscribed,
+                  onChanged: (_) => onSubscribeTap?.call(),
+                  activeTrackColor: Theme.of(context).colorScheme.primary,
                 ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ],
-      ),
+                SizedBox(height: 8.h),
+                CommonText(
+                  titleText: isSubscribed
+                      ? 'organizer_subscribed'.tr
+                      : 'listing_detail_organizer_subscribe'.tr,
+                  textStyle: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.sp,
+                    height: 1.0,
+                    letterSpacing: 14 * 0.02,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

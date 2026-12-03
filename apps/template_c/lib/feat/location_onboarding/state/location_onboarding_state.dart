@@ -7,6 +7,7 @@ class LocationOnboardingState {
   final StateConstant stateConstant;
   final String? errorMessage;
   final bool isSubmitting;
+  final bool isFetchingCurrentLocation;
 
   static const Object _unset = Object();
 
@@ -16,6 +17,7 @@ class LocationOnboardingState {
     required this.stateConstant,
     required this.errorMessage,
     this.isSubmitting = false,
+    this.isFetchingCurrentLocation = false,
   });
 
   LocationOnboardingState copyWith({
@@ -24,6 +26,7 @@ class LocationOnboardingState {
     StateConstant? stateConstant,
     String? errorMessage,
     bool? isSubmitting,
+    bool? isFetchingCurrentLocation,
     bool clearError = false,
   }) {
     return LocationOnboardingState(
@@ -34,7 +37,8 @@ class LocationOnboardingState {
       stateConstant: stateConstant ?? this.stateConstant,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       isSubmitting: isSubmitting ?? this.isSubmitting,
+      isFetchingCurrentLocation:
+          isFetchingCurrentLocation ?? this.isFetchingCurrentLocation,
     );
   }
 }
-

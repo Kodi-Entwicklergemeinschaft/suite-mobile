@@ -9,12 +9,16 @@ AppPreferenceManager get _preferenceManager => _preferenceManagerInstance;
 ///
 /// Must be called once during app startup (before runApp or in splash).
 /// SecurePreferences handles iOS keychain cleanup on reinstall automatically.
-Future<void> initPreferences() async {
+/// Returns the initialized [PreferenceManager] for callers that need to use
+/// it before a [ProviderScope] exists (e.g. resolving locale in `main()`).
+Future<PreferenceManager> initPreferences() async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
   _preferenceManagerInstance = AppPreferenceManager(prefs);
 
   // Initialize secure storage with first-launch cleanup for iOS
   await SecurePreferences.init(sharedPreferences: prefs);
+
+  return _preferenceManagerInstance;
 }
 
 final preferenceManagerProvider = Provider((ref) {

@@ -33,7 +33,9 @@ class CarouselIndicatorWidget extends StatelessWidget {
                 borderRadius: BorderRadius.circular(4.r),
                 color: isActive
                     ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                    : Theme.of(
+                        context,
+                      ).colorScheme.outline.withValues(alpha: 0.3),
               ),
             );
           }),

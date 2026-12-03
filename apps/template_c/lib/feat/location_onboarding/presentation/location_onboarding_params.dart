@@ -1,8 +1,9 @@
 import 'package:flutter/cupertino.dart';
 
+/// Params for the intro-journey location screen only. The regular
+/// "select location" flow uses `LocationSelectionParams`.
 class LocationOnboardingParams {
   bool isSkip;
   void Function(BuildContext context) onConfirm;
-  bool isSearchFilter;
-  LocationOnboardingParams({required this.isSkip, required this.onConfirm, this.isSearchFilter = false});
+  LocationOnboardingParams({required this.isSkip, required this.onConfirm});
 }

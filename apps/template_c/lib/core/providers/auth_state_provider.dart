@@ -3,7 +3,9 @@ import 'package:preference_manager/shared_pref.dart';
 import 'package:template_c/core/constant/storage_keys.dart';
 
 /// Single source of truth for auth state - watch this to get login status
-final authStateProvider = NotifierProvider<AuthStateNotifier, bool>(() => AuthStateNotifier());
+final authStateProvider = NotifierProvider<AuthStateNotifier, bool>(
+  () => AuthStateNotifier(),
+);
 
 /// Notifier for auth state
 class AuthStateNotifier extends Notifier<bool> {

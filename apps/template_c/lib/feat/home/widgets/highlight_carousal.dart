@@ -7,10 +7,7 @@ import '../../../core/widgets/carousal_widget.dart';
 class HighlightCarousel extends StatefulWidget {
   final List<ListingItemCard> items;
 
-  const HighlightCarousel({
-    super.key,
-    required this.items,
-  });
+  const HighlightCarousel({super.key, required this.items});
 
   @override
   State<HighlightCarousel> createState() => _HighlightCarouselState();
@@ -22,7 +19,7 @@ class _HighlightCarouselState extends State<HighlightCarousel> {
   @override
   void initState() {
     super.initState();
-    _controller = PageController(viewportFraction: 0.85);
+    _controller = PageController(viewportFraction: 0.8);
   }
 
   @override
@@ -33,19 +30,24 @@ class _HighlightCarouselState extends State<HighlightCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          height: 400.h,
-          child: CarouselWidget(items: widget.items, controller: _controller),
-        ),
-        SizedBox(height: 12.h),
-        CarouselIndicatorWidget(
-          itemCount: widget.items.length,
-          controller: _controller,
-        ),
-      ],
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 12.h),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 400.h,
+            child: CarouselWidget(items: widget.items, controller: _controller),
+          ),
+          if (widget.items.length > 1) ...[
+            SizedBox(height: 24.h),
+            CarouselIndicatorWidget(
+              itemCount: widget.items.length,
+              controller: _controller,
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

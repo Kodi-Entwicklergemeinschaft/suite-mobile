@@ -19,7 +19,7 @@ class CarouselWidget extends StatelessWidget {
       itemCount: items.length,
       itemBuilder: (context, index) {
         return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 5.w),
+          padding: EdgeInsets.symmetric(horizontal: 6.w),
           child: items[index],
         );
       },

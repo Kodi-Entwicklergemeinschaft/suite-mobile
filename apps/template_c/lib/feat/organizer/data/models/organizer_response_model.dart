@@ -27,8 +27,9 @@ class OrganizerResponseModel extends BaseModel<OrganizerResponseModel> {
           ?.map((e) => OrganizerModel().fromJson(e as Map<String, dynamic>))
           .toList(),
       meta: dataMap['meta'] != null
-          ? OrganizerMetaModel()
-              .fromJson(dataMap['meta'] as Map<String, dynamic>)
+          ? OrganizerMetaModel().fromJson(
+              dataMap['meta'] as Map<String, dynamic>,
+            )
           : null,
       success: json['success'] as bool?,
       message: json['message'] as String?,
@@ -38,12 +39,12 @@ class OrganizerResponseModel extends BaseModel<OrganizerResponseModel> {
 
   @override
   Map<String, dynamic> toJson() => {
-        'items': items?.map((e) => e.toJson()).toList(),
-        'meta': meta?.toJson(),
-        'success': success,
-        'message': message,
-        'subCount': subCount,
-      };
+    'items': items?.map((e) => e.toJson()).toList(),
+    'meta': meta?.toJson(),
+    'success': success,
+    'message': message,
+    'subCount': subCount,
+  };
 }
 
 class OrganizerMetaModel extends BaseModel<OrganizerMetaModel> {
@@ -77,11 +78,11 @@ class OrganizerMetaModel extends BaseModel<OrganizerMetaModel> {
 
   @override
   Map<String, dynamic> toJson() => {
-        'page': page,
-        'limit': limit,
-        'total': total,
-        'totalPages': totalPages,
-        'hasNextPage': hasNextPage,
-        'hasPreviousPage': hasPreviousPage,
-      };
+    'page': page,
+    'limit': limit,
+    'total': total,
+    'totalPages': totalPages,
+    'hasNextPage': hasNextPage,
+    'hasPreviousPage': hasPreviousPage,
+  };
 }

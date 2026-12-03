@@ -25,34 +25,41 @@ class CommonMenuRow extends StatelessWidget {
     this.onTap,
     this.trailing,
     this.color,
-    this.iconWidget
+    this.iconWidget,
   });
 
   @override
   Widget build(BuildContext context) {
     final textColor = color ?? AppTextColors.of(context).normal;
 
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Row(
-        children: [
-          iconWidget ??
-            Icon(icon, size: 24.sp, color: textColor),
-          SizedBox(width: 18.w),
-          Expanded(
-            child: CommonText(
-              titleText: label,
-              textStyle: TextStyle(
-                fontSize: 17.sp,
-                fontWeight: FontWeight.w400,
-                color: textColor,
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Row(
+          children: [
+            ExcludeSemantics(
+              child: iconWidget ?? Icon(icon, size: 24.sp, color: textColor),
+            ),
+            SizedBox(width: 18.w),
+            Expanded(
+              child: CommonText(
+                titleText: label,
+                textStyle: TextStyle(
+                  fontSize: 17.sp,
+                  fontWeight: FontWeight.w400,
+                  color: textColor,
+                ),
               ),
             ),
-          ),
-          trailing ??
-              Icon(Icons.chevron_right, size: 20.sp, color: textColor),
-        ],
+            ExcludeSemantics(
+              child: trailing ??
+                  Icon(Icons.chevron_right, size: 20.sp, color: textColor),
+            ),
+          ],
+        ),
       ),
     );
   }

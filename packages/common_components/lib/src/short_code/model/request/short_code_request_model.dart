@@ -5,20 +5,16 @@ class ShortCodeRequestModel implements BaseModel<ShortCodeRequestModel> {
   Metadata? metadata;
   int? ttlSeconds;
 
-  ShortCodeRequestModel({
-    this.deviceInfo,
-    this.metadata,
-    this.ttlSeconds,
-  });
+  ShortCodeRequestModel({this.deviceInfo, this.metadata, this.ttlSeconds});
 
   @override
   ShortCodeRequestModel fromJson(Map<String, dynamic> json) {
     return ShortCodeRequestModel(
-      deviceInfo: json['deviceInfo'] != null 
-          ? DeviceInfo().fromJson(json['deviceInfo']) 
+      deviceInfo: json['deviceInfo'] != null
+          ? DeviceInfo().fromJson(json['deviceInfo'])
           : null,
-      metadata: json['metadata'] != null 
-          ? Metadata().fromJson(json['metadata']) 
+      metadata: json['metadata'] != null
+          ? Metadata().fromJson(json['metadata'])
           : null,
       ttlSeconds: json['ttlSeconds'],
     );
@@ -42,18 +38,12 @@ class DeviceInfo implements BaseModel<DeviceInfo> {
 
   @override
   DeviceInfo fromJson(Map<String, dynamic> json) {
-    return DeviceInfo(
-      userAgent: json['userAgent'],
-      platform: json['platform'],
-    );
+    return DeviceInfo(userAgent: json['userAgent'], platform: json['platform']);
   }
 
   @override
   Map<String, dynamic> toJson() {
-    return {
-      'userAgent': userAgent,
-      'platform': platform,
-    };
+    return {'userAgent': userAgent, 'platform': platform};
   }
 }
 
@@ -65,17 +55,11 @@ class Metadata implements BaseModel<Metadata> {
 
   @override
   Metadata fromJson(Map<String, dynamic> json) {
-    return Metadata(
-      purpose: json['purpose'],
-      appVersion: json['appVersion'],
-    );
+    return Metadata(purpose: json['purpose'], appVersion: json['appVersion']);
   }
 
   @override
   Map<String, dynamic> toJson() {
-    return {
-      'purpose': purpose,
-      'appVersion': appVersion,
-    };
+    return {'purpose': purpose, 'appVersion': appVersion};
   }
 }

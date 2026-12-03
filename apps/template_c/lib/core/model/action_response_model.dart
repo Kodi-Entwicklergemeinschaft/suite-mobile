@@ -9,12 +9,24 @@ class ActionResponseModel implements BaseModel {
   String? variant;
   String? serviceImage;
 
+  /// Secondary links a listing card shows next to its main tap action, keyed
+  /// by purpose (`poi`, `participation`). Each entry is itself an action and
+  /// runs through the same handler; entries never nest their own `more`.
+  Map<String, ActionResponseModel>? more;
+
+  /// Backend switch for listing cards whose own tap must do nothing
+  /// (construction sites, citizen participation). Only the [more] links stay
+  /// tappable. Missing means tappable.
+  bool? isNotTappable;
+
   ActionResponseModel({
     this.type,
     this.target,
     this.config,
     this.variant,
     this.serviceImage,
+    this.more,
+    this.isNotTappable,
   });
 
   @override
@@ -27,7 +39,20 @@ class ActionResponseModel implements BaseModel {
           : null,
       variant: json['variant'],
       serviceImage: json['serviceImage'] ?? json['image'],
+      more: _parseMore(json['more']),
+      isNotTappable: json['isNotTappable'] as bool?,
     );
+  }
+
+  static Map<String, ActionResponseModel>? _parseMore(dynamic raw) {
+    if (raw is! Map) return null;
+    final result = <String, ActionResponseModel>{};
+    raw.forEach((key, value) {
+      if (key is String && value is Map<String, dynamic>) {
+        result[key] = ActionResponseModel().fromJson(value);
+      }
+    });
+    return result.isEmpty ? null : result;
   }
 
   @override
@@ -38,8 +63,17 @@ class ActionResponseModel implements BaseModel {
       'config': config?.toJson(),
       'variant': variant,
       'serviceImage': serviceImage,
+      if (more != null) 'more': more!.map((k, v) => MapEntry(k, v.toJson())),
+      if (isNotTappable != null) 'isNotTappable': isNotTappable,
     };
   }
+}
+
+extension ActionResponseModelX on ActionResponseModel {
+  /// Old-shape citizen participation: the webview is the main action instead
+  /// of a `more.participation` link. See `ListingModelNavigation.moreActions`.
+  bool get isLegacyParticipation =>
+      type == 'url_webview' && config?.url?.isNotEmpty == true;
 }
 
 class ConfigResponseModel implements BaseModel {

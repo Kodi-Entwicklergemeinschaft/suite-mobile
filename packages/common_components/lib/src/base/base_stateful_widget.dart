@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../analytics/analytics_event.dart';
 import '../analytics/analytics_provider.dart';
 import '../analytics/analytics_service.dart';
 
@@ -30,8 +31,8 @@ abstract class BaseStatefulWidgetState<T extends BaseStatefulWidget>
   }
 
   /// Sends a named event to the analytics service.
-  void trackEvent(String eventName, {Map<String, dynamic>? params}) {
-    _analytics.logEvent(eventName, params: params);
+  void trackEvent(AnalyticsEvent event) {
+    _analytics.logEvent(event);
   }
 
   @override

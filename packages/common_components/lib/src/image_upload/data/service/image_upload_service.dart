@@ -15,9 +15,13 @@ class ImageUploadService {
   ApiHelper apiHelper;
   ImageUploadService({required this.apiHelper});
 
-  Future<Either<Exception, ImageUploadResponseModel>> uploadImage(ImageUploadRequestModel params) async {
+  Future<Either<Exception, ImageUploadResponseModel>> uploadImage(
+    ImageUploadRequestModel params,
+  ) async {
     final path = params.filePath!;
-    final filename = path.contains(RegExp(r'[/\\]')) ? path.split(RegExp(r'[/\\]')).last : path;
+    final filename = path.contains(RegExp(r'[/\\]'))
+        ? path.split(RegExp(r'[/\\]')).last
+        : path;
     final formData = FormData.fromMap({
       'file': await MultipartFile.fromFile(path, filename: filename),
       'entityType': params.entityType ?? '',
@@ -31,7 +35,9 @@ class ImageUploadService {
     return response.fold((l) => Left(l), (r) => Right(r));
   }
 
-  Future<Either<Exception, void>> deleteImage(ImageDeleteRequestModel params) async {
+  Future<Either<Exception, void>> deleteImage(
+    ImageDeleteRequestModel params,
+  ) async {
     final response = await apiHelper.deleteRequest<ImageUploadResponseModel>(
       path: CommonApiEndpoints.imageDelete,
       create: () => ImageUploadResponseModel(),

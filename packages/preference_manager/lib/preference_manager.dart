@@ -35,6 +35,9 @@ abstract class PreferenceManager {
   /// in case of any error it will return default value (i.e. false)
   bool getBool(String key, {bool defaultValue = false});
 
+  /// Whether a value is stored under [key].
+  bool containsKey(String key);
+
   /// Clears all stored preferences
   Future<bool> clear();
 }

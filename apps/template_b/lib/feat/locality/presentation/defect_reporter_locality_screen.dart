@@ -12,7 +12,7 @@ class DefectReporterLocalityScreen extends LocalitySelectionScreen {
   String get screenName => AppRouteConstants.locationSelectionDefectReport.name;
 
   @override
-  String get serviceSlug => 'defect-reporter';
+  String get defaultServiceSlug => 'defect-reporter';
 
   @override
   void onConfirmed(

@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:locale/locale.dart';
 import 'app_image.dart';
 
 /// A custom SliverPersistentHeaderDelegate for animated search bar with background image.
@@ -86,8 +87,9 @@ class SliverSearchAppBarDelegate extends SliverPersistentHeaderDelegate {
           color: Theme.of(context).scaffoldBackgroundColor,
           border: Border(
             bottom: BorderSide(
-              color:
-                  Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
+              color: Theme.of(
+                context,
+              ).colorScheme.outline.withValues(alpha: 0.2),
               width: 0.5,
             ),
           ),
@@ -119,10 +121,9 @@ class SliverSearchAppBarDelegate extends SliverPersistentHeaderDelegate {
                               end: Alignment.bottomCenter,
                               colors: [
                                 Theme.of(context).colorScheme.primary,
-                                Theme.of(context)
-                                    .colorScheme
-                                    .primary
-                                    .withValues(alpha: 0.8),
+                                Theme.of(
+                                  context,
+                                ).colorScheme.primary.withValues(alpha: 0.8),
                               ],
                             ),
                           ),
@@ -140,14 +141,12 @@ class SliverSearchAppBarDelegate extends SliverPersistentHeaderDelegate {
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              Theme.of(context)
-                                  .colorScheme
-                                  .scrim
-                                  .withValues(alpha: 0.5),
-                              Theme.of(context)
-                                  .colorScheme
-                                  .scrim
-                                  .withValues(alpha: 0.1)
+                              Theme.of(
+                                context,
+                              ).colorScheme.scrim.withValues(alpha: 0.5),
+                              Theme.of(
+                                context,
+                              ).colorScheme.scrim.withValues(alpha: 0.1),
                             ],
                           ),
                         ),
@@ -166,10 +165,9 @@ class SliverSearchAppBarDelegate extends SliverPersistentHeaderDelegate {
                       end: Alignment.bottomCenter,
                       colors: [
                         Theme.of(context).colorScheme.primary,
-                        Theme.of(context)
-                            .colorScheme
-                            .primary
-                            .withValues(alpha: 0.8),
+                        Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.8),
                       ],
                     ),
                   ),
@@ -181,10 +179,12 @@ class SliverSearchAppBarDelegate extends SliverPersistentHeaderDelegate {
               PositionedDirectional(
                 start: 16,
                 top: statusBarHeight + 16,
-                child: GestureDetector(
-                  onTap: onMenuPressed,
-                  child: Icon(
-                    Icons.menu,
+                child: Semantics(
+                  button: true,
+                  label: 'menu_label'.tr,
+                  child: GestureDetector(
+                    onTap: onMenuPressed,
+                    child: ExcludeSemantics(child: Icon(Icons.menu)),
                   ),
                 ),
               ),

@@ -7,6 +7,7 @@ import 'common_text.dart';
 
 class ListingCard extends StatelessWidget {
   final String? imageUrl;
+  final String? fallbackImageUrl;
   final double? distance;
   final String name;
   final String? address;
@@ -23,6 +24,7 @@ class ListingCard extends StatelessWidget {
   const ListingCard({
     super.key,
     this.imageUrl,
+    this.fallbackImageUrl,
     this.distance,
     required this.name,
     this.address,
@@ -61,8 +63,13 @@ class ListingCard extends StatelessWidget {
   }
 
   Widget _buildImage(BuildContext context, ThemeData theme) {
-    final baseColor = theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.7);
-    final highlightColor = theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.9);
+    final baseColor = theme.colorScheme.surfaceContainerHighest.withValues(
+      alpha: 0.7,
+    );
+    final highlightColor = theme.colorScheme.surfaceContainerHighest.withValues(
+      alpha: 0.9,
+    );
+    final dpr = MediaQuery.devicePixelRatioOf(context);
     return ClipRRect(
       borderRadius: BorderRadius.circular(10.r),
       child: CommonImage(
@@ -71,6 +78,17 @@ class ListingCard extends StatelessWidget {
         fit: BoxFit.cover,
         height: 120.h,
         width: 160.w,
+        errorWidget:
+            fallbackImageUrl?.isNotEmpty == true && fallbackImageUrl != imageUrl
+                ? (context, error, stack) => CommonImage(
+                      imagePath: fallbackImageUrl!,
+                      label: imageLabel ?? 'listing_image_label',
+                      fit: BoxFit.cover,
+                      height: 120.h,
+                      width: 160.w,
+                    )
+                : null,
+        cacheWidth: (160.w * dpr).round(),
         loadingWidget: CommonShimmer(
           baseColor: baseColor,
           highlightColor: highlightColor,
@@ -85,6 +103,10 @@ class ListingCard extends StatelessWidget {
   }
 
   Widget _buildDetails(BuildContext context, ThemeData theme) {
+    final isDark = theme.brightness == Brightness.dark;
+    final badgeBgColor = headerColor ?? Colors.white;
+    final badgeTextColor = headerColor != null ? Colors.white : Colors.black;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -94,13 +116,13 @@ class ListingCard extends StatelessWidget {
             margin: EdgeInsets.only(bottom: 5.h),
             padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
             decoration: BoxDecoration(
-              color: headerColor ?? theme.colorScheme.primary,
+              color: badgeBgColor,
               borderRadius: BorderRadius.circular(10.r),
             ),
             child: CommonText(
-              titleText: '${(distance! / 1000).toStringAsFixed(2)} km',
+              titleText: _formatDistanceKm(distance!),
               textStyle: TextStyle(
-                color: Colors.white,
+                color: badgeTextColor,
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w600,
               ),
@@ -108,42 +130,48 @@ class ListingCard extends StatelessWidget {
           ),
 
         // Title + Heart icon
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: HighlightText(
-                source: name,
-                query: searchedString,
-                highlightColor: theme.colorScheme.secondary,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w900,
-                  color: theme.textTheme.bodySmall?.color,
-                ),
-              ),
-            ),
-            if (showFavourite)
-              GestureDetector(
-                onTap: onTapFavourite,
-                behavior: HitTestBehavior.opaque,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(10.w, 8.h, 8.w, 8.h),
-                  child: CommonIcon(
-                    icon: isFavourite ? Icons.favorite : Icons.favorite_border,
-                    size: 22.r,
-                    color: isFavourite ? Colors.red : theme.colorScheme.onSurfaceVariant,
-                    label: 'favourite_icon_label',
+        Padding(
+          padding: EdgeInsets.only(top: 2.h),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: HighlightText(
+                  source: name,
+                  query: searchedString,
+                  highlightColor: theme.colorScheme.secondary,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w700,
+                    color: theme.textTheme.bodySmall?.color,
                   ),
                 ),
               ),
-          ],
+              if (showFavourite)
+                GestureDetector(
+                  onTap: onTapFavourite,
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(10.w, 8.h, 8.w, 8.h),
+                    child: CommonIcon(
+                      icon:
+                          isFavourite ? Icons.favorite : Icons.favorite_border,
+                      size: 22.r,
+                      color: isFavourite
+                          ? Colors.red
+                          : theme.colorScheme.onSurfaceVariant,
+                      label: 'favourite_icon_label',
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
 
-        SizedBox(height: 5.h),
+        SizedBox(height: 1.h),
 
         // Address
         if (address != null && address!.isNotEmpty)
@@ -194,7 +222,8 @@ class ListingCard extends StatelessWidget {
                   textStyle: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
-                    color: headerColor ?? theme.colorScheme.primary,
+                    color:
+                        headerColor ?? (isDark ? Colors.white : Colors.black),
                   ),
                 ),
               ),
@@ -202,5 +231,13 @@ class ListingCard extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  // Client wants a comma decimal separator always, regardless of app
+  // language — not the dot toStringAsFixed always produces.
+  String _formatDistanceKm(double distanceMeters) {
+    final km =
+        (distanceMeters / 1000).toStringAsFixed(2).replaceFirst('.', ',');
+    return '$km km';
   }
 }

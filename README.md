@@ -113,7 +113,7 @@ A civic information app focused on news, FAQs, a company/business directory, and
 | `dashboard.json` | Dashboard widget config |
 | `faq.json` | Frequently asked questions |
 | `legal.json` | Privacy, imprint, terms URLs |
-| `theme.json` | App theme overrides |
+| `theme.json` | App theme overrides, plus `clientSettings.favourites.enable` and `enableLanguageChange` feature switches |
 | `bottom_nav.json` | Bottom navigation config |
 
 ---
@@ -121,6 +121,8 @@ A civic information app focused on news, FAQs, a company/business directory, and
 ### Template C — `apps/template_c`
 
 A full listings and discovery app with event listings, map view, interest-based filtering, favourites, and an offline listing cache.
+
+Highlights: a rolling seven-day home view (today, tomorrow and the next five days) with expandable sections and a single-day screen, location selection with "use my current location", listing accessibility chips and extra links, organizer details, a config-driven profile page, and a language picker (English and German).
 
 | Property | Value |
 |---|---|
@@ -140,7 +142,7 @@ A full listings and discovery app with event listings, map view, interest-based 
 | `interests.json` | Interest/tag options for filtering |
 | `services.json` | Services list |
 | `faq.json` | FAQ entries |
-| `legal.json` | Privacy, imprint, terms URLs |
+| `legal.json` | Privacy, imprint, terms and accessibility URLs |
 | `profile.json` | User profile seed data |
 | `theme.json` | App theme overrides |
 | `bottom_nav.json` | Bottom navigation config |
@@ -216,7 +218,7 @@ Shared widget library:
 
 | Tool | Version | Notes |
 |---|---|---|
-| Flutter | `3.38.10` | Pinned via FVM — see `.fvmrc` |
+| Flutter | `3.47.7` | Pinned via FVM — see `.fvmrc` |
 | Dart | `^3.10.0-290.4.beta` | Comes with the pinned Flutter |
 | FVM | any | `dart pub global activate fvm` |
 | Melos | `^7.3.0` | Invoked via `fvm dart run melos` |
@@ -347,6 +349,8 @@ When `BASE_URL` contains `YOUR_BASE_URL` (the default), the app runs entirely fr
 - Quick filters (returns empty groups — no API call)
 - Notification preferences (returns empty prefs)
 - FCM token registration (no-op)
+- Template C: city languages (English + German), language preference updates (mock success), the config-driven profile page (no extra rows), location search (no results) and reverse geocoding for "use my current location" (returns a placeholder "Demo location")
+- Template C: the bundled listing files are a single page, so "load more" stops after the first page
 
 ---
 

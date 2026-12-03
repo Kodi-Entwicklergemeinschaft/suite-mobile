@@ -7,7 +7,8 @@ import 'package:locale/localizations.dart';
 import 'package:template_c/core/widgets/app_back_button.dart';
 import 'package:template_c/feat/organizer/controller/organizer_detail_controller.dart';
 
-class OrganizerDetailsAppbar extends BaseStatelessWidget implements PreferredSizeWidget {
+class OrganizerDetailsAppbar extends BaseStatelessWidget
+    implements PreferredSizeWidget {
   final String id;
 
   const OrganizerDetailsAppbar({super.key, required this.id});
@@ -37,26 +38,24 @@ class OrganizerDetailsAppbar extends BaseStatelessWidget implements PreferredSiz
         ),
       ),
       actions: [
-        GestureDetector(
-          onTap: () => shareEvent(
-            title: detail?.displayName ?? detail?.username ?? '',
-            address: detail?.address,
-            websiteUrl: detail?.website,
-            context: context,
-          ),
-          child: isDark
-              ? SvgPicture.asset(
-                  'assets/svg/listing_details_share_icon_dark.svg',
-                  width: 32.w,
-                  height: 32.h,
-                )
-              : SvgPicture.asset(
-                  'assets/svg/listing_details_share_icon_light.svg',
-                  width: 32.w,
-                  height: 32.h,
-                ),
-        ),
-        SizedBox(width: 18.w),
+        // GestureDetector(
+        //   onTap: () => shareEvent(
+        //     title: detail?.displayName ?? detail?.username ?? '',
+        //     context: context,
+        //   ),
+        //   child: isDark
+        //       ? SvgPicture.asset(
+        //           'assets/svg/listing_details_share_icon_dark.svg',
+        //           width: 32.w,
+        //           height: 32.h,
+        //         )
+        //       : SvgPicture.asset(
+        //           'assets/svg/listing_details_share_icon_light.svg',
+        //           width: 32.w,
+        //           height: 32.h,
+        //         ),
+        // ),
+        // SizedBox(width: 18.w),
       ],
       bottom: const PreferredSize(
         preferredSize: Size.fromHeight(1),

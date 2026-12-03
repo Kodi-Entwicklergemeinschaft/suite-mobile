@@ -12,7 +12,7 @@ class DigitalTownhallLocalityScreen extends LocalitySelectionScreen {
   String get screenName => AppRouteConstants.localitySelectionTownHall.name;
 
   @override
-  String get serviceSlug => 'digital-townhall';
+  String get defaultServiceSlug => 'digital-townhall';
 
   @override
   void onConfirmed(

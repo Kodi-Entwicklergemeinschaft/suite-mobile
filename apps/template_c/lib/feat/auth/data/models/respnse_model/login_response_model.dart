@@ -30,7 +30,9 @@ class UserModel extends BaseModel<UserModel> {
     return UserModel(
       id: json['id'] as String?,
       email: json['email'] as String?,
-      role: json['role'] != null ? UserRole.fromValue(json['role'] as String) : null,
+      role: json['role'] != null
+          ? UserRole.fromValue(json['role'] as String)
+          : null,
       onboarded: json['onboarded'] as bool?,
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
@@ -75,7 +77,7 @@ class UserModel extends BaseModel<UserModel> {
       longitude: longitude ?? this.longitude,
       radius: radius ?? this.radius,
       localityName: localityName ?? this.localityName,
-      username: username?? this.username,
+      username: username ?? this.username,
     );
   }
 }

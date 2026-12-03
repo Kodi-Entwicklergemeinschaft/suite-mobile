@@ -40,6 +40,8 @@ final Map<String, String> de = {
   'auth_signup_button': 'Konto erstellen',
   'auth_signup_success':
       'Konto erfolgreich erstellt. Eine Bestätigungs-E-Mail wurde gesendet.',
+  'auth_signup_info_content':
+      'Mit einem Konto kannst du deine Lieblingsveranstaltungen speichern, personalisierte Vorschläge erhalten und Erinnerungen bekommen, damit du nichts mehr verpasst.',
 
   // Validation Errors
   'error_field_required': 'Dieses Feld ist erforderlich',
@@ -52,6 +54,9 @@ final Map<String, String> de = {
       'Der Benutzername darf nur Kleinbuchstaben, Zahlen und Unterstriche enthalten.',
   'error_password_too_short': 'Passwort muss mindestens 8 Zeichen lang sein',
   'error_password_no_spaces': 'Passwort darf keine Leerzeichen enthalten',
+  'error_password_too_long': 'Passwort darf höchstens 50 Zeichen lang sein',
+  'error_password_too_weak':
+      'Passwort muss mindestens 8 Zeichen lang sein und mindestens einen Großbuchstaben, einen Kleinbuchstaben, eine Ziffer und ein Sonderzeichen enthalten',
   'error_passwords_dont_match': 'Passwörter stimmen nicht überein',
   'error_invalid_name':
       'Name darf nur Buchstaben, Leerzeichen, Bindestriche und Apostrophe enthalten',
@@ -84,6 +89,9 @@ final Map<String, String> de = {
   'location_onboarding_sub_text':
       'Für welches Gebiet sollen wir dir Vorschläge machen?',
   'select_location': 'Ort auswählen',
+  'location_selection_title': 'Ortsauswahl',
+  'location_onboarding_info_content':
+      'Wir verwenden deinen Standort, um dir relevante Veranstaltungen und Vorschläge in deiner Nähe anzuzeigen. Du kannst ihn jederzeit ändern.',
   'perimeter': 'Umkreis',
   'choose_your_location': 'Wähle deinen Ort aus',
   'search_location': 'Suchort',
@@ -92,6 +100,13 @@ final Map<String, String> de = {
   'swipe_to_start_quickly': 'Swipen um schnell zu Starten',
   'no_results': 'Keine Ergebnisse',
   'no_results_found': 'Kein Ergebnis gefunden',
+  'use_current_location': 'Aktuellen Standort verwenden',
+  'location_permission_denied':
+      'Standortberechtigung wurde verweigert. Bitte versuche es erneut.',
+  'location_service_disabled':
+      'Die Standortdienste sind deaktiviert. Bitte aktiviere sie, um deinen aktuellen Standort zu verwenden.',
+  'location_search_rate_limited':
+      'Zu viele Suchanfragen auf einmal. Bitte warte einen Moment und versuche es erneut.',
 
   // Profile sheet
   'profile': 'Profil',
@@ -100,13 +115,19 @@ final Map<String, String> de = {
   'organizer': 'Veranstalter',
   'interest': 'Interesse',
   'interests': 'Interessen',
+  'your_interests': 'Deine Interessen',
+  'interest_count_info_content':
+      '(0-999) So viele Termine gibt es aktuell in den Kategorien in deinem eingestellten Umkreis',
   'interests_saved_success': 'Ihre Interessen wurden gespeichert',
   'select_interest_first': 'Bitte wählen Sie mindestens ein Interesse aus',
+  'max_interest_selection_reached': 'Du kannst maximal 10 Interessen auswählen',
   'selected_filters': 'Ausgewählte Filter',
   'no_interest_available': 'Keine Interessen verfügbar',
   'something_went_wrong': 'Etwas ist schiefgelaufen',
-  'failed_to_load_config': 'Interessen konnten nicht geladen werden. Bitte versuchen Sie es erneut.',
-  'failed_to_load_config_selected_interest': 'Ausgewählte Interessen konnten nicht geladen werden. Bitte versuchen Sie es erneut.',
+  'failed_to_load_config':
+      'Interessen konnten nicht geladen werden. Bitte versuchen Sie es erneut.',
+  'failed_to_load_config_selected_interest':
+      'Ausgewählte Interessen konnten nicht geladen werden. Bitte versuchen Sie es erneut.',
   'retry': 'Erneut versuchen',
   'apply': 'Anwenden',
   'location_saved_successfully': 'Ihr Standort wurde gespeichert',
@@ -116,6 +137,7 @@ final Map<String, String> de = {
   'faq': 'Häufige Fragen',
   'privacy': 'Datenschutz',
   'share_app': 'App mit andern teilen',
+  'share_app_message': 'Schau dir {appName} an!',
   'legal': 'Rechtliches',
   'imprint': 'Impressum',
   'privacy_policy': 'Datenschutzerklärung',
@@ -152,6 +174,8 @@ final Map<String, String> de = {
   'information': 'Informationen',
   'login_security': 'Log-in & Sicherheit',
   'accessibility': 'Barrierefreiheit',
+  'accessibility_available': 'vorhanden',
+  'accessibility_not_available': 'nicht vorhanden',
   'dark_mode': 'Dunkler Modus',
   'delete_account': 'Account löschen',
 
@@ -186,7 +210,7 @@ final Map<String, String> de = {
   // Home tabs
   'home_tab_today': 'Heute',
   'home_tab_tomorrow': 'Morgen',
-  'home_tab_this_week': 'Diese Woche',
+  'home_tab_seven_days': 'Sieben Tage',
 
   // Home week day section titles
   'home_weekday_monday': 'Montag',
@@ -207,6 +231,26 @@ final Map<String, String> de = {
   'home_show_more': 'Mehr anzeigen',
   'home_show_less': 'Weniger anzeigen',
 
+  // Home split-section titles (interest-matched / "more events")
+  'home_today_events_interests': 'Heutige Events aus deinen Interessen',
+  'home_more_events_today': 'Weitere Events heute',
+  'home_tomorrow_events_interests': 'Morgige Events aus deinen Interessen',
+  'home_more_events_tomorrow': 'Weitere Events morgen',
+  'home_events_on_interests_prefix': 'Events am',
+  'home_events_on_interests_suffix': 'aus deinen Interessen',
+  'home_more_events_on': 'Weitere Events am',
+
+  // Custom Calendar split-section titles — no date baked in, since the
+  // date already appears in the section header's date label.
+  'home_events_from_interests': 'Events aus deinen Interessen',
+  'home_more_events': 'Weitere Events',
+
+  // Home split-section empty states
+  'home_no_interest_events_today':
+      'Zu deinen Interessen gibt es heute keine Events in deiner Nähe.',
+  'home_no_events_today':
+      'Heute wurden keine Events gefunden. Schau gern nach einem anderen Tag oder vergrößere den Umkreis.',
+
   // Highlight carousel
   'highlight_chip_label': 'Highlight',
 
@@ -214,17 +258,24 @@ final Map<String, String> de = {
   'listing_no_results': 'Keine Ergebnisse',
   'listing_no_data': 'Keine Daten verfügbar',
 
+  // Listing card
+  'listing_card_more_info': 'Mehr Infos',
+  'listing_card_to_map': 'Zur Karte',
+
   // Listing detail
   'listing_event': 'Veranstaltung',
   'listing_detail_map_title': 'Hier findet das Event statt',
+  'listing_detail_open_in_maps': 'In Karten öffnen',
   'listing_detail_organizer': 'Veranstalter:in',
   'listing_detail_organizer_subscribe': 'Abonnieren',
   'listing_detail_cta_book_ticket': 'Ticket buchen',
+  'listing_source_prefix': 'Quelle',
   'listing_detail_facts_date': 'Datum',
   'listing_detail_facts_admission': 'Eintritt',
   'listing_detail_facts_free': 'Eintritt frei',
   'listing_detail_facts_event_link': 'Link zur Veranstaltung',
   'listing_detail_more_dates': 'Weitere Termine dieser Veranstaltung',
+  'listing_detail_about_title': 'Über das Event',
   'listing_detail_similar_events': 'Könnte dir auch gefallen',
 
   // Banner widget
@@ -245,11 +296,14 @@ final Map<String, String> de = {
   'fav_banner_description_highlight': 'Speichere Events',
   'fav_banner_description_middle': ' mit einem ',
   'fav_banner_description_highlight2': 'Herz',
-  'fav_banner_description_suffix': ' – und finde deine Highlights jederzeit wieder.',
+  'fav_banner_description_suffix':
+      ' – und finde deine Highlights jederzeit wieder.',
   'fav_banner_action': 'Events suchen',
 
   "you_upcoming_events": "Deine anstehenden Events",
   "saved_events": "gespeicherte Events",
+  "saved_events_bold": "gespeicherte",
+  "saved_events_label": "Events",
   "no_favourites_available": "Keine Favoriten verfügbar",
   "no_favourites_description":
       "Beginne Events zu speichern, um sie hier zu sehen!",
@@ -257,8 +311,9 @@ final Map<String, String> de = {
   // Fav filter sheet
   'fav_filter_title': 'Filter',
   'fav_filter_newest_first': 'Neueste zuerst',
-  'fav_filter_oldest_first': 'Älteste zuerst',
-  'fav_filter_alphabetical': 'Nach Alphabet',
+  'fav_filter_last_added': 'Zuletzt hinzugefügt',
+  'fav_filter_date_ascending': 'Nach Datum aufsteigend',
+  'fav_filter_date_descending': 'Nach Datum absteigend',
 
   // Organizer discover section
   'organizer_discover_title': 'Veranstalter die dich interessieren',
@@ -272,7 +327,7 @@ final Map<String, String> de = {
   'organizer_banner_action': 'Veranstalter finden',
 
   // Organizer detail screen
-  'organizer_detail_appbar_title': 'Kulturveranstalter:in',
+  'organizer_detail_appbar_title': 'Veranstalter:in',
   'organizer_detail_address': 'Adresse',
   'organizer_detail_opening_hours': 'Öffnungszeiten',
   'organizer_detail_upcoming_events': 'Anstehende Veranstaltungen',
@@ -286,12 +341,14 @@ final Map<String, String> de = {
   // Organizer view
   'organizer_subscriptions_title': 'Deine Abonnements',
   'organizer_subscriptions_subtitle_suffix': 'abonnierte Veranstalter',
+  'organizer_subscriptions_subtitle_bold': 'abonnierte',
+  'organizer_subscriptions_subtitle_label': 'Veranstalter',
   'organizer_subscribed': 'Abonniert',
   'organizer_unsubscribe_confirm': 'Nicht mehr abonnieren',
   'organizer_filter_title': 'Sortieren nach',
-  'organizer_filter_alphabetical': 'Alphabetisch',
-  'organizer_filter_popularity': 'Beliebtheit',
-  'organizer_filter_recently_added': 'Zuletzt hinzugefügt',
+  'organizer_filter_alphabetical': 'Nach Alphabet',
+  'organizer_filter_popularity': 'Älteste zuerst',
+  'organizer_filter_recently_added': 'Neueste zuerst',
   'no_organizers_available': 'Keine Veranstalter verfügbar',
   'no_organizers_description': 'Abonniere Veranstalter, um sie hier zu sehen!',
   'load_more': 'Mehr laden',
@@ -316,12 +373,15 @@ final Map<String, String> de = {
   'search_banner_description_highlight': 'Events entdecken',
   'search_banner_description_suffix':
       ', die zu deinen Interessen passen – direkt in deiner Nähe.',
-  'search_banner_action': 'Events durchsuchen',
+  'search_banner_action': 'Jetzt entdecken',
 
   // Image picker
   'select_image_source': 'Bildquelle wählen',
   'gallery': 'Galerie',
   'camera': 'Kamera',
+  'choose_file_type': 'Dateityp auswählen',
+  'file_type_pdf': 'PDF',
+  'file_type_images': 'Bilder',
 
   'monthly_plan': 'Monatsplan',
 
@@ -336,8 +396,18 @@ final Map<String, String> de = {
   'calendar_no_event_date': 'Kein Veranstaltungsdatum verfügbar.',
 
   'version': 'Version',
-  'ok':'Bestätigen',
-  'cancel':'Abbrechen',
+  'ok': 'Bestätigen',
+  'cancel': 'Abbrechen',
 
   'no_internet': "Keine Internetverbindung",
+
+  // Session expiry
+  'session_expired_message': 'Ihre Sitzung ist abgelaufen',
+  'use_as_guest': 'Als Gast fortfahren',
+
+  // Profile
+  'profile_guest_user_name': 'Gast',
+
+  // Language picker
+  'change_language': 'Sprache ändern',
 };

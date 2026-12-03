@@ -3,7 +3,6 @@ import 'dart:developer';
 import 'package:common_components/common_components.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locale/localizations.dart';
 import 'package:preference_manager/shared_pref.dart';
@@ -31,13 +30,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:template_c/feat/bottom_navigation/sync/data/model/fav_sync_offline_request_model.dart';
 import 'package:template_c/feat/bottom_navigation/sync/domain/usecase/sync_fav_offline_use_case.dart';
 import 'package:template_c/feat/fav/constant/sort_by.dart';
-import 'package:template_c/feat/fav/data/model/request_model/get_fav_request_model.dart';
-import 'package:template_c/feat/fav/domain/usecase/get_fav_use_case.dart';
 import 'package:template_c/feat/profile/controllers/profile_controller.dart';
 import 'package:template_c/offline/core/box_constant.dart';
 import 'package:template_c/offline/fav_offline/controller/fav_offline_controller.dart';
 import 'package:preference_manager/hive_service.dart';
-import 'package:template_c/core/feature_flags.dart';
+import 'package:template_c/core/utils/config_mode.dart';
+import 'package:template_c/feat/template_app_bar_builder/template_app_bar_builder.dart';
 
 final bottomNavigationControllerProvider =
     NotifierProvider.autoDispose<
@@ -59,8 +57,6 @@ class BottomNavigationController extends Notifier<BottomNavigationState> {
   SyncFavOfflineUseCase get _syncFavOfflineUseCase =>
       ref.read(syncFavOfflineUseCaseProvider);
 
-  GetFavUseCase get _getFavUseCase => ref.read(getFavUseCaseProvider);
-
   @override
   BottomNavigationState build() {
     _getMeUseCase = ref.read(getMeUseCaseProvider);
@@ -68,15 +64,16 @@ class BottomNavigationController extends Notifier<BottomNavigationState> {
     return BottomNavigationState(0, [], [], StateConstant.loading);
   }
 
-  bool get _isLiveMode {
-    final base = dotenv.maybeGet('BASE_URL') ?? '';
-    return base.isNotEmpty && !base.startsWith('YOUR_');
+  void refreshIndexedStack() {
+    state = state.copyWith(indexedStackKey: UniqueKey());
   }
 
   Future<void> fetchMe() async {
     state = state.copyWith(stateConstant: StateConstant.loading);
 
-    if (!_isLiveMode) {
+    // Offline/demo mode: there is no /me endpoint, server favourites or sync,
+    // so just load the bundled bottom navigation config.
+    if (!isLiveMode) {
       await getBottomConfig();
       state = state.copyWith(stateConstant: StateConstant.success);
       return;
@@ -84,29 +81,39 @@ class BottomNavigationController extends Notifier<BottomNavigationState> {
 
     try {
       final result = await _getMeUseCase.call(NoParams());
-      result.fold((error) => debugPrint('fetchMe error: $error'), (
-        response,
-      ) async {
-        final data = response.data;
-        if (data == null) return;
+      await result.fold(
+        (error) async {
+          debugPrint('fetchMe error: $error');
+          state = state.copyWith(stateConstant: StateConstant.error);
+        },
+        (response) async {
+          final data = response.data;
+          if (data == null) {
+            state = state.copyWith(stateConstant: StateConstant.error);
+            return;
+          }
 
-        final pref = ref.read(preferenceManagerProvider);
-        await Future.wait([
-          pref.saveDouble(StorageKeys.lat, data.latitude ?? 0.0),
-          pref.saveDouble(StorageKeys.long, data.longitude ?? 0.0),
-          pref.saveDouble(StorageKeys.radius, data.radius ?? 0.0),
-          pref.saveString(
-            StorageKeys.selectedLocation,
-            data.localityName ?? '',
-          ),
-        ]);
-        await syncFavOfflineData();
-        await storeFavInHive();
-        await getBottomConfig();
+          final pref = ref.read(preferenceManagerProvider);
+          await Future.wait([
+            pref.saveDouble(StorageKeys.lat, data.latitude ?? 0.0),
+            pref.saveDouble(StorageKeys.long, data.longitude ?? 0.0),
+            pref.saveDouble(StorageKeys.radius, data.radius ?? 0.0),
+            pref.saveString(
+              StorageKeys.selectedLocation,
+              data.localityName ?? '',
+            ),
+          ]);
+          await syncFavOfflineData();
+          await storeFavInHive();
+          await getBottomConfig();
 
-        ref.read(profileControllerProvider.notifier).getProfile();
-        state = state.copyWith(stateConstant: StateConstant.success);
-      });
+          // update profile date as well to reflect the favourite count
+          ref.read(profileControllerProvider.notifier)
+            ..getProfile()
+            ..loadUserType();
+          state = state.copyWith(stateConstant: StateConstant.success);
+        },
+      );
     } catch (e) {
       log("Error loading fetch me : $e");
       state = state.copyWith(stateConstant: StateConstant.error);
@@ -168,7 +175,7 @@ class BottomNavigationController extends Notifier<BottomNavigationState> {
           .map(
             (e) => {
               'slug': e.action?.target,
-              'label': e.label,
+              'label': _getNavLabel(e),
               'iconUrl': e.iconUrl,
             },
           )
@@ -186,6 +193,16 @@ class BottomNavigationController extends Notifier<BottomNavigationState> {
 
   updateSelectedIndex(int index) {
     state = state.copyWith(selectedIndex: index);
+  }
+
+  /// Switches to the bottom-nav tab whose action target is [target].
+  /// Returns false when no tab has that target.
+  bool selectTabByTarget(String target) {
+    final index =
+        _cachedNavData?.indexWhere((e) => e.action?.target == target) ?? -1;
+    if (index < 0) return false;
+    updateSelectedIndex(index);
+    return true;
   }
 
   void onNavItemTap(BuildContext context, int index) {
@@ -228,6 +245,18 @@ class BottomNavigationController extends Notifier<BottomNavigationState> {
   }
 
   List<NavigationData>? _cachedNavData;
+
+  /// Index of the tab whose backend slug (`action.target`) is [slug], or -1
+  /// when the tenant has no such tab.
+  ///
+  /// Match on the slug, not on the tab widget's type: registry screens are
+  /// wrapped (e.g. in [NavTabTitleScope]), so `screen is SearchScreen`
+  /// never matches.
+  int indexOfSlug(String slug) => navIndexOfSlug(
+    _cachedNavData,
+    slug,
+    screenCount: state.screenList.length,
+  );
 
   String? _getNavLabel(NavigationData item) {
     final nickname = item.nickname?.trim();
@@ -307,8 +336,12 @@ class BottomNavigationController extends Notifier<BottomNavigationState> {
       );
     }
 
-    if (templateCRegistry.containsKey(slugName)) {
-      return templateCRegistry[slugName];
+    final registryScreen = templateCRegistry[slugName];
+    if (registryScreen is Widget) {
+      return NavTabTitleScope(
+        title: _getNavLabel(navigationData),
+        child: registryScreen,
+      );
     }
 
     return Center(
@@ -410,27 +443,22 @@ class BottomNavigationController extends Notifier<BottomNavigationState> {
   }
 
   storeFavInHive() async {
-    try {
-      GetFavRequestModel getFavRequestModel = GetFavRequestModel(
-        eventStartFrom: DateTime.now(),
-        limit: 30,
-      );
-      final result = await _getFavUseCase.call(getFavRequestModel);
-
-      result.fold(
-        (l) {
-          debugPrint('storeFavInHive fold error: $l');
-        },
-        (r) async {
-          if (r.items != null && r.items!.isNotEmpty) {
-            for (final item in r.items!) {
-              await _favOfflineController.addFavItem(item);
-            }
-          }
-        },
-      );
-    } catch (error) {
-      debugPrint('storeFavInHive exception : $error');
-    }
+    await _favOfflineController.syncFromServer();
   }
+}
+
+/// Index of the bottom-nav tab whose backend slug (`action.target`) is
+/// [slug], or -1 when there is no such tab or it has no screen (yet).
+///
+/// Tabs are matched by slug, not by their widget type: registry screens are
+/// wrapped (e.g. in `NavTabTitleScope`), so `screen is SearchScreen` never
+/// matches.
+int navIndexOfSlug(
+  List<NavigationData>? navData,
+  String slug, {
+  required int screenCount,
+}) {
+  if (navData == null) return -1;
+  final index = navData.indexWhere((item) => item.action?.target == slug);
+  return index < screenCount ? index : -1;
 }

@@ -13,21 +13,24 @@ import 'package:template_c/feat/interest/domain/usecases/toggle_onboarded_status
 import 'package:template_c/feat/interest/domain/usecases/update_selected_interest_usecase.dart';
 import 'package:template_c/feat/interest/state/interest_sheet_state.dart';
 
-class InterestSheetController extends Notifier<InterestSheetState>{
-
+class InterestSheetController extends Notifier<InterestSheetState> {
   late GetInterestConfigUsecase _getInterestConfigUsecase;
   late GetSelectedInterestUsecase _getSelectedInterestUsecase;
   late UpdateSelectedInterestUsecase _updateSelectedInterestUsecase;
-  late  ToggleOnboardedStatusUsecase _toggleOnboardedStatusUsecase;
+  late ToggleOnboardedStatusUsecase _toggleOnboardedStatusUsecase;
   late AppPreferenceManager _appPreferenceManager;
 
   @override
   InterestSheetState build() {
     _getInterestConfigUsecase = ref.read(getInterestConfigUsecaseProvider);
     _getSelectedInterestUsecase = ref.read(getSelectedInterestUsecaseProvider);
-    _updateSelectedInterestUsecase = ref.read(updateSelectedInterestUsecaseProvider);
-    _toggleOnboardedStatusUsecase = ref.read(toggleOnboardedStatusUsecaseProvider);
-    _appPreferenceManager=ref.read(preferenceManagerProvider);
+    _updateSelectedInterestUsecase = ref.read(
+      updateSelectedInterestUsecaseProvider,
+    );
+    _toggleOnboardedStatusUsecase = ref.read(
+      toggleOnboardedStatusUsecaseProvider,
+    );
+    _appPreferenceManager = ref.read(preferenceManagerProvider);
 
     final link = ref.keepAlive();
     Timer? cancelTimer;
@@ -65,14 +68,24 @@ class InterestSheetController extends Notifier<InterestSheetState>{
       },
       (data) {
         final idToTitle = <String, String>{};
+        final idToIconUrl = <String, String>{};
+        final idToCount = <String, int>{};
 
         for (final category in data.data ?? []) {
           for (final child in category.children ?? []) {
             final id = child.id;
             final title = child.title;
+            final iconUrl = child.iconUrl;
+            final count = child.count;
 
             if (id != null && title != null) {
               idToTitle[id] = title;
+            }
+            if (id != null && iconUrl != null) {
+              idToIconUrl[id] = iconUrl;
+            }
+            if (id != null && count != null) {
+              idToCount[id] = count;
             }
           }
         }
@@ -83,17 +96,22 @@ class InterestSheetController extends Notifier<InterestSheetState>{
           isConfigLoaded: true,
           data: data,
           idToTitle: idToTitle,
+          idToIconUrl: idToIconUrl,
+          idToCount: idToCount,
           loadingConfigMessage: data.message,
         );
       },
     );
-    if(state.isConfigLoaded){
+    if (state.isConfigLoaded) {
       getSelectedInterest();
     }
   }
 
   void getSelectedInterest() async {
-    state = state.copyWith(loadingSelectedInterests: true, isLoadingSelectedInterestsError: false);
+    state = state.copyWith(
+      loadingSelectedInterests: true,
+      isLoadingSelectedInterestsError: false,
+    );
 
     final result = await _getSelectedInterestUsecase.call(NoParams());
     result.fold(
@@ -133,8 +151,9 @@ class InterestSheetController extends Notifier<InterestSheetState>{
     final keepAlive = ref.keepAlive();
     state = state.copyWith(state: StateEnum.loading);
 
-    final result =
-        await _updateSelectedInterestUsecase.call(state.selectedIdList);
+    final result = await _updateSelectedInterestUsecase.call(
+      state.selectedIdList,
+    );
 
     result.fold(
       (error) {
@@ -157,7 +176,9 @@ class InterestSheetController extends Notifier<InterestSheetState>{
     );
 
     if (state.state == StateEnum.success) {
-      final isGuestUser = _appPreferenceManager.getStringOrNull(StorageKeys.authRole) == UserRole.guest.toString();
+      final isGuestUser =
+          _appPreferenceManager.getStringOrNull(StorageKeys.authRole) ==
+          UserRole.guest.toString();
       if (!isSheet && !isGuestUser) {
         updateOnboarded();
       }
@@ -170,16 +191,16 @@ class InterestSheetController extends Notifier<InterestSheetState>{
     final result = await _toggleOnboardedStatusUsecase.call(true);
 
     result.fold(
-      (error){
+      (error) {
         developer.log(
           'Toggle onboarding error: $error',
           name: 'InterestSheetController.updateInterest',
           error: error,
         );
       },
-      (data){
+      (data) {
         _appPreferenceManager.saveBool(StorageKeys.isOnboarded, true);
-      }
+      },
     );
   }
 }

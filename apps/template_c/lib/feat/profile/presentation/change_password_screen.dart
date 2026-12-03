@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:network/network.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locale/locale.dart';
 import 'package:common_components/common_components.dart';
@@ -10,7 +9,7 @@ import 'package:template_c/core/utils/validation_helper.dart';
 import 'package:template_c/core/widgets/template_c_loader.dart';
 import 'package:template_c/feat/profile/controllers/change_password_controller.dart';
 import 'package:template_c/feat/profile/state/change_password_state.dart';
-import 'package:template_c/feat/auth/domain/usecases/logout_usecase.dart';
+import 'package:template_c/feat/auth/serivces/auth_service.dart';
 import 'package:template_c/router/route_constant.dart';
 
 class ChangePasswordScreen extends BaseStatefulWidget {
@@ -24,7 +23,8 @@ class ChangePasswordScreen extends BaseStatefulWidget {
       _ChangePasswordScreenState();
 }
 
-class _ChangePasswordScreenState extends BaseStatefulWidgetState<ChangePasswordScreen> {
+class _ChangePasswordScreenState
+    extends BaseStatefulWidgetState<ChangePasswordScreen> {
   late TextEditingController currentPasswordController;
   late TextEditingController newPasswordController;
   late TextEditingController confirmPasswordController;
@@ -117,7 +117,7 @@ class _ChangePasswordScreenState extends BaseStatefulWidgetState<ChangePasswordS
           context,
           'password_change_success_login_again'.tr,
         );
-        ref.read(logoutUseCaseProvider).call(NoParams());
+        ref.read(authServiceProvider).clearTokens();
         context.goNamed(RouteConstant.onboarding.name);
       }
     });
@@ -177,12 +177,14 @@ class _ChangePasswordScreenState extends BaseStatefulWidgetState<ChangePasswordS
                               _toggleNewPasswordVisibility,
                             ),
                             validator: (value) {
-                              final baseError = ValidationHelper.validatePassword(
-                                value,
-                              );
+                              final baseError =
+                                  ValidationHelper.validatePassword(value);
                               if (baseError != null) return baseError;
+                              // Submit sends the current password trimmed,
+                              // so compare against that value.
                               if (value != null &&
-                                  value == currentPasswordController.text) {
+                                  value ==
+                                      currentPasswordController.text.trim()) {
                                 return 'error_same_password'.tr;
                               }
                               return null;

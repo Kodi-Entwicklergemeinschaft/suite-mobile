@@ -172,7 +172,7 @@ class _UserPreferencesScreenState
                         checkBoxFillColor: Colors.white,
                         checkColor: Colors.white,
                         borderColor: Colors.white,
-                        iconColor: Colors.black,
+                        tickColor: Colors.black,
                       )
                     else
                       CommonChecklistTile(
@@ -188,7 +188,7 @@ class _UserPreferencesScreenState
                         checkBoxFillColor: Colors.white,
                         checkColor: Colors.white,
                         borderColor: Colors.white,
-                        iconColor: Colors.black,
+                        tickColor: Colors.black,
                       ),
                     SizedBox(height: 10.h),
                     AppButton(

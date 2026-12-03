@@ -21,14 +21,16 @@ void main() {
       expect(controller.state, equals(const Locale('en')));
     });
 
-    test('should default to first registered locale when English not available',
-        () {
-      registry.registerTranslations('es', {'key': 'value'});
-      registry.registerTranslations('de', {'key': 'value'});
+    test(
+      'should default to first registered locale when English not available',
+      () {
+        registry.registerTranslations('es', {'key': 'value'});
+        registry.registerTranslations('de', {'key': 'value'});
 
-      final controller = LocalizationController();
-      expect(controller.state, equals(const Locale('es')));
-    });
+        final controller = LocalizationController();
+        expect(controller.state, equals(const Locale('es')));
+      },
+    );
 
     test('should prefer English when available', () {
       registry.registerTranslations('es', {'key': 'value'});

@@ -9,6 +9,10 @@ abstract class LocationRepo {
     LocationRequestModel params,
   );
 
+  Future<Either<Exception, LocationItemModel>> getLocationFromCoordinates(
+    ReverseGeocodeRequestModel params,
+  );
+
   Future<Either<Exception, LocationPreferenceResponseModel>>
-      updateLocationPreference(LocationPreferenceRequestModel request);
+  updateLocationPreference(LocationPreferenceRequestModel request);
 }

@@ -14,11 +14,18 @@ import 'package:template_c/feat/home/widgets/listing/listing_item_card.dart';
 import 'package:template_c/feat/home/widgets/listing/listing_loading.dart';
 import 'package:template_c/feat/home/widgets/listing/listing_family_key.dart';
 import 'package:go_router/go_router.dart';
+import 'package:template_c/core/utils/listing_utils.dart';
 import 'package:template_c/feat/listing/controller/listing_controller.dart';
 import 'package:template_c/feat/listing/data/models/listing_filter_model.dart';
 import 'package:template_c/feat/listing/data/models/listing_model.dart';
 import 'package:template_c/feat/listing/params/listing_screen_params.dart';
 import 'package:template_c/router/route_constant.dart';
+
+// ============================================================================
+// TOGGLE — flip to false to restore the old "No data available"
+// text instead of hiding empty sliders. just to confirm if data is not available
+// ============================================================================
+const bool kHideEmptySliders = true;
 
 // ============================================================================
 // LISTING WIDGET
@@ -48,6 +55,10 @@ class ListingWidget extends BaseStatefulWidget {
   /// slider — but only if the API reports more pages beyond the first load.
   final bool isSeeAllButton;
 
+  /// Listing id to hide from the rendered items — e.g. the event currently
+  /// open on the detail screen, so it doesn't suggest itself.
+  final String? excludeId;
+
   const ListingWidget({
     super.key,
     required this.variant,
@@ -63,6 +74,7 @@ class ListingWidget extends BaseStatefulWidget {
     this.onCardTap,
     this.onSeeAllTap,
     this.isSeeAllButton = false,
+    this.excludeId,
   });
 
   String get _familyKey => ListingFamilyKey.of(variant, filterKey);
@@ -107,12 +119,11 @@ class _ListingWidgetState extends BaseStatefulWidgetState<ListingWidget> {
       widget.onCardTap!(index);
       return;
     }
-    final id = models[index].id;
-    if (id == null || id.isEmpty) return;
-    context.pushNamed(
-      RouteConstant.listingDetail.name,
-      pathParameters: {'id': id},
-      queryParameters: {'familyKey': widget._familyKey},
+    openListingDetail(
+      context,
+      ref,
+      models[index],
+      familyKey: widget._familyKey,
     );
   }
 
@@ -121,7 +132,10 @@ class _ListingWidgetState extends BaseStatefulWidgetState<ListingWidget> {
     super.initState();
     Future.microtask(() {
       if (!mounted) return;
-      log("Listing Widget family Key ${widget._familyKey}",name: 'ListingWidget');
+      log(
+        "Listing Widget family Key ${widget._familyKey}",
+        name: 'ListingWidget',
+      );
       final notifier = ref.read(
         listingControllerProvider(widget._familyKey).notifier,
       );
@@ -135,20 +149,25 @@ class _ListingWidgetState extends BaseStatefulWidgetState<ListingWidget> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(listingControllerProvider(widget._familyKey));
-    final items = state.listingModel;
+    final items = widget.excludeId == null
+        ? state.listingModel
+        : state.listingModel.where((m) => m.id != widget.excludeId).toList();
 
     final isFirstLoad =
         state.stateConstant == StateConstant.loading && items.isEmpty;
+    final isEmptyResult =
+        state.stateConstant == StateConstant.success && items.isEmpty;
 
     // V1 — pure carousel, no header
     if (widget.variant == HomeScreenConstant.contentSliderV1) {
       if (isFirstLoad) return const ListingShimmerV1();
-      if (state.stateConstant == StateConstant.error || items.isEmpty) {
-        return ListingStatusWidget(
-          isEmpty:
-              items.isEmpty && state.stateConstant == StateConstant.success,
-          isError: state.stateConstant == StateConstant.error,
-        );
+      // No data — hide the slider entirely instead of showing a message.
+      if (kHideEmptySliders && isEmptyResult) return const SizedBox.shrink();
+      if (state.stateConstant == StateConstant.error) {
+        return const ListingStatusWidget(isError: true);
+      }
+      if (!kHideEmptySliders && isEmptyResult) {
+        return const ListingStatusWidget(isEmpty: true);
       }
       return HighlightCarousel(
         items: items
@@ -166,6 +185,9 @@ class _ListingWidgetState extends BaseStatefulWidgetState<ListingWidget> {
     }
 
     // V2 / V3 — section header + list
+    // No data — hide the whole section (header included) instead of showing a message.
+    if (kHideEmptySliders && isEmptyResult) return const SizedBox.shrink();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -174,20 +196,22 @@ class _ListingWidgetState extends BaseStatefulWidgetState<ListingWidget> {
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 20.w),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: CommonText(
                   titleText: widget.sectionTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 3,
+                  overflow: TextOverflow.visible,
                   textStyle: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 16.sp,
                   ),
                 ),
               ),
-              4.horizontalSpace,
+              8.horizontalSpace,
               if (widget.variant == HomeScreenConstant.contentSliderV2 &&
                   state.stateConstant == StateConstant.success &&
                   items.isNotEmpty)
@@ -233,7 +257,7 @@ class _ListingWidgetState extends BaseStatefulWidgetState<ListingWidget> {
           const ListingShimmerV2()
         else if (state.stateConstant == StateConstant.error)
           const ListingStatusWidget(isError: true)
-        else if (items.isEmpty)
+        else if (!kHideEmptySliders && isEmptyResult)
           const ListingStatusWidget(isEmpty: true)
         else if (widget.scrollDirection == Axis.vertical)
           _VerticalList(
@@ -492,9 +516,9 @@ class _SeeAllRow extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 12.h),
         child: Center(
-          child: Text(
-            'home_see_all'.tr,
-            style: TextStyle(
+          child: CommonText(
+            titleText: 'home_see_all'.tr,
+            textStyle: TextStyle(
               fontWeight: FontWeight.w600,
               fontSize: 14.sp,
               height: 1.0,

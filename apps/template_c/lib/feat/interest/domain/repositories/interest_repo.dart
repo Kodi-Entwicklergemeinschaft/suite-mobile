@@ -12,8 +12,6 @@ abstract class InterestRepo {
     List<String> subcategoryIds,
   );
 
-  Future<Either<Exception, ToggleOnboardedStatusResponseModel>> toggleOnboardedStatus(
-    bool onboarded,
-  );
-
+  Future<Either<Exception, ToggleOnboardedStatusResponseModel>>
+  toggleOnboardedStatus(bool onboarded);
 }

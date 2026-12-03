@@ -19,6 +19,7 @@ class ListingImageCarousel extends StatefulWidget {
   final VoidCallback? onFavoriteTap;
   final bool showDateBadge;
   final bool showFavoriteButton;
+  final bool showGradientOverlay;
 
   const ListingImageCarousel({
     super.key,
@@ -33,6 +34,7 @@ class ListingImageCarousel extends StatefulWidget {
     this.onFavoriteTap,
     this.showDateBadge = true,
     this.showFavoriteButton = true,
+    this.showGradientOverlay = true,
   });
 
   @override
@@ -102,20 +104,21 @@ class _ListingImageCarouselState extends State<ListingImageCarousel> {
               ),
 
               // Gradient overlay
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        stops: [0.28, 1.0],
-                        colors: [Color(0x000B0F13), Color(0xFF0B0F13)],
+              if (widget.showGradientOverlay)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: [0.28, 1.0],
+                          colors: [Color(0x000B0F13), Color(0xFF0B0F13)],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
 
               // Date badge (top-left)
               if (widget.showDateBadge)

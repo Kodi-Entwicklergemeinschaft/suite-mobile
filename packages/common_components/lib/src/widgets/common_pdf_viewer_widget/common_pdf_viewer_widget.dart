@@ -45,8 +45,10 @@ class _CommonPdfViewerWidgetState extends ConsumerState<CommonPdfViewerWidget> {
         request.followRedirects = false;
 
         if (cookieJar.isNotEmpty) {
-          request.headers.set(HttpHeaders.cookieHeader,
-              cookieJar.entries.map((e) => '${e.key}=${e.value}').join('; '));
+          request.headers.set(
+            HttpHeaders.cookieHeader,
+            cookieJar.entries.map((e) => '${e.key}=${e.value}').join('; '),
+          );
         }
 
         final response = await request.close();
@@ -65,7 +67,9 @@ class _CommonPdfViewerWidgetState extends ConsumerState<CommonPdfViewerWidget> {
         });
 
         final location = response.headers.value(HttpHeaders.locationHeader);
-        log('[PdfViewer] hop=$hops status=${response.statusCode} location=$location cookies=$cookieJar');
+        log(
+          '[PdfViewer] hop=$hops status=${response.statusCode} location=$location cookies=$cookieJar',
+        );
         if (response.statusCode >= 300 &&
             response.statusCode < 400 &&
             location != null) {
@@ -91,9 +95,7 @@ class _CommonPdfViewerWidgetState extends ConsumerState<CommonPdfViewerWidget> {
   @override
   void initState() {
     super.initState();
-    _pdfController = PdfController(
-      document: _loadFromUrl(widget.params.url),
-    );
+    _pdfController = PdfController(document: _loadFromUrl(widget.params.url));
   }
 
   @override
@@ -137,8 +139,11 @@ class _CommonPdfViewerWidgetState extends ConsumerState<CommonPdfViewerWidget> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.error_outline,
-                            size: 48.h, color: Colors.red),
+                        Icon(
+                          Icons.error_outline,
+                          size: 48.h,
+                          color: Colors.red,
+                        ),
                         SizedBox(height: 12.h),
                         const CommonText(titleText: 'Failed to load PDF'),
                       ],

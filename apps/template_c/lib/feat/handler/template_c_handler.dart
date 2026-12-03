@@ -49,6 +49,7 @@ class TemplateCHandler implements ActionHandler<ActionResponseModel> {
     String? title,
     ListingFilterModel? filter,
     String? familyKey,
+    Map<String, String>? navigationContext,
   }) async {
     // Auth guard — if action requires login and user is not logged in, show login sheet
     if (data.config?.requireLogin == true) {
@@ -105,11 +106,18 @@ class TemplateCHandler implements ActionHandler<ActionResponseModel> {
         context.pushNamed(RouteConstant.listingScreen.name, extra: params);
         break;
       case ActionConstant.feature:
+        final target = data.target;
+        if (target == null || target.isEmpty) {
+          debugPrint('Missing target for feature action');
+          break;
+        }
+
         featureHandler.executeAction(
           context,
           FeatureHandlerParams(
-            featureSlug: data.target!,
+            featureSlug: target,
             config: data.config?.toJson(),
+            queryParameters: navigationContext,
           ),
           title: title,
         );

@@ -1,5 +1,5 @@
 import 'package:common_components/common_components.dart';
-import 'package:common_components/src/handler/launcher_handler.dart';
+// import 'package:common_components/src/handler/launcher_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,12 +7,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:locale/localizations.dart';
 import 'package:template_c/core/constant/state_constant.dart';
 import 'package:template_c/core/utils/template_c_colors.dart';
-import 'package:template_c/core/utils/listing_utils.dart';
 import 'package:template_c/core/widgets/template_c_loader.dart';
+import 'package:template_c/core/utils/listing_utils.dart';
 import 'package:template_c/feat/fav/presentation/widgets/organizer_details_appbar.dart';
 import 'package:template_c/feat/fav/presentation/widgets/organizer_unsubscribe_sheet.dart';
 import 'package:template_c/feat/home/widgets/listing/listing_item_card.dart';
-import 'package:template_c/feat/listing/ui/listing_detail_screen.dart';
 import 'package:template_c/feat/organizer/controller/organizer_detail_controller.dart';
 import 'package:template_c/feat/organizer/controller/organizer_follow_toggle_controller.dart';
 import 'package:theme/theme.dart';
@@ -79,25 +78,30 @@ class _OrganizerDetailScreenState
     final detail = state.detail;
     final isSubscribed = detail?.isFollowing ?? widget.initiallySubscribed;
     final displayName = detail?.displayName ?? detail?.username ?? widget.name;
-    final displayCategory = detail?.summary ?? widget.category;
+    // Category/source subtitle intentionally hidden — it exposes the
+    // Mobilizon/Heldenhelfer handle, which is not meaningful to users.
+    final displayCategory = null;
     final displayLogoUrl = detail?.avatar ?? widget.logoUrl;
     final initials = nameInitials(displayName);
     final events = detail?.upcomingEvents ?? [];
     final eventsTotal = detail?.upcomingEventsTotal ?? events.length;
 
     return Scaffold(
-      backgroundColor: context.templateColors.bgColor,
       appBar: OrganizerDetailsAppbar(id: widget.id),
       body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
         child: CustomScrollView(
+          clipBehavior: Clip.none,
           controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(
             parent: BouncingScrollPhysics(),
           ),
           slivers: [
+            SliverToBoxAdapter(child: SizedBox(height: 18.h)),
             if (state.stateConstant == StateConstant.loading)
-              SliverToBoxAdapter(child: TemplateCLoader(height: 300.h))
+              SliverToBoxAdapter(
+                child: TemplateCLoader(height: 300.h, dimBackground: false),
+              )
             else ...[
               SliverToBoxAdapter(
                 child: _OrganizerHeaderCard(
@@ -135,7 +139,8 @@ class _OrganizerDetailScreenState
                   ),
                 ),
 
-              // Action buttons (Subscribe + Homepage + Event count)
+              // Action buttons (Subscribe + Event count)
+              // Homepage button is intentionally hidden, even when BE sends a website.
               SliverToBoxAdapter(
                 child: _ActionButtonsRow(
                   isSubscribed: isSubscribed,
@@ -157,12 +162,12 @@ class _OrganizerDetailScreenState
                     }
                   },
                   eventCount: eventsTotal,
-                  websiteUrl: detail?.website,
-                  onHomepageTap: detail?.website?.isNotEmpty == true
-                      ? () => ref
-                            .read(launcherHandler)
-                            .executeAction(context, detail?.website ?? '')
-                      : null,
+                  // websiteUrl: detail?.website,
+                  // onHomepageTap: detail?.website?.isNotEmpty == true
+                  //     ? () => ref
+                  //           .read(launcherHandler)
+                  //           .executeAction(context, detail?.website ?? '')
+                  //     : null,
                 ),
               ),
 
@@ -205,13 +210,11 @@ class _OrganizerDetailScreenState
                       padding: EdgeInsets.only(bottom: 8.h),
                       child: ListingItemCard.compact(
                         model: events[index],
-                        onTap: () => Navigator.push(
+                        onTap: () => openListingDetail(
                           context,
-                          MaterialPageRoute(
-                            builder: (_) => ListingDetailScreen(
-                              listingId: events[index].id ?? '',
-                            ),
-                          ),
+                          ref,
+                          events[index],
+                          familyKey: 'organizer_detail_${widget.id}',
                         ),
                       ),
                     ),
@@ -222,7 +225,9 @@ class _OrganizerDetailScreenState
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 16.h),
-                      child: const Center(child: CircularProgressIndicator()),
+                      child: const Center(
+                        child: TemplateCLoader(compact: true),
+                      ),
                     ),
                   ),
               ],
@@ -367,21 +372,22 @@ Widget _buildOrganizerDescription({
   );
 }
 
-// ACTION BUTTONS ROW  (Subscribe + Homepage + Event count)
+// ACTION BUTTONS ROW  (Subscribe + Event count)
+// Homepage button code is commented out intentionally.
 
 class _ActionButtonsRow extends StatelessWidget {
   final bool isSubscribed;
   final VoidCallback onSubscribeTap;
   final int eventCount;
-  final String? websiteUrl;
-  final VoidCallback? onHomepageTap;
+  // final String? websiteUrl;
+  // final VoidCallback? onHomepageTap;
 
   const _ActionButtonsRow({
     required this.isSubscribed,
     required this.onSubscribeTap,
     required this.eventCount,
-    this.websiteUrl,
-    this.onHomepageTap,
+    // this.websiteUrl,
+    // this.onHomepageTap,
   });
 
   @override
@@ -443,48 +449,48 @@ class _ActionButtonsRow extends StatelessWidget {
               ),
             ),
             SizedBox(width: 8.w),
-            // Homepage button — visible only when website is available
-            if (websiteUrl != null && websiteUrl!.isNotEmpty)
-              GestureDetector(
-                onTap: onHomepageTap,
-                child: Container(
-                  height: 46.h,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 20.w,
-                    vertical: 12.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: chipBg,
-                    borderRadius: BorderRadius.circular(100.r),
-                    border: Border.all(color: dividerColor, width: 1.w),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SvgPicture.asset(
-                        'assets/svg/link_icon.svg',
-                        width: 15.w,
-                        height: 15.w,
-                        colorFilter: ColorFilter.mode(
-                          textColor,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                      SizedBox(width: 8.w),
-                      CommonText(
-                        titleText: 'organizer_detail_homepage'.tr,
-                        textStyle: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13.sp,
-                          height: 1.2,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            // Homepage button hidden intentionally, even when websiteUrl exists.
+            // if (websiteUrl != null && websiteUrl!.isNotEmpty)
+            //   GestureDetector(
+            //     onTap: onHomepageTap,
+            //     child: Container(
+            //       height: 46.h,
+            //       padding: EdgeInsets.symmetric(
+            //         horizontal: 20.w,
+            //         vertical: 12.h,
+            //       ),
+            //       decoration: BoxDecoration(
+            //         color: chipBg,
+            //         borderRadius: BorderRadius.circular(100.r),
+            //         border: Border.all(color: dividerColor, width: 1.w),
+            //       ),
+            //       child: Row(
+            //         mainAxisSize: MainAxisSize.min,
+            //         mainAxisAlignment: MainAxisAlignment.center,
+            //         children: [
+            //           SvgPicture.asset(
+            //             'assets/svg/link_icon.svg',
+            //             width: 15.w,
+            //             height: 15.w,
+            //             colorFilter: ColorFilter.mode(
+            //               textColor,
+            //               BlendMode.srcIn,
+            //             ),
+            //           ),
+            //           SizedBox(width: 8.w),
+            //           CommonText(
+            //             titleText: 'organizer_detail_homepage'.tr,
+            //             textStyle: TextStyle(
+            //               fontWeight: FontWeight.w600,
+            //               fontSize: 13.sp,
+            //               height: 1.2,
+            //               letterSpacing: 0,
+            //             ),
+            //           ),
+            //         ],
+            //       ),
+            //     ),
+            //   ),
             const Spacer(),
             // Event count
             Padding(
@@ -614,25 +620,20 @@ class _EventsSectionHeader extends StatelessWidget {
         Row(
           children: [
             CommonText(
-              titleText: '$count ${'organizer_detail_events_further'.tr}',
+              titleText: '$count ${'organizer_detail_events_further'.tr} ',
               textStyle: TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 14.sp,
-                height: 1.2,
-                letterSpacing: 0,
                 color: Theme.of(context).brightness == Brightness.dark
                     ? TemplateCColors.textDescriptionLight
                     : TemplateCColors.textDescriptionDark,
               ),
             ),
-            SizedBox(width: 4.w),
             CommonText(
               titleText: 'organizer_detail_events_name'.tr,
               textStyle: TextStyle(
                 fontWeight: FontWeight.w400,
                 fontSize: 14.sp,
-                height: 1.2,
-                letterSpacing: 0,
                 color: Theme.of(context).brightness == Brightness.dark
                     ? TemplateCColors.textDescriptionLight
                     : TemplateCColors.textDescriptionDark,

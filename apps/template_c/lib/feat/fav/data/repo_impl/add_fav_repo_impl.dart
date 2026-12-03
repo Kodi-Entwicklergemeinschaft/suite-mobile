@@ -22,4 +22,3 @@ class AddFavRepoImpl implements AddFavRepo {
     return result.fold((l) => Left(l), (r) => Right(r));
   }
 }
-

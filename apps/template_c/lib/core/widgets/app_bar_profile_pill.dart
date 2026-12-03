@@ -15,15 +15,18 @@ class AppBarProfilePill extends BaseStatelessWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final fontDark = ref.watch(appThemeProvider).colors.fontDark;
-    final data = ref.watch(profileControllerProvider).data;
+    final profileState = ref.watch(profileControllerProvider);
+    final data = profileState.data;
     final firstName = data?.firstName?.trim() ?? '';
     final lastName = data?.lastName?.trim() ?? '';
     final username = data?.username?.trim() ?? '';
-    final initials = (firstName.isNotEmpty && lastName.isNotEmpty)
+    final initials = profileState.isGuestUser
+        ? 'G'
+        : (firstName.isNotEmpty && lastName.isNotEmpty)
         ? '${firstName[0]}${lastName[0]}'.toUpperCase()
         : username.isNotEmpty
-            ? username.substring(0, username.length >= 2 ? 2 : 1).toUpperCase()
-            : 'GU';
+        ? username.substring(0, username.length >= 2 ? 2 : 1).toUpperCase()
+        : 'G';
 
     return GestureDetector(
       onTap: onTap,
@@ -38,10 +41,11 @@ class AppBarProfilePill extends BaseStatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             CommonText(
-              titleText:'profile'.tr,
+              titleText: 'profile'.tr,
               textStyle: TextStyle(
                 fontWeight: FontWeight.w500,
                 fontSize: 12.sp,
+                height: 21.33 / 12,
                 color: Colors.white,
               ),
             ),

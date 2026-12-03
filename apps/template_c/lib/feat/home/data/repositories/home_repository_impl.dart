@@ -13,10 +13,7 @@ class HomeRepositoryImpl implements HomeRepository {
   Future<Either<Exception, HomeConfigModel>> getHomeConfig() async {
     try {
       final result = await _homeService.getHomeConfig();
-      return result.fold(
-        (error) => Left(error),
-        (config) => Right(config),
-      );
+      return result.fold((error) => Left(error), (config) => Right(config));
     } catch (e) {
       return Left(Exception('Repository error: $e'));
     }

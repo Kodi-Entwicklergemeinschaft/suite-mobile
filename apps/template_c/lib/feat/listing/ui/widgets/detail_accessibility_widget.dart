@@ -2,11 +2,12 @@ import 'package:common_components/common_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:locale/localizations.dart';
-import 'package:template_c/core/widgets/template_chip.dart';
+import 'package:template_c/core/widgets/accessibility_chip.dart';
+import 'package:template_c/feat/listing/data/models/listing_accessibility_model.dart';
 
 class DetailAccessibilityWidget extends StatelessWidget {
   final String? description;
-  final List<String>? features;
+  final List<ListingAccessibilityModel>? features;
 
   const DetailAccessibilityWidget({super.key, this.description, this.features});
 
@@ -22,9 +23,15 @@ class DetailAccessibilityWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CommonText(
-            titleText: 'accessibility'.tr,
-            textStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 18.sp),
+          Semantics(
+            header: true,
+            child: CommonText(
+              titleText: 'accessibility'.tr,
+              textStyle: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 18.sp,
+              ),
+            ),
           ),
           if (description?.isNotEmpty == true) ...[
             SizedBox(height: 8.h),
@@ -44,16 +51,7 @@ class DetailAccessibilityWidget extends StatelessWidget {
               spacing: 8.w,
               runSpacing: 8.h,
               children: features!
-                  .map(
-                    (label) => TemplateChip(
-                      label: label,
-                      prefixIcon: Icon(
-                        Icons.check_circle_outline,
-                        size: 16.sp,
-                        color: Theme.of(context).textTheme.bodyMedium?.color,
-                      ),
-                    ),
-                  )
+                  .map((feature) => AccessibilityChip(feature: feature))
                   .toList(),
             ),
           ],

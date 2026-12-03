@@ -15,17 +15,9 @@ class ShortCodeController {
 
   Future<Either<Exception, String?>> getShortCode() async {
     ShortCodeRequestModel params = ShortCodeRequestModel(
-
-    deviceInfo: DeviceInfo(
-      userAgent: '',
-      platform: '',
-    ),
-    metadata: Metadata(
-      purpose: '',
-      appVersion: '',
-    ),
-    ttlSeconds: 60
-
+      deviceInfo: DeviceInfo(userAgent: '', platform: ''),
+      metadata: Metadata(purpose: '', appVersion: ''),
+      ttlSeconds: 60,
     );
 
     final res = await shortCodeUsecase(params);

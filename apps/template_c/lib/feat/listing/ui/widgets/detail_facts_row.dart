@@ -28,15 +28,19 @@ class DetailFactsRow extends BaseStatelessWidget {
     final timeLine = formatEventTime(listing?.eventStart, listing?.eventEnd);
     final hasDate = dateLine.isNotEmpty;
 
-    final address = listing?.address?.isNotEmpty == true
-        ? listing!.address!
-        : null;
+    final address = listing?.displayAddress;
     final venueName = listing?.venueName?.isNotEmpty == true
         ? listing!.venueName!
         : null;
     final locationPrimary = venueName ?? address;
     final locationSecondary = venueName != null ? address : null;
     final hasLocation = locationPrimary != null;
+    final geoLat = listing?.geoLat;
+    final geoLng = listing?.geoLng;
+    final hasCoordinates = geoLat != null && geoLng != null;
+    final mapSearchQuery = listing?.hasMapAddress == true
+        ? listing!.mapSearchQuery
+        : null;
 
     final websiteUrl = listing?.website?.isNotEmpty == true
         ? listing!.website!
@@ -74,9 +78,19 @@ class DetailFactsRow extends BaseStatelessWidget {
           ],
           if (hasLocation) ...[
             _FactCard(
-              primary: locationPrimary!,
-              secondary: locationSecondary ?? '',
-              onTap: () {},
+              primary: 'organizer_detail_address'.tr,
+              secondary: locationPrimary,
+              // Importer location lines can be long (venue + place + hint).
+              secondaryMaxLines: 5,
+              onTap: hasCoordinates
+                  ? () => openMapForCoordinates(
+                      geoLat,
+                      geoLng,
+                      label: locationPrimary,
+                    )
+                  : mapSearchQuery != null
+                  ? () => openMapForAddress(mapSearchQuery)
+                  : null,
             ),
             SizedBox(height: 8.h),
           ],
@@ -90,11 +104,12 @@ class DetailFactsRow extends BaseStatelessWidget {
             ),
             SizedBox(height: 8.h),
           ],
-          if (priceValue != null)
-            _FactCard(
-              primary: 'listing_detail_facts_admission'.tr,
-              secondary: priceValue,
-            ),
+          // TODO : Since data is not properly configured, we are hiding it by default.
+          // if (priceValue != null)
+          //   _FactCard(
+          //     primary: 'listing_detail_facts_admission'.tr,
+          //     secondary: priceValue,
+          //   ),
         ],
       ),
     );
@@ -123,6 +138,7 @@ class _FactCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        constraints: BoxConstraints(minHeight: 70.h),
         padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
         decoration: BoxDecoration(
           color: context.templateColors.surfaceBg,
@@ -143,6 +159,7 @@ class _FactCard extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       fontSize: 14.sp,
                       letterSpacing: 0.28,
+                      height: 1.2,
                     ),
                   ),
                   if (secondary.isNotEmpty) ...[
@@ -155,6 +172,7 @@ class _FactCard extends StatelessWidget {
                         fontWeight: FontWeight.w500,
                         fontSize: 14.sp,
                         letterSpacing: 0.28,
+                        height: 1.2,
                         color: TemplateCColors.subHeadingGrey,
                       ),
                     ),

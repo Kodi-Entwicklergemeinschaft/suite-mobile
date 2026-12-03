@@ -2,9 +2,11 @@ import 'package:common_components/common_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:locale/localizations.dart';
 import 'package:template_c/core/constant/state_constant.dart';
 import 'package:template_c/core/widgets/template_c_loader.dart';
+import 'package:template_c/core/widgets/packed_chip_wrap.dart';
 import 'package:template_c/core/widgets/template_chip.dart';
 import 'package:template_c/feat/search/controller/search_controller.dart';
 import 'package:template_c/feat/interest/data/models/interest_config_response_model.dart';
@@ -126,7 +128,10 @@ class _SearchFilterSheetState
         ),
         if (isLoading)
           Positioned.fill(
-            child: AbsorbPointer(absorbing: true, child: TemplateCLoader()),
+            child: AbsorbPointer(
+              absorbing: true,
+              child: TemplateCLoader(dimBackground: false),
+            ),
           ),
       ],
     );
@@ -205,10 +210,7 @@ class _SelectedFiltersSection extends BaseStatelessWidget {
 
   String? _formatDate(DateTimeRange? range) {
     if (range == null) return null;
-    final pad = (int n) => n.toString().padLeft(2, '0');
-    final s = range.start;
-    final e = range.end;
-    return '${pad(s.day)}.${pad(s.month)} – ${pad(e.day)}.${pad(e.month)}';
+    return DateTimeHelper.formatDateRangeLabel(range.start, range.end);
   }
 
   String _fullLocationLabel(String? address) {
@@ -317,12 +319,16 @@ class _ActiveChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (iconUrl != null && iconUrl!.isNotEmpty) ...[
+              SvgPicture.network(iconUrl!, width: 16.w, height: 16.w),
+              SizedBox(width: 6.w),
+            ],
             Flexible(
-              child: Text(
-                label,
+              child: CommonText(
+                titleText: label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                textStyle: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 14.sp,
                   color: onSecondary,
@@ -355,7 +361,7 @@ class _InterestGroupsSection extends BaseStatelessWidget {
     if (state.stateConstant == StateConstant.loading) {
       return Padding(
         padding: EdgeInsets.symmetric(vertical: 32.h),
-        child: const Center(child: CircularProgressIndicator()),
+        child: const Center(child: TemplateCLoader(compact: true)),
       );
     }
 
@@ -416,6 +422,9 @@ class _InterestGroupState extends BaseStatefulWidgetState<_InterestGroup> {
   @override
   Widget build(BuildContext context) {
     final controller = ref.read(searchFilterControllerProvider.notifier);
+    final selectedInterests = ref.watch(
+      searchFilterControllerProvider.select((s) => s.selectedInterests),
+    );
 
     return Column(
       key: _key,
@@ -427,20 +436,18 @@ class _InterestGroupState extends BaseStatefulWidgetState<_InterestGroup> {
           textStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 16.sp),
         ),
         SizedBox(height: 16.h),
-        Wrap(
-          spacing: 10.w,
-          runSpacing: 10.h,
-          children: (widget.group.children ?? []).map((interest) {
-            return _InterestChip(
-              interest: interest,
-              isSelected: ref.watch(
-                searchFilterControllerProvider.select(
-                  (s) => s.selectedInterests.contains(interest),
-                ),
-              ),
-              onTap: () => controller.toggleInterest(interest),
-            );
-          }).toList(),
+        PackedChipWrap<InterestCategoriesChildern>(
+          items: widget.group.children ?? const [],
+          labelOf: (interest) => interest.title ?? '',
+          iconSizeOf: (interest) =>
+              interest.iconUrl != null ? _InterestChip.iconSize.w : null,
+          spacing: 10,
+          runSpacing: 10,
+          chipBuilder: (context, interest) => _InterestChip(
+            interest: interest,
+            isSelected: selectedInterests.contains(interest),
+            onTap: () => controller.toggleInterest(interest),
+          ),
         ),
       ],
     );
@@ -453,6 +460,8 @@ class _InterestChip extends StatelessWidget {
     required this.isSelected,
     required this.onTap,
   });
+
+  static const double iconSize = 16;
 
   final InterestCategoriesChildern interest;
   final bool isSelected;
@@ -467,13 +476,14 @@ class _InterestChip extends StatelessWidget {
       prefixIcon: interest.iconUrl != null
           ? CommonImage(
               imagePath: interest.iconUrl!,
-              width: 16.w,
-              height: 16.h,
+              width: iconSize.w,
+              height: iconSize.h,
               color: isSelected
                   ? Theme.of(context).colorScheme.onSecondary
                   : Theme.of(context).textTheme.bodyMedium?.color,
             )
           : null,
+      metrics: TemplateChipMetrics.compact,
     );
   }
 }

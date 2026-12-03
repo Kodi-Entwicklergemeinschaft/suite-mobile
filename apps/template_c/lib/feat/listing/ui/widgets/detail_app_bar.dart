@@ -24,6 +24,8 @@ class DetailAppBar extends BaseStatelessWidget implements PreferredSizeWidget {
         .listing;
 
     bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final website = listing?.website?.trim();
+    final hasWebsite = website != null && website.isNotEmpty;
 
     return AppBar(
       elevation: 0,
@@ -43,34 +45,36 @@ class DetailAppBar extends BaseStatelessWidget implements PreferredSizeWidget {
         ),
       ),
       actions: [
-        GestureDetector(
-          onTap: () => shareEvent(
-            title: listing?.title ?? '',
-            dateLine: formatEventDateFull(listing?.eventStart),
-            address: listing?.address,
-            websiteUrl: listing?.website,
+        if (hasWebsite) ...[
+          GestureDetector(
+            onTap: () => shareEvent(
+              title: listing?.title ?? '',
+              dateLine: formatEventDateFull(listing?.eventStart),
+              address: listing?.displayAddress,
+              websiteUrl: website,
+            ),
+            child: isDark
+                ? SvgPicture.asset(
+                    'assets/svg/listing_details_share_icon_dark.svg',
+                    width: 32.w,
+                    height: 32.h,
+                    // colorFilter: ColorFilter.mode(
+                    //   Theme.of(context).colorScheme.surface,
+                    //   BlendMode.srcIn,
+                    // ),
+                  )
+                : SvgPicture.asset(
+                    'assets/svg/listing_details_share_icon_light.svg',
+                    width: 32.w,
+                    height: 32.h,
+                    // colorFilter: ColorFilter.mode(
+                    //   Theme.of(context).colorScheme.surface,
+                    //   BlendMode.srcIn,
+                    // ),
+                  ),
           ),
-          child: isDark
-              ? SvgPicture.asset(
-                  'assets/svg/listing_details_share_icon_dark.svg',
-                  width: 32.w,
-                  height: 32.h,
-                  // colorFilter: ColorFilter.mode(
-                  //   Theme.of(context).colorScheme.surface,
-                  //   BlendMode.srcIn,
-                  // ),
-                )
-              : SvgPicture.asset(
-                  'assets/svg/listing_details_share_icon_light.svg',
-                  width: 32.w,
-                  height: 32.h,
-                  // colorFilter: ColorFilter.mode(
-                  //   Theme.of(context).colorScheme.surface,
-                  //   BlendMode.srcIn,
-                  // ),
-                ),
-        ),
-        SizedBox(width: 18.w),
+          SizedBox(width: 18.w),
+        ],
       ],
       bottom: const PreferredSize(
         preferredSize: Size.fromHeight(1),

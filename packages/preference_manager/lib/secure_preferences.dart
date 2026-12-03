@@ -20,7 +20,7 @@ const _kFirstLaunchKey = 'secure_storage_first_launch_done';
 
 class SecurePreferences {
   SecurePreferences._({required FlutterSecureStorage storage})
-      : _storage = storage;
+    : _storage = storage;
 
   final FlutterSecureStorage _storage;
 
@@ -51,9 +51,7 @@ class SecurePreferences {
 
     final storage = FlutterSecureStorage(
       aOptions: AndroidOptions(resetOnError: true),
-      iOptions: IOSOptions(
-        accessibility: KeychainAccessibility.unlocked,
-      ),
+      iOptions: IOSOptions(accessibility: KeychainAccessibility.unlocked),
     );
 
     final instance = SecurePreferences._(storage: storage);
@@ -94,7 +92,8 @@ class SecurePreferences {
     required FlutterSecureStorage storage,
     required SharedPreferences sharedPreferences,
   }) async {
-    final isFirstLaunchDone = sharedPreferences.getBool(_kFirstLaunchKey) ?? false;
+    final isFirstLaunchDone =
+        sharedPreferences.getBool(_kFirstLaunchKey) ?? false;
 
     if (!isFirstLaunchDone) {
       developer.log(

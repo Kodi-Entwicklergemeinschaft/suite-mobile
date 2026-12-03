@@ -1,1 +1,1 @@
-enum FavSortOption { newestFirst, oldestFirst, alphabetical }
+enum FavSortOption { recentlyAdded, dateAscending, dateDescending }

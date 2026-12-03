@@ -19,9 +19,9 @@ void showFavFilterBottomSheet(
     builder: (_) => FavFilterBottomSheet(
       title: 'fav_filter_title'.tr,
       options: [
-        'fav_filter_newest_first'.tr,
-        'fav_filter_oldest_first'.tr,
-        'fav_filter_alphabetical'.tr,
+        'fav_filter_last_added'.tr,
+        'fav_filter_date_ascending'.tr,
+        'fav_filter_date_descending'.tr,
       ],
       initialSelectedIndex: selected.index,
       onSelected: (i) => onSelected(FavSortOption.values[i]),
@@ -79,6 +79,7 @@ class _FavFilterBottomSheetState extends State<FavFilterBottomSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildHeader(context, textColor, dividerColor),
+            10.verticalSpace,
             _buildOptions(textColor),
             SizedBox(height: 16.h),
           ],
@@ -87,7 +88,11 @@ class _FavFilterBottomSheetState extends State<FavFilterBottomSheet> {
     );
   }
 
-  Widget _buildHeader(BuildContext context, Color textColor, Color dividerColor) {
+  Widget _buildHeader(
+    BuildContext context,
+    Color textColor,
+    Color dividerColor,
+  ) {
     return Column(
       children: [
         Padding(
@@ -99,13 +104,14 @@ class _FavFilterBottomSheetState extends State<FavFilterBottomSheet> {
                   child: CommonText(
                     titleText: widget.title,
                     textStyle: TextStyle(
-                      fontSize: 17.sp,
+                      fontSize: 20.sp,
                       fontWeight: FontWeight.w700,
                       color: textColor,
                     ),
                   ),
                 ),
               ),
+
               GestureDetector(
                 onTap: () => Navigator.of(context).pop(),
                 child: Container(
@@ -136,7 +142,7 @@ class _FavFilterBottomSheetState extends State<FavFilterBottomSheet> {
             widget.onSelected(index);
           },
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
             child: Row(
               children: [
                 Expanded(
@@ -144,7 +150,7 @@ class _FavFilterBottomSheetState extends State<FavFilterBottomSheet> {
                     titleText: widget.options[index],
                     textStyle: TextStyle(
                       fontSize: 16.sp,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w500,
                       color: textColor,
                     ),
                   ),

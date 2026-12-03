@@ -51,24 +51,27 @@ class OrganizerDetailModel extends BaseModel<OrganizerDetailModel> {
       followerCount: data['followerCount'] as int?,
       upcomingEvents: eventItems,
       upcomingEventsTotal: eventsMap?['total'] as int?,
-      eventsHasMore: (eventsMap?['meta'] as Map<String, dynamic>?)?['hasNextPage'] as bool?,
-      eventsCurrentPage: (eventsMap?['meta'] as Map<String, dynamic>?)?['page'] as int?,
+      eventsHasMore:
+          (eventsMap?['meta'] as Map<String, dynamic>?)?['hasNextPage']
+              as bool?,
+      eventsCurrentPage:
+          (eventsMap?['meta'] as Map<String, dynamic>?)?['page'] as int?,
     );
   }
 
   @override
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'username': username,
-        'displayName': displayName,
-        'avatar': avatar,
-        'summary': summary,
-        'website': website,
-        'address': address,
-        'isFollowing': isFollowing,
-        'followerCount': followerCount,
-        'upcomingEventsTotal': upcomingEventsTotal,
-      };
+    'id': id,
+    'username': username,
+    'displayName': displayName,
+    'avatar': avatar,
+    'summary': summary,
+    'website': website,
+    'address': address,
+    'isFollowing': isFollowing,
+    'followerCount': followerCount,
+    'upcomingEventsTotal': upcomingEventsTotal,
+  };
 
   OrganizerDetailModel copyWith({
     String? id,
@@ -84,20 +87,19 @@ class OrganizerDetailModel extends BaseModel<OrganizerDetailModel> {
     int? upcomingEventsTotal,
     bool? eventsHasMore,
     int? eventsCurrentPage,
-  }) =>
-      OrganizerDetailModel(
-        id: id ?? this.id,
-        username: username ?? this.username,
-        displayName: displayName ?? this.displayName,
-        avatar: avatar ?? this.avatar,
-        summary: summary ?? this.summary,
-        website: website ?? this.website,
-        address: address ?? this.address,
-        isFollowing: isFollowing ?? this.isFollowing,
-        followerCount: followerCount ?? this.followerCount,
-        upcomingEvents: upcomingEvents ?? this.upcomingEvents,
-        upcomingEventsTotal: upcomingEventsTotal ?? this.upcomingEventsTotal,
-        eventsHasMore: eventsHasMore ?? this.eventsHasMore,
-        eventsCurrentPage: eventsCurrentPage ?? this.eventsCurrentPage,
-      );
+  }) => OrganizerDetailModel(
+    id: id ?? this.id,
+    username: username ?? this.username,
+    displayName: displayName ?? this.displayName,
+    avatar: avatar ?? this.avatar,
+    summary: summary ?? this.summary,
+    website: website ?? this.website,
+    address: address ?? this.address,
+    isFollowing: isFollowing ?? this.isFollowing,
+    followerCount: followerCount ?? this.followerCount,
+    upcomingEvents: upcomingEvents ?? this.upcomingEvents,
+    upcomingEventsTotal: upcomingEventsTotal ?? this.upcomingEventsTotal,
+    eventsHasMore: eventsHasMore ?? this.eventsHasMore,
+    eventsCurrentPage: eventsCurrentPage ?? this.eventsCurrentPage,
+  );
 }

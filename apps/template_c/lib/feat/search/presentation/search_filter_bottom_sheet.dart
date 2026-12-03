@@ -51,6 +51,7 @@ class SearchFilterBottomSheet extends BaseStatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildHeader(context, textColor, dividerColor),
+            10.verticalSpace,
             _buildOptions(context, selected, textColor, dividerColor),
             SizedBox(height: 16.h),
           ],
@@ -59,7 +60,11 @@ class SearchFilterBottomSheet extends BaseStatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, Color textColor, Color dividerColor) {
+  Widget _buildHeader(
+    BuildContext context,
+    Color textColor,
+    Color dividerColor,
+  ) {
     return Column(
       children: [
         Padding(
@@ -71,13 +76,14 @@ class SearchFilterBottomSheet extends BaseStatelessWidget {
                   child: CommonText(
                     titleText: 'fav_filter_title'.tr,
                     textStyle: TextStyle(
-                      fontSize: 17.sp,
+                      fontSize: 20.sp,
                       fontWeight: FontWeight.w700,
                       color: textColor,
                     ),
                   ),
                 ),
               ),
+
               GestureDetector(
                 onTap: () => Navigator.of(context).pop(),
                 child: Container(
@@ -106,8 +112,8 @@ class SearchFilterBottomSheet extends BaseStatelessWidget {
   ) {
     final options = [
       (SearchSortOption.newestFirst, 'fav_filter_newest_first'.tr),
-      (SearchSortOption.oldestFirst, 'fav_filter_oldest_first'.tr),
-      (SearchSortOption.alphabetical, 'fav_filter_alphabetical'.tr),
+      (SearchSortOption.dateAscending, 'fav_filter_date_ascending'.tr),
+      (SearchSortOption.dateDescending, 'fav_filter_date_descending'.tr),
     ];
 
     return Column(
@@ -121,7 +127,7 @@ class SearchFilterBottomSheet extends BaseStatelessWidget {
             context.pop();
           },
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
             child: Row(
               children: [
                 Expanded(
@@ -129,7 +135,7 @@ class SearchFilterBottomSheet extends BaseStatelessWidget {
                     titleText: label,
                     textStyle: TextStyle(
                       fontSize: 16.sp,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w500,
                       color: textColor,
                     ),
                   ),
@@ -143,7 +149,11 @@ class SearchFilterBottomSheet extends BaseStatelessWidget {
     );
   }
 
-  Widget _buildRadio(BuildContext context, bool isSelected, Color dividerColor) {
+  Widget _buildRadio(
+    BuildContext context,
+    bool isSelected,
+    Color dividerColor,
+  ) {
     final dotColor = Theme.of(context).extension<AppTextColors>()!.normal;
     return Container(
       width: 24.w,

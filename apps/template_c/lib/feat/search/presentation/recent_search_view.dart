@@ -33,7 +33,7 @@ class RecentSearchView extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               CommonText(
-                titleText : 'recent_searches_title'.tr,
+                titleText: 'recent_searches_title'.tr,
                 textStyle: TextStyle(
                   fontSize: 17.sp,
                   fontWeight: FontWeight.w700,
@@ -43,9 +43,9 @@ class RecentSearchView extends StatelessWidget {
               if (queries.isNotEmpty)
                 GestureDetector(
                   onTap: onClearAll,
-                  child: Text(
-                    'recent_searches_clear'.tr,
-                    style: TextStyle(
+                  child: CommonText(
+                    titleText: 'recent_searches_clear'.tr,
+                    textStyle: TextStyle(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w600,
                       color: textColor,
@@ -89,7 +89,7 @@ class _RecentSearchItemRow extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+        padding: EdgeInsets.symmetric(horizontal: 15.w),
         child: Row(
           children: [
             _buildLeading(context),
@@ -106,11 +106,11 @@ class _RecentSearchItemRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            SizedBox(width: 12.w,),
+            SizedBox(width: 12.w),
             GestureDetector(
               onTap: onRemove,
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10.w,vertical: 10.h),
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
                 child: Icon(
                   Icons.close,
                   size: 15.h,

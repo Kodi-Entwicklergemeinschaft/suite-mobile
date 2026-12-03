@@ -1,6 +1,7 @@
 import 'package:network/network.dart';
 
-class OrganizerFollowResponseModel extends BaseModel<OrganizerFollowResponseModel> {
+class OrganizerFollowResponseModel
+    extends BaseModel<OrganizerFollowResponseModel> {
   final bool success;
   final String? message;
 
@@ -16,7 +17,7 @@ class OrganizerFollowResponseModel extends BaseModel<OrganizerFollowResponseMode
 
   @override
   Map<String, dynamic> toJson() => {
-        'success': success,
-        if (message != null) 'message': message,
-      };
+    'success': success,
+    if (message != null) 'message': message,
+  };
 }

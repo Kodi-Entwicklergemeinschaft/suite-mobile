@@ -5,11 +5,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:locale/localizations.dart';
 import 'package:template_c/core/utils/listing_utils.dart';
 import 'package:template_c/core/constant/state_constant.dart';
-import 'package:go_router/go_router.dart';
+import 'package:template_c/core/widgets/app_back_button.dart';
 import 'package:template_c/core/widgets/dot_indicator_calendar.dart';
+import 'package:template_c/core/widgets/template_c_loader.dart';
 import 'package:template_c/feat/fav/controller/fav_controller.dart';
 import 'package:template_c/feat/home/widgets/listing/listing_item_card.dart';
-import 'package:template_c/router/route_constant.dart';
 
 class FavCalendarView extends BaseStatefulWidget {
   const FavCalendarView({super.key, required this.onClose});
@@ -97,7 +97,7 @@ class _FavCalendarViewState extends BaseStatefulWidgetState<FavCalendarView> {
               20.verticalSpace,
 
               if (state.calendarViewStateConstant == StateConstant.loading)
-                Center(child: CircularProgressIndicator()),
+                Center(child: TemplateCLoader(compact: true)),
 
               if (state.calendarViewStateConstant == StateConstant.success &&
                   state.calendarViewListOfFav.isEmpty)
@@ -114,6 +114,8 @@ class _FavCalendarViewState extends BaseStatefulWidgetState<FavCalendarView> {
               if (state.calendarViewStateConstant == StateConstant.success &&
                   state.calendarViewListOfFav.isNotEmpty)
                 _buildList(context),
+
+              24.verticalSpace,
             ],
           ),
         ),
@@ -134,11 +136,7 @@ class _FavCalendarViewState extends BaseStatefulWidgetState<FavCalendarView> {
             padding: EdgeInsets.symmetric(horizontal: 8.w),
             child: Row(
               children: [
-                IconButton(
-                  onPressed: widget.onClose,
-                  icon: const Icon(Icons.chevron_left),
-                  iconSize: 28.r,
-                ),
+                AppBackButton(onTap: widget.onClose),
                 Expanded(
                   child: Center(
                     child: CommonText(
@@ -188,11 +186,12 @@ class _FavCalendarViewState extends BaseStatefulWidgetState<FavCalendarView> {
         (state.calendarViewHasNextPage ? 1 : 0);
 
     return Container(
-      height: 120.h,
+      height: 112.w,
       width: double.infinity,
       color: Colors.transparent,
       margin: EdgeInsets.symmetric(horizontal: 16.w),
       child: ListView.separated(
+        clipBehavior: Clip.none,
         controller: _scrollController,
         scrollDirection: Axis.horizontal,
         shrinkWrap: true,
@@ -203,7 +202,7 @@ class _FavCalendarViewState extends BaseStatefulWidgetState<FavCalendarView> {
               child: SizedBox(
                 width: 24.w,
                 height: 24.w,
-                child: const CircularProgressIndicator(strokeWidth: 2),
+                child: const TemplateCLoader(compact: true, size: 24),
               ),
             );
           }
@@ -214,13 +213,12 @@ class _FavCalendarViewState extends BaseStatefulWidgetState<FavCalendarView> {
               model: item,
               onTap: item.id == null
                   ? null
-                  : () {
-                      context.pushNamed(
-                        RouteConstant.listingDetail.name,
-                        pathParameters: {'id': item.id!},
-                        queryParameters: {'familyKey': familyKey},
-                      );
-                    },
+                  : () => openListingDetail(
+                      context,
+                      ref,
+                      item,
+                      familyKey: familyKey,
+                    ),
             ),
           );
         },

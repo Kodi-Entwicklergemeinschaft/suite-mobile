@@ -34,7 +34,7 @@ dependencies:
   shimmer: ^3.0.0
   connectivity_plus: ^7.0.0
   flutter_html: ^3.0.0
-  upgrader: ^11.4.0
+  upgrader: ^13.7.0
   package_info_plus: ^9.0.1
 
 dev_dependencies:

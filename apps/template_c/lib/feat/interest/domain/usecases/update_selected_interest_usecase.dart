@@ -6,9 +6,9 @@ import 'package:template_c/feat/interest/domain/repositories/interest_repo.dart'
 
 final updateSelectedInterestUsecaseProvider =
     Provider<UpdateSelectedInterestUsecase>((ref) {
-  final repository = ref.watch(interestRepositoryProvider);
-  return UpdateSelectedInterestUsecase(repository: repository);
-});
+      final repository = ref.watch(interestRepositoryProvider);
+      return UpdateSelectedInterestUsecase(repository: repository);
+    });
 
 class UpdateSelectedInterestUsecase
     implements BaseUseCase<SelectedResponseModel, List<String>> {

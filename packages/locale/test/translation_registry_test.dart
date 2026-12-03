@@ -21,10 +21,7 @@ void main() {
     });
 
     test('should register translations for a locale', () {
-      const translations = {
-        'key1': 'value1',
-        'key2': 'value2',
-      };
+      const translations = {'key1': 'value1', 'key2': 'value2'};
 
       registry.registerTranslations('en', translations);
 
@@ -38,10 +35,7 @@ void main() {
     });
 
     test('should merge translations when registering same locale twice', () {
-      const initialTranslations = {
-        'key1': 'value1',
-        'key2': 'value2',
-      };
+      const initialTranslations = {'key1': 'value1', 'key2': 'value2'};
 
       const additionalTranslations = {
         'key2': 'new_value2', // Override existing key
@@ -122,7 +116,9 @@ void main() {
       expect(result, isNotNull);
       expect(result!['appTitle'], equals('My App'));
       expect(
-          result['welcome'], equals('Welcome to Feature')); // Feature overrides
+        result['welcome'],
+        equals('Welcome to Feature'),
+      ); // Feature overrides
       expect(result['featureTitle'], equals('Feature'));
     });
 

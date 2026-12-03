@@ -5,17 +5,23 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:locale/localizations.dart';
 import 'package:go_router/go_router.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:permission_handler/permission_handler.dart'
+    show openAppSettings;
+import 'package:template_c/core/constant/action_constant.dart';
+import 'package:template_c/core/model/action_response_model.dart';
 import 'package:template_c/core/feature_flags.dart';
+import 'package:template_c/core/providers/auth_state_provider.dart';
+import 'package:template_c/core/utils/template_c_colors.dart';
 import 'package:template_c/feat/handler/template_c_handler.dart';
 import 'package:template_c/feat/legal/constant/legal_type.dart';
 import 'package:template_c/feat/legal/controller/legal_controller.dart';
 import 'package:template_c/feat/legal/model/response/legal_response_model.dart';
-import 'package:template_c/feat/location_onboarding/presentation/location_onboarding_params.dart';
+import 'package:template_c/feat/location_selection/presentation/location_selection_params.dart';
 import 'package:template_c/feat/interest/presentation/interest_selection_params.dart';
 import 'package:template_c/router/route_constant.dart';
 
 import 'package:theme/theme.dart';
+import 'package:template_c/feat/bottom_navigation/controller/bottom_navigation_controller.dart';
 import 'package:template_c/feat/home/controller/home_controller.dart';
 import 'package:template_c/feat/profile/controllers/faq_controller.dart';
 import 'package:template_c/feat/profile/controllers/profile_controller.dart';
@@ -139,10 +145,10 @@ class _ProfileBottomSheetState
                   _buildInterestsAndLocationRow(
                     surfaceColor,
                     dividerColor,
-                    primaryColor,
                     textColor,
                     context,
                     ref,
+                    isDark,
                   ),
                   SizedBox(height: 48.h),
                   _buildSettingsSections(
@@ -204,14 +210,17 @@ class _ProfileBottomSheetState
               ),
             ],
           ),
-          SizedBox(height: 24.h),
-          _buildStatsRow(
-            profile.data?.events,
-            profile.data?.organizer,
-            textColor,
-            subTextColor,
-            dividerColor,
-          ),
+          if (ref.watch(isFavouritesEnabledProvider)) ...[
+            SizedBox(height: 24.h),
+            _buildStatsRow(
+              context,
+              profile.data?.events,
+              profile.data?.organizer,
+              textColor,
+              subTextColor,
+              dividerColor,
+            ),
+          ],
         ],
       ),
     );
@@ -256,7 +265,7 @@ class _ProfileBottomSheetState
     if (isGuest) {
       return Center(
         child: CommonText(
-          titleText: 'GU',
+          titleText: 'G',
           textStyle: TextStyle(
             fontSize: 22.sp,
             fontWeight: FontWeight.w600,
@@ -304,7 +313,9 @@ class _ProfileBottomSheetState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CommonText(
-            titleText: (firstName != '' && lastName != '')
+            titleText: isGuest
+                ? 'profile_guest_user_name'.tr
+                : ((firstName ?? '').isNotEmpty && (lastName ?? '').isNotEmpty)
                 ? "$firstName $lastName"
                 : "- -",
             textStyle: TextStyle(
@@ -332,7 +343,11 @@ class _ProfileBottomSheetState
     );
   }
 
+  // Favourites is a CMS-toggled feature (clientSettings.favourites.enable).
+  // The caller only renders this whole row — favourites entry point, Events
+  // count, and Organizer count — when the tenant has it enabled.
   Widget _buildStatsRow(
+    BuildContext context,
     int? events,
     int? organizer,
     Color textColor,
@@ -343,11 +358,30 @@ class _ProfileBottomSheetState
       children: [
         Expanded(
           child: GestureDetector(
-            onTap: () {},
+            onTap: () {
+              // Switch to the favourites tab only when the bottom bar is the
+              // visible screen; over a pushed screen the switch would happen
+              // out of sight, so open the favourites screen as before.
+              final matches = GoRouter.of(
+                context,
+              ).routerDelegate.currentConfiguration.matches;
+              final topRoute = matches.isEmpty ? null : matches.last.route;
+              final onBottomNav =
+                  topRoute is GoRoute &&
+                  topRoute.name == RouteConstant.bottomNav.name;
+
+              Navigator.of(context).pop();
+              final switched =
+                  onBottomNav &&
+                  ref
+                      .read(bottomNavigationControllerProvider.notifier)
+                      .selectTabByTarget(RouteConstant.fav.name);
+              if (!switched) context.pushNamed(RouteConstant.fav.name);
+            },
             child: Container(
               height: 42.h,
               decoration: BoxDecoration(
-                color: dividerColor.withValues(alpha: 0.4),
+                color: context.templateColors.buttonLink,
                 borderRadius: BorderRadius.circular(100.r),
                 border: Border.all(color: dividerColor),
               ),
@@ -409,10 +443,10 @@ class _ProfileBottomSheetState
   Widget _buildInterestsAndLocationRow(
     Color surfaceColor,
     Color dividerColor,
-    Color primaryColor,
     Color textColor,
     BuildContext context,
     WidgetRef ref,
+    bool isDark,
   ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -423,6 +457,7 @@ class _ProfileBottomSheetState
             dividerColor,
             textColor,
             context,
+            isDark,
           ),
         ),
         SizedBox(width: 18.w),
@@ -430,10 +465,10 @@ class _ProfileBottomSheetState
           child: _buildLocationCard(
             surfaceColor,
             dividerColor,
-            primaryColor,
             textColor,
             context,
             ref,
+            isDark,
           ),
         ),
       ],
@@ -445,6 +480,7 @@ class _ProfileBottomSheetState
     Color dividerColor,
     Color textColor,
     BuildContext context,
+    bool isDark,
   ) {
     return GestureDetector(
       onTap: () {
@@ -456,7 +492,9 @@ class _ProfileBottomSheetState
               if (context.mounted) {
                 // Navigator.of(context).pop();
                 ref.invalidate(homeControllerProvider);
-                ref.read(homeControllerProvider.notifier).refreshAll();
+                ref
+                    .read(homeControllerProvider.notifier)
+                    .refreshAfterLocationOrInterestChange();
               }
             },
           ),
@@ -478,99 +516,37 @@ class _ProfileBottomSheetState
         ),
         child: Column(
           children: [
-            SizedBox(
+            Container(
               height: 100.h,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    right: 35.w,
-                    top: 0,
-                    child: Transform.rotate(
-                      angle: 0.032,
-                      child: _buildInterestPin(
-                        Icons.theater_comedy_outlined,
-                        dividerColor,
-                        context,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 25.w,
-                    top: 28.h,
-                    child: Transform.rotate(
-                      angle: -0.101,
-                      child: _buildInterestPin(
-                        Icons.bar_chart_outlined,
-                        dividerColor,
-                        context,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    right: 20.w,
-                    bottom: 0,
-                    child: Transform.rotate(
-                      angle: 0.133,
-                      child: _buildInterestPin(
-                        Icons.chat_bubble_outline,
-                        dividerColor,
-                        context,
-                      ),
-                    ),
+              width: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(4.r),
+                border: Border.all(
+                  color: context.templateColors.boxInBox,
+                  width: 5,
+                ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x1F000000),
+                    offset: Offset(0, 1.73),
+                    blurRadius: 10.4,
                   ),
                 ],
               ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(4.r),
+                child: Image.asset(
+                  isDark
+                      ? 'assets/images/interest_dark.png'
+                      : 'assets/images/interest_light.png',
+                  fit: BoxFit.cover,
+                ),
+              ),
             ),
             SizedBox(height: 16.h),
-            _buildPillButton('interests'.tr, dividerColor, textColor),
+            _buildPillButton(context, 'interests'.tr, dividerColor, textColor),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildInterestPin(
-    IconData icon,
-    Color dividerColor,
-    BuildContext context,
-  ) {
-    return Container(
-      width: 42.w,
-      height: 52.h,
-      decoration: const BoxDecoration(
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x1F000000),
-            offset: Offset(0, 2),
-            blurRadius: 8,
-          ),
-        ],
-      ),
-      child: Stack(
-        alignment: Alignment.topCenter,
-        children: [
-          Positioned(
-            bottom: 5.h,
-            child: Icon(Icons.location_pin, size: 32.sp, color: dividerColor),
-          ),
-          Container(
-            padding: EdgeInsets.all(2.w),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(5.r),
-              color: dividerColor,
-            ),
-            child: Container(
-              width: 33.w,
-              height: 33.h,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.secondary,
-                borderRadius: BorderRadius.circular(4.r),
-              ),
-              child: Icon(icon, size: 18.sp, color: const Color(0xFF151B23)),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -578,19 +554,20 @@ class _ProfileBottomSheetState
   Widget _buildLocationCard(
     Color surfaceColor,
     Color dividerColor,
-    Color primaryColor,
     Color textColor,
     BuildContext context,
     WidgetRef ref,
+    bool isDark,
   ) {
     return GestureDetector(
       onTap: () {
         context.pushNamed(
-          RouteConstant.locationOnboarding.name,
-          extra: LocationOnboardingParams(
-            isSkip: false,
+          RouteConstant.locationSelection.name,
+          extra: LocationSelectionParams(
             onConfirm: (context) {
-              ref.read(homeControllerProvider.notifier).refreshAll();
+              ref
+                  .read(homeControllerProvider.notifier)
+                  .refreshAfterLocationOrInterestChange();
               if (context.mounted) {
                 // Close screen + profile sheet and then ensure bottom nav is shown.
                 Navigator.of(context).pop();
@@ -622,7 +599,10 @@ class _ProfileBottomSheetState
               width: double.infinity,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(4.r),
-                border: Border.all(color: dividerColor, width: 5),
+                border: Border.all(
+                  color: context.templateColors.boxInBox,
+                  width: 5,
+                ),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x1F000000),
@@ -633,36 +613,21 @@ class _ProfileBottomSheetState
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(4.r),
-                child: Stack(
-                  children: [
-                    SizedBox.expand(
-                      child: CustomPaint(painter: _MapPlaceholderPainter()),
-                    ),
-                    Center(
-                      child: Container(
-                        width: 60.w,
-                        height: 60.h,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: primaryColor.withValues(alpha: 0.5),
-                            width: 2,
-                          ),
-                          color: primaryColor.withValues(alpha: 0.08),
-                        ),
-                        child: Icon(
-                          Icons.my_location,
-                          size: 20.sp,
-                          color: primaryColor,
-                        ),
-                      ),
-                    ),
-                  ],
+                child: Image.asset(
+                  isDark
+                      ? 'assets/images/location_dark.png'
+                      : 'assets/images/location_light.png',
+                  fit: BoxFit.cover,
                 ),
               ),
             ),
             SizedBox(height: 16.h),
-            _buildPillButton('your_location'.tr, dividerColor, textColor),
+            _buildPillButton(
+              context,
+              'your_location'.tr,
+              dividerColor,
+              textColor,
+            ),
           ],
         ),
       ),
@@ -670,12 +635,17 @@ class _ProfileBottomSheetState
   }
 
   /// Pill-shaped label button used inside the Interests and Location cards.
-  Widget _buildPillButton(String label, Color dividerColor, Color textColor) {
+  Widget _buildPillButton(
+    BuildContext context,
+    String label,
+    Color dividerColor,
+    Color textColor,
+  ) {
     return Container(
       height: 36.h,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: dividerColor.withValues(alpha: 0.4),
+        color: context.templateColors.buttonLink,
         borderRadius: BorderRadius.circular(100.r),
         border: Border.all(color: dividerColor),
       ),
@@ -694,6 +664,53 @@ class _ProfileBottomSheetState
 
   // // ─── Settings list ─────────────────────────────────────────────────────────
 
+  Future<bool?> _showEnableNotificationsDialog(BuildContext context) {
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        final dialogTheme = Theme.of(dialogContext);
+        final onDialogBackgroundColor = dialogTheme.colorScheme.onSurface;
+        return AlertDialog(
+          title: CommonText(
+            titleText: 'onboarding_push_notification_dialog_title'.tr,
+            textStyle: dialogTheme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: onDialogBackgroundColor,
+            ),
+          ),
+          content: CommonText(
+            titleText: 'onboarding_push_notification_dialog_body'.tr,
+            textStyle: dialogTheme.textTheme.bodyMedium?.copyWith(
+              color: onDialogBackgroundColor,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: CommonText(
+                titleText: 'onboarding_push_notification_dialog_cancel'.tr,
+                textStyle: TextStyle(
+                  color: onDialogBackgroundColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: CommonText(
+                titleText: 'onboarding_push_notification_dialog_confirm'.tr,
+                textStyle: TextStyle(
+                  color: onDialogBackgroundColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _buildSettingsSections(
     BuildContext context,
     ProfileState profile,
@@ -705,6 +722,11 @@ class _ProfileBottomSheetState
     Color errorColor,
     String version,
   ) {
+    // The FAQ row is shown only when the backend sends a usable FAQ action;
+    // without one the row would be a dead tap.
+    final faqAction = ref.watch(faqProvider)?.action;
+    final showFaq = isUsableFaqAction(faqAction);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -721,9 +743,26 @@ class _ProfileBottomSheetState
               ),
               label: 'notifications'.tr,
               trailing: CommonSwitchToggle(
-                value: profile.notificationsEnabled,
+                value:
+                    profile.deviceNotificationGranted &&
+                    profile.notificationsEnabled,
                 onChanged: (_) async {
-                  await openAppSettings();
+                  if (!profile.deviceNotificationGranted) {
+                    if (profile.deviceNotificationPermanentlyDenied) {
+                      final shouldOpenSettings =
+                          await _showEnableNotificationsDialog(context);
+                      if (shouldOpenSettings != true || !context.mounted) {
+                        return;
+                      }
+                      await openAppSettings();
+                    } else {
+                      await controller.requestOrRedirectToSettings();
+                    }
+                  } else {
+                    await controller.saveNotificationPrefs(
+                      notificationsOverride: !profile.notificationsEnabled,
+                    );
+                  }
                 },
                 activeColor: primaryColor,
               ),
@@ -752,31 +791,24 @@ class _ProfileBottomSheetState
                 label: 'settings'.tr,
                 onTap: () => showSettingsBottomSheet(context),
               ),
-              SizedBox(height: 32.h),
-              CommonMenuRow(
-                iconWidget: SvgPicture.asset(
-                  'assets/svg/faq_icon.svg',
-                  width: 20.sp,
-                  height: 20.sp,
-                  colorFilter: ColorFilter.mode(
-                    textColor, // match your theme
-                    BlendMode.srcIn,
+              if (showFaq) ...[
+                SizedBox(height: 32.h),
+                CommonMenuRow(
+                  iconWidget: SvgPicture.asset(
+                    'assets/svg/faq_icon.svg',
+                    width: 20.sp,
+                    height: 20.sp,
+                    colorFilter: ColorFilter.mode(
+                      textColor, // match your theme
+                      BlendMode.srcIn,
+                    ),
                   ),
+                  label: 'faq'.tr,
+                  onTap: () => ref
+                      .read(templateCHandlerProvider)
+                      .executeAction(context, faqAction!, title: 'faq'.tr),
                 ),
-                label: 'faq'.tr,
-                onTap: () {
-                  final faqData = ref.read(faqProvider);
-                  if (faqData?.action != null) {
-                    ref
-                        .read(templateCHandlerProvider)
-                        .executeAction(
-                          context,
-                          faqData!.action!,
-                          title: 'faq'.tr,
-                        );
-                  }
-                },
-              ),
+              ],
               SizedBox(height: 32.h),
               CommonMenuRow(
                 iconWidget: SvgPicture.asset(
@@ -793,6 +825,34 @@ class _ProfileBottomSheetState
                   _executeAction(LegalType.privacyPolicy, 'privacy_policy'.tr);
                 },
               ),
+              for (final item in profile.profilePageItems)
+                if (item.action?.config?.requireLogin != true ||
+                    ref.watch(authStateProvider)) ...[
+                  SizedBox(height: 32.h),
+                  CommonMenuRow(
+                    iconWidget: (item.icon?.isNotEmpty ?? false)
+                        ? CommonImage(
+                            imagePath: item.icon!,
+                            width: 20.sp,
+                            height: 20.sp,
+                            color: textColor,
+                          )
+                        : Icon(
+                            Icons.chevron_right,
+                            size: 20.sp,
+                            color: textColor,
+                          ),
+                    label: item.title ?? '',
+                    onTap: () {
+                      final action = item.action;
+                      if (action != null) {
+                        ref
+                            .read(templateCHandlerProvider)
+                            .executeAction(context, action, title: item.title);
+                      }
+                    },
+                  ),
+                ],
             ],
           ),
         ),
@@ -814,7 +874,7 @@ class _ProfileBottomSheetState
                   ),
                 ),
                 label: 'share_app'.tr,
-                onTap: () {},
+                onTap: () => shareApp(context: context),
               ),
               SizedBox(height: 32.h),
               CommonMenuRow(
@@ -845,7 +905,7 @@ class _ProfileBottomSheetState
                       textStyle: TextStyle(
                         fontSize: 17.sp,
                         fontWeight: FontWeight.w500,
-                        color: errorColor,
+                        color: TemplateCColors.buttonRed,
                       ),
                     ),
                   ),
@@ -853,7 +913,8 @@ class _ProfileBottomSheetState
               if (profile.isGuestUser == true)
                 GestureDetector(
                   onTap: () {
-                    context.goNamed(RouteConstant.onboarding.name);
+                    context.pop();
+                    context.pushNamed(RouteConstant.signin.name);
                   },
                   behavior: HitTestBehavior.opaque,
                   child: SizedBox(
@@ -877,12 +938,14 @@ class _ProfileBottomSheetState
           padding: const EdgeInsets.fromLTRB(12, 36, 36, 36),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: CommonText(
-              titleText: '${'version'.tr} ${version}',
-              textStyle: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w600,
-                color: textColor,
+            child: BuildInfoTapDetector(
+              child: CommonText(
+                titleText: '${'version'.tr} ${version}',
+                textStyle: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                  color: textColor,
+                ),
               ),
             ),
           ),
@@ -892,45 +955,16 @@ class _ProfileBottomSheetState
   }
 }
 
-// ─── Map Placeholder Painter ───────────────────────────────────────────────
-
-class _MapPlaceholderPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(
-      Rect.fromLTWH(0, 0, size.width, size.height),
-      Paint()..color = const Color(0xFFE8EFF4),
-    );
-
-    final gridPaint = Paint()
-      ..color = const Color(0xFFD0DCE8)
-      ..strokeWidth = 0.5
-      ..style = PaintingStyle.stroke;
-
-    for (double x = 0; x < size.width; x += 16) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
-    }
-    for (double y = 0; y < size.height; y += 16) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
-    }
-
-    final roadPaint = Paint()
-      ..color = const Color(0xFFC2D0DC)
-      ..strokeWidth = 5
-      ..style = PaintingStyle.stroke;
-
-    canvas.drawLine(
-      Offset(0, size.height * 0.45),
-      Offset(size.width, size.height * 0.45),
-      roadPaint,
-    );
-    canvas.drawLine(
-      Offset(size.width * 0.38, 0),
-      Offset(size.width * 0.38, size.height),
-      roadPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_MapPlaceholderPainter oldDelegate) => false;
+/// Whether the FAQ action from `GET /api/support/faq` can actually open
+/// something: it needs a type, and link actions also need a URL. Without a
+/// usable action the profile sheet hides the FAQ row instead of showing a
+/// row that does nothing when tapped.
+bool isUsableFaqAction(ActionResponseModel? action) {
+  final type = action?.type?.trim() ?? '';
+  if (type.isEmpty) return false;
+  final isLink =
+      type == ActionConstant.urlWebview.name ||
+      type == ActionConstant.urlBrowser.name;
+  if (!isLink) return true;
+  return action?.config?.url?.trim().isNotEmpty == true;
 }

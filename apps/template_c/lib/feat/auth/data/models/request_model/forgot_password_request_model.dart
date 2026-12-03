@@ -2,13 +2,9 @@
 class ForgotPasswordRequestModel {
   final String username;
 
-  ForgotPasswordRequestModel({
-    required this.username,
-  });
+  ForgotPasswordRequestModel({required this.username});
 
   Map<String, dynamic> toJson() {
-    return {
-      'username': username,
-    };
+    return {'username': username};
   }
 }

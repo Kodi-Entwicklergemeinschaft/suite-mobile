@@ -23,7 +23,9 @@ class GetFavListingDateResponseModel
   GetFavListingDateResponseModel fromJson(Map<String, dynamic> json) {
     return GetFavListingDateResponseModel(
       success: json['success'],
-      data: json['data'] != null ? GetFavListingDateDataModel.fromJson(json['data']) : null,
+      data: json['data'] != null
+          ? GetFavListingDateDataModel.fromJson(json['data'])
+          : null,
       message: json['message'],
       timestamp: json['timestamp'],
       path: json['path'],

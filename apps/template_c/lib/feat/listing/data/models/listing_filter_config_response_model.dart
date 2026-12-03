@@ -41,9 +41,13 @@ class FilterSectionData {
   });
 
   factory FilterSectionData.fromJson(Map<String, dynamic> json) {
-    final items = (json['items'] as List?)
-        ?.map((item) => FilterOptionItem.fromJson(item as Map<String, dynamic>))
-        .toList() ?? [];
+    final items =
+        (json['items'] as List?)
+            ?.map(
+              (item) => FilterOptionItem.fromJson(item as Map<String, dynamic>),
+            )
+            .toList() ??
+        [];
 
     return FilterSectionData(
       label: json['label'] as String? ?? '',
@@ -58,15 +62,14 @@ class FilterConfigData {
   final FilterSectionData? dateRange;
   final FilterSectionData? locality;
 
-  FilterConfigData({
-    this.dateRange,
-    this.locality,
-  });
+  FilterConfigData({this.dateRange, this.locality});
 
   factory FilterConfigData.fromJson(Map<String, dynamic> json) {
     return FilterConfigData(
       dateRange: json['dateRange'] != null
-          ? FilterSectionData.fromJson(json['dateRange'] as Map<String, dynamic>)
+          ? FilterSectionData.fromJson(
+              json['dateRange'] as Map<String, dynamic>,
+            )
           : null,
       locality: json['locality'] != null
           ? FilterSectionData.fromJson(json['locality'] as Map<String, dynamic>)
@@ -100,10 +103,6 @@ class ListingFilterConfigResponseModel implements BaseModel {
 
   @override
   Map<String, dynamic> toJson() {
-    return {
-      'success': success,
-      'data': data,
-      'message': message,
-    };
+    return {'success': success, 'data': data, 'message': message};
   }
 }

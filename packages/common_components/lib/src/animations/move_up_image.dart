@@ -1,6 +1,3 @@
-
-
-
 import 'package:flutter/material.dart';
 
 /// A reusable widget that moves *any* child widget upward by [distance]
@@ -41,7 +38,6 @@ class _MoveUpWithFillerState extends State<MoveUpWithFiller> {
       alignment: widget.alignment,
       children: [
         if (widget.filler != null) widget.filler!,
-
         AnimatedSlide(
           duration: widget.duration,
           curve: widget.curve,

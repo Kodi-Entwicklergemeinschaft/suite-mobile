@@ -7,8 +7,8 @@ import 'package:template_c/feat/search/filter/search_filter_state.dart';
 
 final searchFilterControllerProvider =
     NotifierProvider<SearchFilterController, SearchFilterState>(
-  () => SearchFilterController(),
-);
+      () => SearchFilterController(),
+    );
 
 class SearchFilterController extends Notifier<SearchFilterState> {
   GetInterestConfigUsecase get _useCase =>
@@ -19,7 +19,8 @@ class SearchFilterController extends Notifier<SearchFilterState> {
 
   Future<void> loadInterests() async {
     if (state.stateConstant == StateConstant.success ||
-        state.stateConstant == StateConstant.loading && state.groups.isNotEmpty) {
+        state.stateConstant == StateConstant.loading &&
+            state.groups.isNotEmpty) {
       return;
     }
     state = state.copyWith(stateConstant: StateConstant.loading);
@@ -37,7 +38,9 @@ class SearchFilterController extends Notifier<SearchFilterState> {
   }
 
   void toggleInterest(InterestCategoriesChildern interest) {
-    final current = List<InterestCategoriesChildern>.from(state.selectedInterests);
+    final current = List<InterestCategoriesChildern>.from(
+      state.selectedInterests,
+    );
     if (current.contains(interest)) {
       current.remove(interest);
     } else {
@@ -47,8 +50,9 @@ class SearchFilterController extends Notifier<SearchFilterState> {
   }
 
   void removeInterest(InterestCategoriesChildern interest) {
-    final current = List<InterestCategoriesChildern>.from(state.selectedInterests)
-      ..remove(interest);
+    final current = List<InterestCategoriesChildern>.from(
+      state.selectedInterests,
+    )..remove(interest);
     state = state.copyWith(selectedInterests: current);
   }
 

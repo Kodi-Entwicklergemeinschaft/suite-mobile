@@ -27,35 +27,37 @@ class SearchBarWidget extends StatefulWidget {
   final Color? hintTextColor;
   final Color? textColor;
   final double? hintFontSize;
+  final FontWeight? hintFontWeight;
   final Color? cursorColor;
 
-  const SearchBarWidget(
-      {super.key,
-      this.label,
-      this.controller,
-      this.onClear,
-      this.onDone,
-      this.onTap,
-      this.permanentSuffixIcon,
-      this.fillColor,
-      this.filled = true,
-      this.showBorder = false,
-      this.borderColor,
-      this.borderRadius = 8.0,
-      this.focusColor,
-      this.onChanged,
-      this.readOnly = false,
-      this.focusNode,
-      this.contentPadding,
-      this.minHeight,
-      this.maxHeight,
-      this.hintText,
-      this.prefixIcon,
-      this.hintTextColor,
-      this.textColor,
-      this.hintFontSize,
-      this.cursorColor,
-      });
+  const SearchBarWidget({
+    super.key,
+    this.label,
+    this.controller,
+    this.onClear,
+    this.onDone,
+    this.onTap,
+    this.permanentSuffixIcon,
+    this.fillColor,
+    this.filled = true,
+    this.showBorder = false,
+    this.borderColor,
+    this.borderRadius = 8.0,
+    this.focusColor,
+    this.onChanged,
+    this.readOnly = false,
+    this.focusNode,
+    this.contentPadding,
+    this.minHeight,
+    this.maxHeight,
+    this.hintText,
+    this.prefixIcon,
+    this.hintTextColor,
+    this.textColor,
+    this.hintFontSize,
+    this.hintFontWeight,
+    this.cursorColor,
+  });
 
   @override
   State<SearchBarWidget> createState() => _SearchBarWidgetState();
@@ -110,6 +112,7 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
         hintText: widget.hintText ?? 'search'.tr,
         hintTextColor: widget.hintTextColor,
         hintFontSize: widget.hintFontSize,
+        hintFontWeight: widget.hintFontWeight,
         textColor: widget.textColor,
         cursorColor: widget.cursorColor,
         controller: _controller,
@@ -120,7 +123,8 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
         onTap: widget.onTap,
         readOnly: widget.readOnly,
         isDense: true,
-        contentPadding: widget.contentPadding ?? EdgeInsets.symmetric(horizontal: 12.w),
+        contentPadding:
+            widget.contentPadding ?? EdgeInsets.symmetric(horizontal: 12.w),
         prefixIcon: widget.prefixIcon,
         suffixIcon: widget.permanentSuffixIcon,
       ),

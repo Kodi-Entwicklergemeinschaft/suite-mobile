@@ -7,7 +7,7 @@ class AppSnackBar {
   static void show(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: CommonText(titleText: message),
+        content: CommonText(titleText: message, isLiveRegion: true),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -26,7 +26,7 @@ class AppSnackBar {
         backgroundColor: appTheme.colorScheme.error,
         showCloseIcon: true,
         closeIconColor: Colors.white,
-        duration: const Duration(seconds: 20),
+        duration: const Duration(seconds: 4),
       ),
     );
   }
@@ -65,7 +65,8 @@ class AppSnackBar {
     return CommonText(
       titleText: message.replaceAll('Exception:', ''),
       overflow: TextOverflow.visible,
-      textStyle: TextStyle(color: Colors.white),
+      textStyle: const TextStyle(color: Colors.white),
+      isLiveRegion: true,
     );
   }
 }

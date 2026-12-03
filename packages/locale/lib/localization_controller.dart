@@ -8,7 +8,8 @@ import 'package:preference_manager/shared_pref.dart';
 
 var localizationControllerProvider =
     StateNotifierProvider<LocalizationController, Locale>(
-        (ref) => LocalizationController(ref.watch(preferenceManagerProvider)));
+  (ref) => LocalizationController(ref.watch(preferenceManagerProvider)),
+);
 
 class LocalizationController extends StateNotifier<Locale> {
   LocalizationController([this._preferences])
@@ -21,9 +22,14 @@ class LocalizationController extends StateNotifier<Locale> {
   final PreferenceManager? _preferences;
 
   static Locale _getDefaultLocale(PreferenceManager? preferences) {
-    final deviceLocale = PlatformDispatcher.instance.locale.languageCode;
     final registered = TranslationRegistry.instance.getRegisteredLocales();
 
+    final savedLocale = preferences?.getStringOrNull('locale');
+    if (savedLocale != null && registered.contains(savedLocale)) {
+      return Locale(savedLocale);
+    }
+
+    final deviceLocale = PlatformDispatcher.instance.locale.languageCode;
     if (registered.contains(deviceLocale)) {
       preferences?.saveString('locale', deviceLocale);
       return Locale(deviceLocale);

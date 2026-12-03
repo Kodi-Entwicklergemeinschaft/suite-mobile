@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:network/network.dart';
 import 'package:preference_manager/secure_preferences.dart';
@@ -16,6 +15,7 @@ import 'package:template_c/feat/auth/data/models/respnse_model/login_response_mo
 import 'package:template_c/feat/auth/data/models/respnse_model/me_response_model.dart';
 import 'package:template_c/feat/auth/data/models/respnse_model/register_response_model.dart';
 import 'package:template_c/feat/auth/data/models/respnse_model/change_password_response_model.dart';
+import 'package:template_c/core/utils/config_mode.dart';
 
 /// Provider for AuthService
 final authServiceProvider = Provider<AuthService>((ref) {
@@ -43,17 +43,17 @@ class AuthService {
        _secureStorage = secureStorage,
        _sharedPreferences = sharedPreferences;
 
-  bool get _isLiveMode {
-    final base = dotenv.maybeGet('BASE_URL') ?? '';
-    return base.isNotEmpty && !base.startsWith('YOUR_');
-  }
-
   /// Register new user
   Future<Either<Exception, RegisterResponseModel>> register(
     RegisterRequestModel request,
   ) async {
-    if (!_isLiveMode) {
-      return Right(RegisterResponseModel(success: true, message: 'Registration successful.'));
+    if (!isLiveMode) {
+      return Right(
+        RegisterResponseModel(
+          success: true,
+          message: 'Registration successful.',
+        ),
+      );
     }
     final result = await _apiHelper.postRequest<RegisterResponseModel>(
       path: ApiEndpoints.authRegister,
@@ -67,14 +67,16 @@ class AuthService {
   Future<Either<Exception, LoginResponseModel>> login(
     Map<String, dynamic> credentials,
   ) async {
-    if (!_isLiveMode) {
-      return Right(LoginResponseModel(
-        accessToken: '',
-        refreshToken: '',
-        expiresIn: 86400,
-        success: true,
-        message: 'Login successful.',
-      ));
+    if (!isLiveMode) {
+      return Right(
+        LoginResponseModel(
+          accessToken: '',
+          refreshToken: '',
+          expiresIn: 86400,
+          success: true,
+          message: 'Login successful.',
+        ),
+      );
     }
     return await _apiHelper.postRequest<LoginResponseModel>(
       path: ApiEndpoints.authLogin,
@@ -85,7 +87,7 @@ class AuthService {
 
   /// Logout user
   Future<Either<Exception, void>> logout() async {
-    if (!_isLiveMode) return const Right(null);
+    if (!isLiveMode) return const Right(null);
     final result = await _apiHelper.postRequest<LoginResponseModel>(
       path: ApiEndpoints.authLogout,
       body: {},
@@ -102,7 +104,8 @@ class AuthService {
     required String refreshToken,
     required int expiresIn,
     UserRole? role,
-    bool isGuest = true, UserModel? user,
+    bool isGuest = true,
+    UserModel? user,
   }) async {
     await Future.wait([
       _secureStorage.setString(StorageKeys.authAccessToken, accessToken),
@@ -116,13 +119,29 @@ class AuthService {
     // Save role if provided
     if (role != null) {
       await _sharedPreferences.saveString(StorageKeys.authRole, role.value);
-      if(user!=null) {
-        _sharedPreferences.saveDouble(StorageKeys.lat, user.latitude??0);
-        _sharedPreferences.saveDouble(StorageKeys.long, user.longitude??0);
-        _sharedPreferences.saveDouble(StorageKeys.radius, user.radius?.toDouble()??0);
-        _sharedPreferences.saveString(StorageKeys.selectedLocation, user.localityName??"");
-        _sharedPreferences.saveBool(StorageKeys.isOnboarded, user.onboarded??false);
-        _sharedPreferences.saveString(StorageKeys.userName, user.username??"GU");
+      if (user != null) {
+        _sharedPreferences.saveDouble(StorageKeys.lat, user.latitude ?? 0);
+        _sharedPreferences.saveDouble(StorageKeys.long, user.longitude ?? 0);
+        _sharedPreferences.saveDouble(
+          StorageKeys.radius,
+          user.radius?.toDouble() ?? 0,
+        );
+        _sharedPreferences.saveString(
+          StorageKeys.selectedLocation,
+          user.localityName ?? "",
+        );
+        // Clear stale full-address cache from a previous account/session.
+        _sharedPreferences.removePreference(
+          StorageKeys.selectedLocationFullAddress,
+        );
+        _sharedPreferences.saveBool(
+          StorageKeys.isOnboarded,
+          user.onboarded ?? false,
+        );
+        _sharedPreferences.saveString(
+          StorageKeys.userName,
+          user.username ?? "GU",
+        );
       }
       // Only set isLoggedIn=true for real users (not guests)
       if (role != UserRole.guest) {
@@ -183,8 +202,13 @@ class AuthService {
   Future<Either<Exception, ForgotPasswordResponseModel>> forgotPassword(
     Map<String, dynamic> requestBody,
   ) async {
-    if (!_isLiveMode) {
-      return Right(ForgotPasswordResponseModel(success: true, message: 'Password reset instructions sent.'));
+    if (!isLiveMode) {
+      return Right(
+        ForgotPasswordResponseModel(
+          success: true,
+          message: 'Password reset instructions sent.',
+        ),
+      );
     }
     return await _apiHelper.postRequest<ForgotPasswordResponseModel>(
       path: ApiEndpoints.authPasswordReset,
@@ -202,12 +226,14 @@ class AuthService {
   Future<Either<Exception, GuestAuthResponseModel>> guestAuth(
     Map<String, dynamic> requestBody,
   ) async {
-    if (!_isLiveMode) {
-      return Right(GuestAuthResponseModel(
-        accessToken: '',
-        refreshToken: '',
-        expiresIn: 86400,
-      ));
+    if (!isLiveMode) {
+      return Right(
+        GuestAuthResponseModel(
+          accessToken: '',
+          refreshToken: '',
+          expiresIn: 86400,
+        ),
+      );
     }
     return await _apiHelper.postRequest<GuestAuthResponseModel>(
       path: ApiEndpoints.authGuestLogin,
@@ -220,8 +246,13 @@ class AuthService {
   Future<Either<Exception, GuestRegisterResponseModel>> guestRegister(
     Map<String, dynamic> requestBody,
   ) async {
-    if (!_isLiveMode) {
-      return Right(GuestRegisterResponseModel(success: true, message: 'Registration successful.'));
+    if (!isLiveMode) {
+      return Right(
+        GuestRegisterResponseModel(
+          success: true,
+          message: 'Registration successful.',
+        ),
+      );
     }
     return await _apiHelper.postRequest<GuestRegisterResponseModel>(
       path: ApiEndpoints.authGuestRegister,
@@ -234,8 +265,13 @@ class AuthService {
   Future<Either<Exception, ChangePasswordResponseModel>> changePassword(
     ChangePasswordRequestModel request,
   ) async {
-    if (!_isLiveMode) {
-      return Right(ChangePasswordResponseModel(success: true, message: 'Password changed successfully.'));
+    if (!isLiveMode) {
+      return Right(
+        ChangePasswordResponseModel(
+          success: true,
+          message: 'Password changed successfully.',
+        ),
+      );
     }
     return await _apiHelper.postRequest<ChangePasswordResponseModel>(
       path: ApiEndpoints.authChangePassword,
@@ -246,9 +282,7 @@ class AuthService {
 
   /// Get current authenticated user profile
   Future<Either<Exception, MeResponseModel>> getMe() async {
-    if (!_isLiveMode) {
-      return Right(MeResponseModel());
-    }
+    if (!isLiveMode) return Right(MeResponseModel());
     return await _apiHelper.getRequest<MeResponseModel>(
       path: ApiEndpoints.authMe,
       create: () => MeResponseModel(),

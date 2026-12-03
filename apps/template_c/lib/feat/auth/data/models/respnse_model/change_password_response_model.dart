@@ -1,7 +1,8 @@
 import 'package:network/network.dart';
 
 /// Response model for change password request
-class ChangePasswordResponseModel extends BaseModel<ChangePasswordResponseModel> {
+class ChangePasswordResponseModel
+    extends BaseModel<ChangePasswordResponseModel> {
   final bool? success;
   final String? message;
   final String? timestamp;

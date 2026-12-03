@@ -115,9 +115,7 @@ class CommonSheet extends StatelessWidget {
     final errorColors = AppErrorColors.of(context);
 
     return BottomSheet(
-      shape: RoundedSuperellipseBorder(
-        borderRadius: BorderRadius.circular(10),
-      ),
+      shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(10)),
       onClosing: () {},
       builder: (context) => Column(
         mainAxisSize: MainAxisSize.min,
@@ -183,7 +181,8 @@ class CommonSheet extends StatelessWidget {
     AppErrorColors errorColors,
   ) {
     final confirmText = confirmButtonText ?? 'ok'.tr;
-    final hasCancelButton = cancelButtonText != null && cancelButtonText!.isNotEmpty;
+    final hasCancelButton =
+        cancelButtonText != null && cancelButtonText!.isNotEmpty;
 
     return Row(
       children: [
@@ -201,7 +200,7 @@ class CommonSheet extends StatelessWidget {
                 style: TextStyle(
                   color: type == SheetType.warning
                       ? theme.colorScheme.onSurfaceVariant
-                      : theme.colorScheme.primary,
+                      : context.featureAccent,
                   fontWeight: FontWeight.w600,
                   fontSize: 16,
                 ),
@@ -222,8 +221,8 @@ class CommonSheet extends StatelessWidget {
                 child: Text(
                   cancelButtonText!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.black,
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
                   ),

@@ -10,8 +10,8 @@ import 'package:template_c/core/widgets/app_back_button.dart';
 import 'package:template_c/core/utils/listing_utils.dart';
 import 'package:template_c/feat/listing/data/models/listing_model.dart';
 import 'package:template_c/feat/listing/ui/widgets/detail_about_widget.dart';
+import 'package:template_c/feat/listing/ui/widgets/detail_accessibility_widget.dart';
 import 'package:template_c/feat/listing/ui/widgets/detail_bottom_cta.dart';
-import 'package:template_c/feat/listing/ui/widgets/detail_map_widget.dart';
 import 'package:template_c/feat/listing/ui/widgets/detail_organizer_widget.dart';
 import 'package:template_c/feat/listing/ui/widgets/detail_title_widget.dart';
 import 'package:template_c/feat/listing/ui/widgets/listing_image_carousel.dart';
@@ -29,7 +29,6 @@ class OfflineListingDetailScreen extends BaseStatelessWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      backgroundColor: context.templateColors.bgColor,
       appBar: _OfflineDetailAppBar(listing: listing),
       body: _OfflineDetailBody(listing: listing, onFavTap: onFavTap),
     );
@@ -48,6 +47,8 @@ class _OfflineDetailAppBar extends StatelessWidget
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final website = listing.website?.trim();
+    final hasWebsite = website != null && website.isNotEmpty;
 
     return AppBar(
       elevation: 0,
@@ -58,7 +59,7 @@ class _OfflineDetailAppBar extends StatelessWidget
       leadingWidth: 40.w,
       leading: const AppBackButton(),
       title: CommonText(
-        titleText: 'listing_event'.tr,
+        titleText: listing.categoryTitle ?? 'listing_event'.tr,
         textStyle: TextStyle(
           fontWeight: FontWeight.w700,
           fontSize: 16.sp,
@@ -66,26 +67,28 @@ class _OfflineDetailAppBar extends StatelessWidget
         ),
       ),
       actions: [
-        GestureDetector(
-          onTap: () => shareEvent(
-            title: listing.title ?? '',
-            dateLine: formatEventDateFull(listing.eventStart),
-            address: listing.address,
-            websiteUrl: listing.website,
+        if (hasWebsite) ...[
+          GestureDetector(
+            onTap: () => shareEvent(
+              title: listing.title ?? '',
+              dateLine: formatEventDateFull(listing.eventStart),
+              address: listing.displayAddress,
+              websiteUrl: website,
+            ),
+            child: isDark
+                ? SvgPicture.asset(
+                    'assets/svg/listing_details_share_icon_dark.svg',
+                    width: 32.w,
+                    height: 32.h,
+                  )
+                : SvgPicture.asset(
+                    'assets/svg/listing_details_share_icon_light.svg',
+                    width: 32.w,
+                    height: 32.h,
+                  ),
           ),
-          child: isDark
-              ? SvgPicture.asset(
-                  'assets/svg/listing_details_share_icon_dark.svg',
-                  width: 32.w,
-                  height: 32.h,
-                )
-              : SvgPicture.asset(
-                  'assets/svg/listing_details_share_icon_light.svg',
-                  width: 32.w,
-                  height: 32.h,
-                ),
-        ),
-        SizedBox(width: 18.w),
+          SizedBox(width: 18.w),
+        ],
       ],
       bottom: const PreferredSize(
         preferredSize: Size.fromHeight(1),
@@ -115,8 +118,6 @@ class _OfflineDetailBody extends BaseStatelessWidget {
     return urls;
   }
 
-  bool get _hasMap => listing.geoLat != null && listing.geoLng != null;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final eventStart = listing.eventStart;
@@ -124,6 +125,8 @@ class _OfflineDetailBody extends BaseStatelessWidget {
     final dayText = eventStart?.day.toString() ?? '';
     final monthText = eventStart != null ? monthAbbr(eventStart.month) : '';
 
+    // The ticket button floats over the content in a frosted bar, as in
+    // the Figma design ("Menu List"); content scrolls behind it.
     return Stack(
       children: [
         CustomScrollView(
@@ -141,6 +144,7 @@ class _OfflineDetailBody extends BaseStatelessWidget {
                   borderRadius: 20,
                   badgeBorderRadius: 8,
                   onFavoriteTap: onFavTap,
+                  showGradientOverlay: false,
                 ),
               ),
             ),
@@ -149,6 +153,7 @@ class _OfflineDetailBody extends BaseStatelessWidget {
             SliverToBoxAdapter(
               child: DetailTitleWidget(
                 title: listing.title ?? '',
+                categoryTitle: listing.categoryTitle,
                 subcategoryTitle: listing.subcategoryTitle,
               ),
             ),
@@ -161,6 +166,18 @@ class _OfflineDetailBody extends BaseStatelessWidget {
               ),
             ),
 
+            // ── Accessibility — only if importer supplied Barrierefrei data ──
+            if (listing.accessibilityFeatures.isNotEmpty) ...[
+              SliverPadding(
+                padding: EdgeInsets.only(bottom: 60.h),
+                sliver: SliverToBoxAdapter(
+                  child: DetailAccessibilityWidget(
+                    features: listing.accessibilityFeatures,
+                  ),
+                ),
+              ),
+            ],
+
             // ── About — only if content present ─────────────────────────
             if (listing.content?.isNotEmpty == true) ...[
               SliverToBoxAdapter(
@@ -169,33 +186,22 @@ class _OfflineDetailBody extends BaseStatelessWidget {
               SliverToBoxAdapter(child: const _SectionDivider()),
             ],
 
-            // ── Map — only if coordinates present ────────────────────────
-            if (_hasMap)
-              SliverPadding(
-                padding: EdgeInsets.only(bottom: 60.h),
-                sliver: SliverToBoxAdapter(
-                  child: DetailMapWidget(
-                    lat: listing.geoLat!,
-                    lng: listing.geoLng!,
-                    address: listing.address ?? '',
-                  ),
-                ),
-              ),
-
             if (listing.organizer != null) ...[
               SliverToBoxAdapter(
                 child: DetailOrganizerWidget(
                   organizer: listing.organizer!,
                   initiallySubscribed: listing.organizer!.isFollowing ?? false,
                   onOrganizerTap: () =>
-                      AppSnackBar.showSuccess(context, 'no_internet'.tr),
+                      AppSnackBar.showWarning(context, 'no_internet'.tr),
                   onSubscribeChanged: (_) =>
-                      AppSnackBar.showSuccess(context, 'no_internet'.tr),
+                      AppSnackBar.showWarning(context, 'no_internet'.tr),
                 ),
               ),
               SliverToBoxAdapter(child: const _SectionDivider()),
             ],
 
+            // Room for the floating ticket bar, so the last lines can
+            // scroll clear of it.
             SliverToBoxAdapter(
               child: SizedBox(
                 height: listing.registrationUrl?.isNotEmpty == true
@@ -239,9 +245,7 @@ class _OfflineFactsRow extends BaseStatelessWidget {
     final timeLine = formatEventTime(listing.eventStart, listing.eventEnd);
     final hasDate = dateLine.isNotEmpty;
 
-    final address = listing.address?.isNotEmpty == true
-        ? listing.address!
-        : null;
+    final address = listing.displayAddress;
     final venueName = listing.venueName?.isNotEmpty == true
         ? listing.venueName!
         : null;
@@ -251,14 +255,6 @@ class _OfflineFactsRow extends BaseStatelessWidget {
 
     final websiteUrl = listing.website?.isNotEmpty == true
         ? listing.website!
-        : null;
-
-    final isFree = listing.isFreeEntry;
-    final priceTag = listing.priceTag;
-    final priceValue = isFree
-        ? 'listing_detail_facts_free'.tr
-        : priceTag?.isNotEmpty == true
-        ? priceTag
         : null;
 
     return Padding(
@@ -271,16 +267,20 @@ class _OfflineFactsRow extends BaseStatelessWidget {
               secondary: timeLine,
               suffixIconAsset: 'assets/svg/add.svg',
               onTap: () async {
-                AppSnackBar.showSuccess(context, 'no_internet'.tr);
+                AppSnackBar.showWarning(context, 'no_internet'.tr);
               },
             ),
             SizedBox(height: 8.h),
           ],
           if (hasLocation) ...[
             _FactCard(
-              primary: locationPrimary!,
-              secondary: locationSecondary ?? '',
-              onTap: () {},
+              primary: 'organizer_detail_address'.tr,
+              secondary: locationPrimary,
+              // Importer location lines can be long (venue + place + hint).
+              secondaryMaxLines: 5,
+              onTap: listing.hasCoordinates || listing.hasMapAddress
+                  ? () => AppSnackBar.showWarning(context, 'no_internet'.tr)
+                  : null,
             ),
             SizedBox(height: 8.h),
           ],
@@ -289,15 +289,10 @@ class _OfflineFactsRow extends BaseStatelessWidget {
               primary: 'listing_detail_facts_event_link'.tr,
               secondary: websiteUrl,
               secondaryMaxLines: 1,
-              onTap: () => AppSnackBar.showSuccess(context, 'no_internet'.tr),
+              onTap: () => AppSnackBar.showWarning(context, 'no_internet'.tr),
             ),
             SizedBox(height: 8.h),
           ],
-          if (priceValue != null)
-            _FactCard(
-              primary: 'listing_detail_facts_admission'.tr,
-              secondary: priceValue,
-            ),
         ],
       ),
     );

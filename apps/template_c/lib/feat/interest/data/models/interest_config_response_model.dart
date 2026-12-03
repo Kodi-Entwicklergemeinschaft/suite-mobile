@@ -1,15 +1,12 @@
 import 'package:network/network.dart';
 
-class InterestConfigResponseModel extends BaseModel<InterestConfigResponseModel> {
+class InterestConfigResponseModel
+    extends BaseModel<InterestConfigResponseModel> {
   final bool? success;
   final String? message;
   final List<InterestConfigCategories>? data;
 
-  InterestConfigResponseModel({
-    this.success,
-    this.message,
-    this.data,
-  });
+  InterestConfigResponseModel({this.success, this.message, this.data});
 
   @override
   InterestConfigResponseModel fromJson(Map<String, dynamic> json) {
@@ -76,6 +73,7 @@ class InterestCategoriesChildern {
   final String? title;
   final String? categoryId;
   final String? iconUrl;
+  final int? count;
 
   InterestCategoriesChildern({
     this.id,
@@ -83,6 +81,7 @@ class InterestCategoriesChildern {
     this.title,
     this.categoryId,
     this.iconUrl,
+    this.count,
   });
 
   factory InterestCategoriesChildern.fromJson(Map<String, dynamic> json) {
@@ -92,6 +91,7 @@ class InterestCategoriesChildern {
       title: json['title'],
       categoryId: json['categoryId'],
       iconUrl: json['icon'],
+      count: json['count'],
     );
   }
 
@@ -101,7 +101,8 @@ class InterestCategoriesChildern {
       'slug': slug,
       'title': title,
       'categoryId': categoryId,
-      'icon': iconUrl
+      'icon': iconUrl,
+      'count': count,
     };
   }
 

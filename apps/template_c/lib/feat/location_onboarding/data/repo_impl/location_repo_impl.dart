@@ -25,8 +25,16 @@ class LocationRepoImpl implements LocationRepo {
   }
 
   @override
+  Future<Either<Exception, LocationItemModel>> getLocationFromCoordinates(
+    ReverseGeocodeRequestModel params,
+  ) async {
+    final result = await locationService.getLocationFromCoordinates(params);
+    return result.fold((l) => Left(l), (r) => Right(r));
+  }
+
+  @override
   Future<Either<Exception, LocationPreferenceResponseModel>>
-      updateLocationPreference(LocationPreferenceRequestModel request) {
+  updateLocationPreference(LocationPreferenceRequestModel request) {
     return locationService.updateLocationPreference(request);
   }
 }

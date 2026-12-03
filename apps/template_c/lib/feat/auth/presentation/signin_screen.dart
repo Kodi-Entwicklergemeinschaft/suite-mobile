@@ -10,6 +10,7 @@ import 'package:template_c/core/utils/validation_helper.dart';
 import 'package:template_c/core/constant/common_enums.dart';
 import 'package:template_c/core/widgets/template_c_loader.dart';
 import 'package:template_c/feat/auth/controllers/signin_controller.dart';
+import 'package:template_c/feat/bottom_navigation/controller/bottom_navigation_controller.dart';
 import 'package:template_c/core/widgets/custom_input_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:template_c/feat/interest/presentation/interest_selection_params.dart';
@@ -125,6 +126,9 @@ class _SigninScreenState extends BaseStatefulWidgetState<SigninScreen> {
         AppSnackBar.showSuccess(context, 'auth_signin_success'.tr);
         if (next.isOnboarded == true) {
           context.goNamed(RouteConstant.bottomNav.name);
+          ref.read(bottomNavigationControllerProvider.notifier)
+            ..fetchMe()
+            ..refreshIndexedStack();
         } else {
           context.goNamed(
             RouteConstant.locationOnboarding.name,
@@ -361,7 +365,8 @@ class _SigninScreenState extends BaseStatefulWidgetState<SigninScreen> {
                                   });
                                 },
                                 obscureText: !_showPassword,
-                                validator: ValidationHelper.validatePassword,
+                                // Existing passwords may predate the sign-up rules: only require one.
+                                validator: ValidationHelper.validateField,
                                 focusNode: _passwordFocus,
                                 onSubmitted: (_) {
                                   if (!isLoading) _handleSignIn();
@@ -397,12 +402,11 @@ class _SigninScreenState extends BaseStatefulWidgetState<SigninScreen> {
               child: IgnorePointer(
                 ignoring: isLoading,
                 child: AppButton(
-                   "auth_signin_button".tr,
-                   borderRadius: 100.r,
-                    onPressed: () {
+                  "auth_signin_button".tr,
+                  borderRadius: 100.r,
+                  onPressed: () {
                     if (!isLoading) _handleSignIn();
                   },
-                 
                 ),
               ),
             ),

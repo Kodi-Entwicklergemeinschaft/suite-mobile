@@ -24,8 +24,7 @@ class ThemeService extends Notifier<ThemeState> {
   /// if no preference is found or an error occurs.
   ThemeState _loadPersistedTheme() {
     try {
-      final savedMode =
-          _prefs.getStringOrNull(ThemeConstants.themeModeKey);
+      final savedMode = _prefs.getStringOrNull(ThemeConstants.themeModeKey);
       final mode = ThemeState.themeModeFromString(savedMode);
       return ThemeState(mode);
     } catch (e) {

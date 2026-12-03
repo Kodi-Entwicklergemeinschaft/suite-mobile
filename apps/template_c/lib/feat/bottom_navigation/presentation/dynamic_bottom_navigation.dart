@@ -3,9 +3,9 @@ import 'package:common_components/common_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:template_c/core/utils/template_c_colors.dart';
 import 'package:template_c/feat/bottom_navigation/controller/bottom_navigation_controller.dart';
 import 'package:template_c/feat/bottom_navigation/model/bottom_nav_item_model.dart';
-import 'package:theme/theme.dart';
 
 class DynamicBottomNavBar extends BaseStatelessWidget {
   final List<Widget> screenList;
@@ -31,14 +31,14 @@ class DynamicBottomNavBar extends BaseStatelessWidget {
           height: textScale.scale(1.0) > 1.2 ? 120.h : 90.h,
           width: double.infinity,
           decoration: BoxDecoration(
-            color: Theme.of(
-              context,
-            ).scaffoldBackgroundColor.withValues(alpha: 0.4),
+            color: Theme.of(context).brightness == Brightness.light
+                ? TemplateCColors.lightModeNavBarFill
+                : TemplateCColors.darkModeNavBarFill,
             border: Border(
               top: BorderSide(
                 color: Theme.of(context).brightness == Brightness.light
-                    ? Color.fromRGBO(255, 255, 255, 0.8)
-                    : Color.fromRGBO(35, 44, 57, 0.7),
+                    ? TemplateCColors.lightModeNavBarStroke
+                    : TemplateCColors.darkModeNavBarStroke,
                 width: 1.h,
               ),
             ),
@@ -68,10 +68,8 @@ class DynamicBottomNavBar extends BaseStatelessWidget {
                               height: 24.h,
                               width: 24.w,
                               color: isSelected
-                                  ? Theme.of(context).colorScheme.primary
-                                  : Theme.of(
-                                      context,
-                                    ).extension<AppTextColors>()!.normal,
+                                  ? context.templateColors.navAccent
+                                  : TemplateCColors.textAndIconGray,
                             ),
                           ),
                         ),
@@ -82,11 +80,11 @@ class DynamicBottomNavBar extends BaseStatelessWidget {
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         textStyle: TextStyle(
-                          fontSize: 14.sp,
+                          fontSize: 12.sp,
                           fontWeight: FontWeight.w500,
                           color: isSelected
-                              ? Theme.of(context).colorScheme.primary
-                              : null,
+                              ? context.templateColors.navAccent
+                              : TemplateCColors.textAndIconGray,
                         ),
                       ),
                     ],

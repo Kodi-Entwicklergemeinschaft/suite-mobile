@@ -14,33 +14,28 @@ abstract final class ListingFamilyKey {
   ///           → `"content_slider_v2"`
   /// Example : `of(HomeScreenConstant.contentSliderV3, 'featured')`
   ///           → `"content_slider_v3_featured"`
-  static String of(
-    HomeScreenConstant variant, [
-    String filterKey = '',
-  ]) {
+  static String of(HomeScreenConstant variant, [String filterKey = '']) {
     final base = variant.value;
     return filterKey.isEmpty ? base : '${base}_$filterKey';
   }
 
   /// Shorthand for the standard single-day event slider used by
-  /// [HomeSingleDayView] and [HomeWeekView].
+  /// [HomeSingleDayView] (Today/Tomorrow/rolling day-tabs/Custom Calendar).
   ///
   /// Example : `dayEvents('heute')`  → `"content_slider_v2_heute"`
   /// Example : `dayEvents('morgen')` → `"content_slider_v2_morgen"`
   static String dayEvents(String filterKey) =>
       of(HomeScreenConstant.contentSliderV2, filterKey);
 
-  /// Key for the "heute" (today) slider.
-  /// Result : `"content_slider_v2_heute"`
-  static String get heute => dayEvents('heute');
+  /// Key for the interest-matched half of a home split section
+  /// (`HomeEventSplitSection`), scoped per day.
+  /// Example : `interestSection('heute')` → `"content_slider_v2_interest_heute"`
+  static String interestSection(String dayKey) => dayEvents('interest_$dayKey');
 
-  /// Key for the "morgen" (tomorrow) slider.
-  /// Result : `"content_slider_v2_morgen"`
-  static String get morgen => dayEvents('morgen');
-
-  /// Key for a named week day slider (e.g. monday … sunday).
-  /// Example : `weekDay(HomeWeekDay.friday)` → `"content_slider_v2_friday"`
-  static String weekDay(HomeWeekDay day) => dayEvents(day.filterKey);
+  /// Key for the "more events" half of a home split section
+  /// (`HomeEventSplitSection`), scoped per day.
+  /// Example : `othersSection('heute')` → `"content_slider_v2_others_heute"`
+  static String othersSection(String dayKey) => dayEvents('others_$dayKey');
 
   /// Key for the "Weitere Termine" (more dates) vertical compact slider
   /// on the listing detail screen. Scoped per listing ID so each detail

@@ -6,24 +6,28 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:locale/localizations.dart';
 import 'package:template_c/core/constant/state_constant.dart';
 import 'package:template_c/core/widgets/badge_icon_widget.dart';
+import 'package:template_c/core/widgets/template_c_loader.dart';
+import 'package:template_c/core/widgets/floating_header_slivers.dart';
 import 'package:template_c/feat/fav/constant/fav_filter_contant.dart';
 import 'package:template_c/feat/fav/controller/fav_controller.dart';
 import 'package:template_c/feat/fav/presentation/widgets/fav_banner_widget.dart';
+import 'package:template_c/feat/fav/presentation/widgets/fav_chips_row.dart';
 import 'package:template_c/feat/fav/presentation/widgets/fav_filter_bottom_sheet.dart';
 import 'package:template_c/feat/fav/presentation/widgets/fav_section_header.dart';
+import 'package:template_c/core/utils/listing_utils.dart';
 import 'package:template_c/feat/home/widgets/listing/listing_item_card.dart';
-import 'package:go_router/go_router.dart';
-import 'package:template_c/router/route_constant.dart';
 import 'package:theme/theme.dart';
 
 class EventView extends BaseStatelessWidget {
   final ScrollController scrollController;
   final VoidCallback onNavigateToSearch;
+  final Widget? chipsRow;
 
   const EventView({
     super.key,
     required this.scrollController,
     required this.onNavigateToSearch,
+    this.chipsRow,
   });
 
   @override
@@ -45,10 +49,18 @@ class EventView extends BaseStatelessWidget {
         parent: BouncingScrollPhysics(),
       ),
       slivers: [
+        if (chipsRow != null)
+          ...floatingHeaderSlivers(
+            childHeight: FavChipsRow.chipHeight,
+            child: chipsRow!,
+          ),
+
+        SliverToBoxAdapter(child: SizedBox(height: 24.h)),
         SliverToBoxAdapter(
           child: FavSectionHeader(
             title: 'you_upcoming_events'.tr,
-            subtitle: "${state.listOfFav.length} ${'saved_events'.tr}",
+            subtitleBold: '${state.listOfFav.length} ${'saved_events_bold'.tr}',
+            subtitleLabel: 'saved_events_label'.tr,
             onFilterTap: () {
               showFavFilterBottomSheet(
                 context,
@@ -69,17 +81,19 @@ class EventView extends BaseStatelessWidget {
                   SizedBox(height: 48.h),
                   _buildEmptyState(context),
                   FavBannerWidget(
-                  badge: BadgeIconWidget(
-                    foregroundIconPath: 'assets/svg/fav_event_screen_banner_image.svg',
+                    badge: BadgeIconWidget(
+                      foregroundIconPath:
+                          'assets/svg/fav_event_screen_banner_image.svg',
+                    ),
+                    tag: 'fav_banner_tag'.tr,
+                    descriptionHighlight: 'fav_banner_description_highlight'.tr,
+                    descriptionMiddle: 'fav_banner_description_middle'.tr,
+                    descriptionHighlight2:
+                        'fav_banner_description_highlight2'.tr,
+                    descriptionSuffix: 'fav_banner_description_suffix'.tr,
+                    actionText: 'fav_banner_action'.tr,
+                    onActionTap: onNavigateToSearch,
                   ),
-                  tag: 'fav_banner_tag'.tr,
-                  descriptionHighlight: 'fav_banner_description_highlight'.tr,
-                  descriptionMiddle: 'fav_banner_description_middle'.tr,
-                  descriptionHighlight2: 'fav_banner_description_highlight2'.tr,
-                  descriptionSuffix: 'fav_banner_description_suffix'.tr,
-                  actionText: 'fav_banner_action'.tr,
-                  onActionTap: onNavigateToSearch,
-                ),
                 ],
               ),
             ),
@@ -90,7 +104,7 @@ class EventView extends BaseStatelessWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 16.h),
-              child: const Center(child: CircularProgressIndicator()),
+              child: const Center(child: TemplateCLoader(compact: true)),
             ),
           ),
         SliverToBoxAdapter(
@@ -116,18 +130,18 @@ class EventView extends BaseStatelessWidget {
         delegate: SliverChildBuilderDelegate((context, index) {
           if (index == bannerIndex) {
             return FavBannerWidget(
-                  badge: BadgeIconWidget(
-                    foregroundIconPath: 'assets/svg/fav_event_screen_banner_image.svg',
-                
-                  ),
-                  tag: 'fav_banner_tag'.tr,
-                  descriptionHighlight: 'fav_banner_description_highlight'.tr,
-                  descriptionMiddle: 'fav_banner_description_middle'.tr,
-                  descriptionHighlight2: 'fav_banner_description_highlight2'.tr,
-                  descriptionSuffix: 'fav_banner_description_suffix'.tr,
-                  actionText: 'fav_banner_action'.tr,
-                  onActionTap: onNavigateToSearch,
-                );
+              badge: BadgeIconWidget(
+                foregroundIconPath:
+                    'assets/svg/fav_event_screen_banner_image.svg',
+              ),
+              tag: 'fav_banner_tag'.tr,
+              descriptionHighlight: 'fav_banner_description_highlight'.tr,
+              descriptionMiddle: 'fav_banner_description_middle'.tr,
+              descriptionHighlight2: 'fav_banner_description_highlight2'.tr,
+              descriptionSuffix: 'fav_banner_description_suffix'.tr,
+              actionText: 'fav_banner_action'.tr,
+              onActionTap: onNavigateToSearch,
+            );
           }
 
           final itemIndex = index > bannerIndex ? index - 1 : index;
@@ -140,12 +154,7 @@ class EventView extends BaseStatelessWidget {
               model: item,
               onTap: item.id == null
                   ? null
-                  : () {
-                      context.pushNamed(
-                        RouteConstant.listingDetail.name,
-                        pathParameters: {'id': item.id!},
-                      );
-                    },
+                  : () => openListingDetail(context, ref, item, familyKey: ''),
               onFavoriteTap: item.id != null
                   ? () => controller.removeFav(id: item.id!)
                   : null,

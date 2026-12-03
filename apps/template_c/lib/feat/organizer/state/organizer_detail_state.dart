@@ -19,11 +19,10 @@ class OrganizerDetailState {
     OrganizerDetailModel? detail,
     String? message,
     bool? isLoadingMoreEvents,
-  }) =>
-      OrganizerDetailState(
-        stateConstant ?? this.stateConstant,
-        detail ?? this.detail,
-        message ?? this.message,
-        isLoadingMoreEvents: isLoadingMoreEvents ?? this.isLoadingMoreEvents,
-      );
+  }) => OrganizerDetailState(
+    stateConstant ?? this.stateConstant,
+    detail ?? this.detail,
+    message ?? this.message,
+    isLoadingMoreEvents: isLoadingMoreEvents ?? this.isLoadingMoreEvents,
+  );
 }

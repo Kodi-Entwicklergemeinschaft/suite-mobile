@@ -1,7 +1,1 @@
-enum ConnectivityConstant {
-
-  isConnected,
-  isDisconnected,
-  loading
-
-}
+enum ConnectivityConstant { isConnected, isDisconnected, loading }

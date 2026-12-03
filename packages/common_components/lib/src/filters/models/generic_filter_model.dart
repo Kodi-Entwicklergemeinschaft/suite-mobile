@@ -11,11 +11,7 @@ library;
 import 'package:flutter/foundation.dart';
 
 /// Enum for filter selection types
-enum FilterType {
-  singleSelect,
-  multiSelect,
-  dateRange,
-}
+enum FilterType { singleSelect, multiSelect, dateRange }
 
 /// Represents a single filter option
 class FilterOption {
@@ -46,11 +42,7 @@ class FilterOption {
   @override
   int get hashCode => id.hashCode ^ label.hashCode ^ value.hashCode;
 
-  FilterOption copyWith({
-    String? id,
-    String? label,
-    dynamic value,
-  }) {
+  FilterOption copyWith({String? id, String? label, dynamic value}) {
     return FilterOption(
       id: id ?? this.id,
       label: label ?? this.label,
@@ -125,9 +117,7 @@ class GenericFilterConfig {
   /// List of filter sections
   final List<FilterSection> sections;
 
-  const GenericFilterConfig({
-    required this.sections,
-  });
+  const GenericFilterConfig({required this.sections});
 
   @override
   bool operator ==(Object other) =>
@@ -139,12 +129,8 @@ class GenericFilterConfig {
   @override
   int get hashCode => sections.hashCode;
 
-  GenericFilterConfig copyWith({
-    List<FilterSection>? sections,
-  }) {
-    return GenericFilterConfig(
-      sections: sections ?? this.sections,
-    );
+  GenericFilterConfig copyWith({List<FilterSection>? sections}) {
+    return GenericFilterConfig(sections: sections ?? this.sections);
   }
 }
 
@@ -155,9 +141,7 @@ class GenericFilterState {
   /// For multiSelect: List String of selected ids
   final Map<String, dynamic> selections;
 
-  const GenericFilterState({
-    this.selections = const {},
-  });
+  const GenericFilterState({this.selections = const {}});
 
   /// Get selection for a specific section
   /// Returns null if nothing selected
@@ -188,9 +172,7 @@ class GenericFilterState {
   @override
   int get hashCode => selections.hashCode;
 
-  GenericFilterState copyWith({
-    Map<String, dynamic>? selections,
-  }) {
+  GenericFilterState copyWith({Map<String, dynamic>? selections}) {
     return GenericFilterState(
       selections: selections ?? Map.from(this.selections),
     );
