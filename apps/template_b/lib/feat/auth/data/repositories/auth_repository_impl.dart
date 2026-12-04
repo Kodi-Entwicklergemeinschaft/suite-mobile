@@ -13,6 +13,9 @@ import '../models/request_model/forgot_password_request_model.dart';
 import '../models/request_model/guest_auth_request_model.dart';
 import '../models/request_model/guest_register_request_model.dart';
 import '../models/request_model/change_password_request_model.dart';
+import '../models/request_model/email_change_request_model.dart';
+import '../models/request_model/email_change_confirm_request_model.dart';
+import '../models/respnse_model/email_change_response_model.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../service/auth_service.dart';
 
@@ -35,7 +38,11 @@ class AuthRepositoryImpl implements AuthRepository {
       accessToken: loginResponse.accessToken ?? '',
       refreshToken: loginResponse.refreshToken ?? '',
       expiresIn: loginResponse.expiresIn ?? 3600,
-      role: UserRole.user,
+      // Use the role/id the backend actually returned — was previously
+      // hardcoded to UserRole.user, silently discarding real staff roles
+      // (e.g. `super_admin`) and storing everyone as a plain user.
+      role: loginResponse.user?.role ?? UserRole.citizen,
+      userId: loginResponse.user?.id,
     );
     return Right(loginResponse);
   }
@@ -84,6 +91,20 @@ class AuthRepositoryImpl implements AuthRepository {
     ChangePasswordRequestModel request,
   ) async {
     return await _authService.changePassword(request);
+  }
+
+  @override
+  Future<Either<Exception, EmailChangeResponseModel>> requestEmailChange(
+    EmailChangeRequestModel request,
+  ) async {
+    return await _authService.requestEmailChange(request.toJson());
+  }
+
+  @override
+  Future<Either<Exception, EmailChangeResponseModel>> confirmEmailChange(
+    EmailChangeConfirmRequestModel request,
+  ) async {
+    return await _authService.confirmEmailChange(request.toJson());
   }
 
   @override

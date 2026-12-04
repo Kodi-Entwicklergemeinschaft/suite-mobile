@@ -5,12 +5,14 @@ class ServiceScreenState {
   List<ServiceResponseModel> services;
   int pageNumber;
   bool hasNextPage;
+  bool showLocalityFilter;
 
   ServiceScreenState(
     this.isLoading,
     this.services,
     this.pageNumber, {
     this.hasNextPage = true,
+    this.showLocalityFilter = false,
   });
 
   ServiceScreenState copyWith({
@@ -18,12 +20,14 @@ class ServiceScreenState {
     List<ServiceResponseModel>? services,
     int? pageNumber,
     bool? hasNextPage,
+    bool? showLocalityFilter,
   }) {
     return ServiceScreenState(
       isLoading ?? this.isLoading,
       services ?? this.services,
       pageNumber ?? this.pageNumber,
       hasNextPage: hasNextPage ?? this.hasNextPage,
+      showLocalityFilter: showLocalityFilter ?? this.showLocalityFilter,
     );
   }
 }

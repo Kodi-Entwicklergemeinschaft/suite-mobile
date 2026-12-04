@@ -38,11 +38,16 @@ class _HomeScreenState extends BaseStatefulWidgetState<HomeScreen> {
     final config = homeState.config;
     final showHamburgerMenu = config?.hamburgerMenu?.visible ?? false;
     final hasVisibleHeader = config?.header?.visible ?? false;
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: hasVisibleHeader
-          ? SystemUiOverlayStyle.light
-          : SystemUiOverlayStyle.dark,
+      // Dark mode always gets black status bar icons/text on Home, regardless
+      // of the header banner; light mode keeps the existing header-based rule.
+      value: isDarkMode
+          ? SystemUiOverlayStyle.dark
+          : (hasVisibleHeader
+                ? SystemUiOverlayStyle.light
+                : SystemUiOverlayStyle.dark),
       child: LogoutListener(
         child: Scaffold(
           key: scaffoldKey,

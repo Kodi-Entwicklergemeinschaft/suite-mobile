@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:template_b/core/utils/listing_utils.dart';
 import 'package:common_components/common_components.dart';
 import 'package:locale/localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -7,9 +10,14 @@ import '../../data/models/listing_model.dart';
 import '../../data/models/listing_filter_model.dart';
 import '../../controllers/listing_provider.dart';
 import '../widgets/listing_item_widget.dart';
+import '../widgets/listing_locality_separator.dart';
 import 'package:template_b/routes/app_routes.dart';
-import 'package:template_b/feat/listing/presentation/screens/listing_detail_screen.dart';
 import 'package:template_b/feat/home/controller/home_controller.dart';
+import 'package:template_b/feat/listing_filters/data/models/listing_page_filters_response_model.dart';
+import 'package:template_b/feat/listing_filters/controllers/listing_filters_provider.dart';
+import 'package:template_b/feat/listing_filters/controllers/listing_filter_selection_state.dart';
+import 'package:template_b/feat/listing_filters/presentation/screens/listing_filters_screen.dart';
+import 'package:template_b/feat/listing_filters/utils/time_filter_resolver.dart';
 
 import 'dart:developer' as dev;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -61,7 +69,7 @@ class _ListingScreenState extends BaseStatefulWidgetState<ListingScreen> {
   late FocusNode _searchFocusNode;
   late String _familyKey;
   late bool _isSearch;
-  Future<void>? _searchDebounce;
+  Timer? _searchDebounce;
   String _lastSearchQuery = ''; // Track last search to prevent duplicate calls
 
   @override
@@ -104,7 +112,7 @@ class _ListingScreenState extends BaseStatefulWidgetState<ListingScreen> {
     final query = _searchController.text.trim();
 
     // Cancel any pending search
-    _searchDebounce?.ignore();
+    _searchDebounce?.cancel();
 
     // If less than 3 characters
     if (query.length < 3) {
@@ -113,7 +121,7 @@ class _ListingScreenState extends BaseStatefulWidgetState<ListingScreen> {
         _lastSearchQuery = '';
         ref
             .read(listingProviderFamily(_familyKey).notifier)
-            .clearFilters(
+            .clearSearch(
               categorySlug: _isSearch ? null : widget.params?.categorySlug,
             );
       } else if (query.isEmpty) {
@@ -123,7 +131,7 @@ class _ListingScreenState extends BaseStatefulWidgetState<ListingScreen> {
     }
 
     // Debounce search for 3+ characters (wait 500ms after user stops typing)
-    _searchDebounce = Future.delayed(const Duration(milliseconds: 500), () {
+    _searchDebounce = Timer(const Duration(milliseconds: 500), () {
       if (mounted && _lastSearchQuery != query) {
         _lastSearchQuery = query;
         ref
@@ -140,10 +148,7 @@ class _ListingScreenState extends BaseStatefulWidgetState<ListingScreen> {
   /// Internal handler for listing item tap
   /// Navigates to detail screen with listing ID
   void _handleListingTap(ListingModel listing) {
-    context.pushNamed(
-      AppRouteConstants.featureListingDetail.name,
-      extra: ListingDetailScreenParams(listingId: listing.id ?? ''),
-    );
+    openListing(context, ref, listing);
   }
 
   @override
@@ -153,7 +158,7 @@ class _ListingScreenState extends BaseStatefulWidgetState<ListingScreen> {
     _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
     _searchFocusNode.dispose();
-    _searchDebounce?.ignore();
+    _searchDebounce?.cancel();
     super.dispose();
   }
 
@@ -210,10 +215,60 @@ class _ListingScreenState extends BaseStatefulWidgetState<ListingScreen> {
         ? 'search'.tr
         : (widget.params?.title ?? 'listingTitle'.tr);
 
+    final categorySlug = widget.params?.categorySlug ?? '';
+    final filterGroups = (!_isSearch && categorySlug.isNotEmpty)
+        ? ref
+                  .watch(
+                    listingPageFiltersProviderFamily((
+                      categorySlug: categorySlug,
+                      subcategorySlug: null,
+                    )),
+                  )
+                  .value ??
+              const <ListingFilterGroupModel>[]
+        : const <ListingFilterGroupModel>[];
+
+    // Watched (not just read) so this autoDispose provider stays alive for
+    // as long as this screen is mounted — surviving push/pop to a
+    // sub-screen (e.g. listing detail) — but resets once this screen itself
+    // is torn down, instead of persisting stale selections indefinitely.
+    // The icon itself stays fixed regardless of selection.
+    ref.watch(listingFiltersSelectionProviderFamily(_familyKey));
+
+    // Same keep-alive treatment for the actual query filter (groupFilters,
+    // eventStartFrom/To, search, etc.). Without a watcher, this autoDispose
+    // provider tears down right after each ref.read() — e.g. immediately
+    // after the filters sheet applies a filter — resetting to a blank
+    // ListingFilterModel() before pull-to-refresh ever runs. refresh() reads
+    // ListingState.filter as its source of truth, which is only repopulated
+    // from this provider inside loadListings(), so losing it here silently
+    // drops the applied filters from the next refresh's API call.
+    ref.watch(listingFilterProviderFamily(_familyKey));
+
+    final separatorInfo = computeLocalitySeparator(
+      listingState.items,
+      listingState.data?.hasSeparateSections,
+    );
+
     return Scaffold(
       appBar: CommonAppBar(
         title: appBarTitle,
         showBackButton: widget.params?.showBackButton ?? true,
+        actions: filterGroups.isNotEmpty
+            ? [
+                Semantics(
+                  button: true,
+                  label: 'filter_icon_label'.tr,
+                  child: IconButton(
+                    onPressed: () =>
+                        _openFiltersSheet(context, ref, filterGroups),
+                    icon: const ExcludeSemantics(
+                      child: Icon(Icons.filter_list),
+                    ),
+                  ),
+                ),
+              ]
+            : null,
       ),
       body: Column(
         children: [
@@ -230,27 +285,22 @@ class _ListingScreenState extends BaseStatefulWidgetState<ListingScreen> {
                     showBorder: true,
                     borderColor: Theme.of(context).colorScheme.outlineVariant,
                     filled: false,
+                    permanentSuffixIcon: Icon(
+                      Icons.search,
+                      color: theme.colorScheme.inverseSurface,
+                      size: 23.r,
+                    ),
                   ),
                 ),
-                // if (!_isSearch) ...[
-                //   const SizedBox(width: 12),
-                //   IconButton(
-                //     onPressed: () => _showFilterPage(context, ref, listingState),
-                //     icon: Icon(
-                //       Icons.filter_list,
-                //       color: Theme.of(context).colorScheme.onSurface,
-                //     ),
-                //   ),
-                // ],
               ],
             ),
           ),
           // Content - show loading or listview with all states inside
           Expanded(
-            child: (listingState.isLoading || listingState.data == null)
+            child: listingState.data == null
                 ? (listingState.isLoading
-                    ? const CommonCircularProgessIndicator()
-                    : const SizedBox.shrink())
+                      ? const CommonCircularProgessIndicator()
+                      : const SizedBox.shrink())
                 : Semantics(
                     liveRegion: listingState.items.isEmpty,
                     label: listingState.items.isEmpty
@@ -274,9 +324,16 @@ class _ListingScreenState extends BaseStatefulWidgetState<ListingScreen> {
                                 : widget.params?.categorySlug,
                           ),
                       itemBuilder: (context, listing, index) =>
-                          ListingItemWidget(
-                            listing: listing,
-                            onTap: () => _handleListingTap(listing),
+                          buildListingRowWithLocalitySeparator(
+                            separatorInfo: separatorInfo,
+                            index: index,
+                            itemWidget: ListingItemWidget(
+                              listing: listing,
+                              onTap: () => _handleListingTap(listing),
+                              searchedString: _lastSearchQuery.isEmpty
+                                  ? null
+                                  : _lastSearchQuery,
+                            ),
                           ),
                     ),
                   ),
@@ -286,12 +343,64 @@ class _ListingScreenState extends BaseStatefulWidgetState<ListingScreen> {
     );
   }
 
-  void _showFilterPage(BuildContext context, WidgetRef ref, listingState) {
-    // Navigate to listing filter page with family key and category slug
-    final categorySlug = widget.params?.categorySlug ?? 'default';
+  void _openFiltersSheet(
+    BuildContext context,
+    WidgetRef ref,
+    List<ListingFilterGroupModel> filterGroups,
+  ) {
+    final currentSelected = ref.read(
+      listingFiltersSelectionProviderFamily(_familyKey),
+    );
     context.pushNamed(
-      AppRouteConstants.featureListingFilter.name,
-      extra: {'familyKey': _familyKey, 'categorySlug': categorySlug},
+      AppRouteConstants.listingFilters.name,
+      extra: ListingFiltersScreenParams(
+        filterGroups: filterGroups,
+        initialSelected: currentSelected,
+        onApply: (ListingFilterSelectionState selected) {
+          ref
+              .read(listingFiltersSelectionProviderFamily(_familyKey).notifier)
+              .setSelected(selected);
+          final currentFilter = ref.read(
+            listingFilterProviderFamily(_familyKey),
+          );
+          final range = resolveTimeFilterRange(
+            timeFilterKey: selected.timeFilterKey,
+            customDate: selected.customDate,
+          );
+          // A `timeperiod` custom range (From/To date pickers) takes
+          // precedence over a `time` preset (today/this_week/...) — a
+          // category exposes one or the other, not both, but guard against
+          // both being set anyway.
+          final eventStartFrom = selected.customFromDate ?? range?.from;
+          final eventStartTo = selected.customToDate ?? range?.to;
+          // Groups resolved via queryParams (e.g. "My Events") skip groupFilters.
+          final groupFilters = {
+            for (final entry in selected.genericSelections.entries)
+              if (entry.value.isNotEmpty &&
+                  (selected.extraQueryParamsByGroup[entry.key]?.isEmpty ??
+                      true))
+                entry.key: entry.value.toList(),
+          };
+          final extraQueryParams = <String, String>{
+            for (final entry in selected.extraQueryParamsByGroup.entries)
+              ...entry.value,
+          };
+          ref
+              .read(listingProviderFamily(_familyKey).notifier)
+              .updateFilter(
+                currentFilter.copyWith(
+                  groupFilters: groupFilters,
+                  clearGroupFilters: groupFilters.isEmpty,
+                  extraQueryParams: extraQueryParams,
+                  clearExtraQueryParams: extraQueryParams.isEmpty,
+                  eventStartFrom: eventStartFrom,
+                  eventStartTo: eventStartTo,
+                  clearEventDates:
+                      eventStartFrom == null && eventStartTo == null,
+                ),
+              );
+        },
+      ),
     );
   }
 }

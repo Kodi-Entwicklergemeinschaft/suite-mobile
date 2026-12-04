@@ -10,8 +10,8 @@ import 'package:template_b/feat/profile/state/delete_account.dart';
 
 final deleteAccountControllerProvider =
     NotifierProvider.autoDispose<DeleteAccountNotifier, DeleteAccountState>(
-  () => DeleteAccountNotifier(),
-);
+      () => DeleteAccountNotifier(),
+    );
 
 class DeleteAccountNotifier extends Notifier<DeleteAccountState> {
   late DeleteAccountUseCase _deleteAccountUseCase;
@@ -32,8 +32,10 @@ class DeleteAccountNotifier extends Notifier<DeleteAccountState> {
     }
 
     state = state.copyWith(isLoading: true, error: null);
-    final result =
-        await _deleteAccountUseCase.call(const NoParams(), userId: userId);
+    final result = await _deleteAccountUseCase.call(
+      const NoParams(),
+      userId: userId,
+    );
     await result.fold(
       (error) async {
         developer.log(

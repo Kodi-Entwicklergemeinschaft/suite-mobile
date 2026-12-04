@@ -7,35 +7,25 @@ class UserModel extends BaseModel<UserModel> {
   final String? email;
   final UserRole? role;
 
-  UserModel({
-    this.id,
-    this.email,
-    this.role,
-  });
+  UserModel({this.id, this.email, this.role});
 
   @override
   UserModel fromJson(Map<String, dynamic> json) {
     return UserModel(
       id: json['id'] as String?,
       email: json['email'] as String?,
-      role: json['role'] != null ? UserRole.fromValue(json['role'] as String) : null,
+      role: json['role'] != null
+          ? UserRole.fromValue(json['role'] as String)
+          : null,
     );
   }
 
   @override
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'email': email,
-      'role': role?.value,
-    };
+    return {'id': id, 'email': email, 'role': role?.value};
   }
 
-  UserModel copyWith({
-    String? id,
-    String? email,
-    UserRole? role,
-  }) {
+  UserModel copyWith({String? id, String? email, UserRole? role}) {
     return UserModel(
       id: id ?? this.id,
       email: email ?? this.email,

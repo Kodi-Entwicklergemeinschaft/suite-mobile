@@ -13,10 +13,15 @@ class ToggleLocalityParams {
 }
 
 class ToggleLocalityUseCase
-    implements BaseUseCase<UpdateLocalitySelectionResponseModel, ToggleLocalityParams> {
+    implements
+        BaseUseCase<
+          UpdateLocalitySelectionResponseModel,
+          ToggleLocalityParams
+        > {
   final HomeRepository _repository;
 
-  ToggleLocalityUseCase({required HomeRepository repository}) : _repository = repository;
+  ToggleLocalityUseCase({required HomeRepository repository})
+    : _repository = repository;
 
   @override
   Future<Either<Exception, UpdateLocalitySelectionResponseModel>> call(

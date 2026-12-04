@@ -17,13 +17,14 @@ class RegisterRequestModel {
   });
 
   Map<String, dynamic> toJson() {
-    final json = <String, dynamic>{
-      'email': email,
-      'username': username,
-      'password': password,
-      'firstName': firstName,
-      'lastName': lastName,
-    };
+    final json = <String, dynamic>{'email': email, 'password': password};
+
+    // Optional on the backend (and optional or hidden per tenant in the
+    // CMS). Leave them out when empty: the backend validates an empty
+    // string, e.g. "" fails the username's 3-character minimum.
+    if (username.isNotEmpty) json['username'] = username;
+    if (firstName.isNotEmpty) json['firstName'] = firstName;
+    if (lastName.isNotEmpty) json['lastName'] = lastName;
 
     // Only include tenantId if provided
     if (tenantId != null && tenantId!.isNotEmpty) {

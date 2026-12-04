@@ -30,6 +30,16 @@
           "url": "https://www.google.com"
         }
       }
+    },
+    {
+      "key": "accessibility",
+      "title": "Accessibility",
+      "action": {
+        "type": "url_webview",
+        "config": {
+          "url": "https://www.example.com/accessibility"
+        }
+      }
     }
   ],
   "message": "Legal config fetched successfully",

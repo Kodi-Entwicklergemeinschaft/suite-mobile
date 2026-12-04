@@ -1,9 +1,14 @@
+import 'package:common_components/common_components.dart';
 import 'package:network/network.dart';
 import 'listing_tag_model.dart';
 import 'listing_media_model.dart';
+import 'listing_creator_model.dart';
+import 'listing_locality_model.dart';
+import 'listing_upcoming_date_model.dart';
 import 'enums/moderation_status.dart';
 import 'enums/visibility.dart';
 import 'enums/source_type.dart';
+import 'package:template_b/feat/sub_service/model/response/service_response_model.dart';
 
 /// Model for individual listing (full detail view)
 class ListingModel extends BaseModel<ListingModel> {
@@ -22,6 +27,7 @@ class ListingModel extends BaseModel<ListingModel> {
   final String? expireAt;
   final String? heroImageUrl;
   final String? categoryFallbackImage;
+  final String? categorySlug;
   final String? sourceUrl;
   final Map<String, dynamic>? metadata;
   final int? viewCount;
@@ -39,13 +45,33 @@ class ListingModel extends BaseModel<ListingModel> {
   final String? eventStart;
   final String? eventEnd;
   final bool? isAllDay;
-  final String? organizerName;
+  final String? createdByUserId;
+  final ListingCreatorModel? createdByUser;
+  final List<ListingLocalityModel>? localities;
+
+  /// Single locality to show on the card, resolved+translated server-side.
+  /// Independent of [localities] — null means no locality label at all, no
+  /// fallback to any entry in [localities].
+  final String? displayLocalityId;
+  final String? displayLocalityName;
   final String? registrationUrl;
   final bool? isArchived;
   final String? createdAt;
   final String? updatedAt;
   final List<ListingTagModel>? tags;
   final List<ListingMediaModel>? media;
+  final bool? isFavorite;
+  final bool? isFromPreferredLocality;
+  // Present only when this listing is a poll — each option's title,
+  // voteCount, and whether the current user voted for it (votedByMe).
+  final List<PollOptionModel>? pollOptions;
+  final bool? isRecurring;
+  final List<ListingUpcomingDateModel>? upcomingDates;
+  final bool? addToCalendar;
+
+  /// Backend-driven navigation for this listing's card tap (e.g. open a
+  /// webview, or the detail screen). Null falls back to the detail screen.
+  final ActionResponseModel? action;
   // Wrapper fields from API response
   final bool? success;
   final String? message;
@@ -69,6 +95,7 @@ class ListingModel extends BaseModel<ListingModel> {
     this.expireAt,
     this.heroImageUrl,
     this.categoryFallbackImage,
+    this.categorySlug,
     this.sourceUrl,
     this.metadata,
     this.viewCount,
@@ -86,13 +113,24 @@ class ListingModel extends BaseModel<ListingModel> {
     this.eventStart,
     this.eventEnd,
     this.isAllDay,
-    this.organizerName,
+    this.createdByUserId,
+    this.createdByUser,
+    this.localities,
+    this.displayLocalityId,
+    this.displayLocalityName,
     this.registrationUrl,
     this.isArchived,
     this.createdAt,
     this.updatedAt,
     this.tags,
     this.media,
+    this.isFavorite,
+    this.isFromPreferredLocality,
+    this.pollOptions,
+    this.isRecurring,
+    this.upcomingDates,
+    this.addToCalendar,
+    this.action,
     this.success,
     this.message,
     this.statusCode,
@@ -113,7 +151,9 @@ class ListingModel extends BaseModel<ListingModel> {
       summary: dataMap['summary'] as String?,
       content: dataMap['content'] as String?,
       languageCode: dataMap['languageCode'] as String?,
-      moderationStatus: ModerationStatus.fromApiValue(dataMap['moderationStatus'] as String?),
+      moderationStatus: ModerationStatus.fromApiValue(
+        dataMap['moderationStatus'] as String?,
+      ),
       visibility: Visibility.fromApiValue(dataMap['visibility'] as String?),
       isFeatured: dataMap['isFeatured'] as bool?,
       featuredUntil: dataMap['featuredUntil'] as String?,
@@ -121,6 +161,7 @@ class ListingModel extends BaseModel<ListingModel> {
       expireAt: dataMap['expireAt'] as String?,
       heroImageUrl: dataMap['heroImageUrl'] as String?,
       categoryFallbackImage: dataMap['categoryFallbackImage'] as String?,
+      categorySlug: dataMap['categorySlug'] as String?,
       sourceUrl: dataMap['sourceUrl'] as String?,
       metadata: dataMap['metadata'] as Map<String, dynamic>?,
       viewCount: dataMap['viewCount'] as int?,
@@ -138,7 +179,19 @@ class ListingModel extends BaseModel<ListingModel> {
       eventStart: dataMap['eventStart'] as String?,
       eventEnd: dataMap['eventEnd'] as String?,
       isAllDay: dataMap['isAllDay'] as bool?,
-      organizerName: dataMap['organizerName'] as String?,
+      createdByUserId: dataMap['createdByUserId'] as String?,
+      createdByUser: dataMap['createdByUser'] != null
+          ? ListingCreatorModel().fromJson(
+              dataMap['createdByUser'] as Map<String, dynamic>,
+            )
+          : null,
+      localities: (dataMap['localities'] as List<dynamic>?)
+          ?.map(
+            (e) => ListingLocalityModel().fromJson(e as Map<String, dynamic>),
+          )
+          .toList(),
+      displayLocalityId: dataMap['displayLocalityId'] as String?,
+      displayLocalityName: dataMap['displayLocalityName'] as String?,
       registrationUrl: dataMap['registrationUrl'] as String?,
       isArchived: dataMap['isArchived'] as bool?,
       createdAt: dataMap['createdAt'] as String?,
@@ -149,6 +202,24 @@ class ListingModel extends BaseModel<ListingModel> {
       media: (dataMap['media'] as List<dynamic>?)
           ?.map((e) => ListingMediaModel().fromJson(e as Map<String, dynamic>))
           .toList(),
+      isFavorite: dataMap['isFavorite'] as bool?,
+      isFromPreferredLocality: dataMap['isFromPreferredLocality'] as bool?,
+      pollOptions: (dataMap['pollOptions'] as List<dynamic>?)
+          ?.map((e) => PollOptionModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      isRecurring: dataMap['isRecurring'] as bool?,
+      upcomingDates: (dataMap['upcomingDates'] as List<dynamic>?)
+          ?.map(
+            (e) =>
+                ListingUpcomingDateModel().fromJson(e as Map<String, dynamic>),
+          )
+          .toList(),
+      addToCalendar: dataMap['addToCalendar'] as bool?,
+      action: dataMap['action'] != null
+          ? ActionResponseModel().fromJson(
+              dataMap['action'] as Map<String, dynamic>,
+            )
+          : null,
       success: json['success'] as bool?,
       message: json['message'] as String?,
       statusCode: json['statusCode']?.toString(),
@@ -175,6 +246,7 @@ class ListingModel extends BaseModel<ListingModel> {
       'expireAt': expireAt,
       'heroImageUrl': heroImageUrl,
       'categoryFallbackImage': categoryFallbackImage,
+      'categorySlug': categorySlug,
       'sourceUrl': sourceUrl,
       'metadata': metadata,
       'viewCount': viewCount,
@@ -192,13 +264,24 @@ class ListingModel extends BaseModel<ListingModel> {
       'eventStart': eventStart,
       'eventEnd': eventEnd,
       'isAllDay': isAllDay,
-      'organizerName': organizerName,
+      'createdByUserId': createdByUserId,
+      'createdByUser': createdByUser?.toJson(),
+      'localities': localities?.map((e) => e.toJson()).toList(),
+      'displayLocalityId': displayLocalityId,
+      'displayLocalityName': displayLocalityName,
       'registrationUrl': registrationUrl,
       'isArchived': isArchived,
       'createdAt': createdAt,
       'updatedAt': updatedAt,
       'tags': tags?.map((e) => e.toJson()).toList(),
       'media': media?.map((e) => e.toJson()).toList(),
+      'isFavorite': isFavorite,
+      'isFromPreferredLocality': isFromPreferredLocality,
+      'pollOptions': pollOptions?.map((e) => e.toJson()).toList(),
+      'isRecurring': isRecurring,
+      'upcomingDates': upcomingDates?.map((e) => e.toJson()).toList(),
+      'addToCalendar': addToCalendar,
+      'action': action?.toJson(),
       'success': success,
       'message': message,
       'statusCode': statusCode,
@@ -223,6 +306,7 @@ class ListingModel extends BaseModel<ListingModel> {
     String? expireAt,
     String? heroImageUrl,
     String? categoryFallbackImage,
+    String? categorySlug,
     String? sourceUrl,
     Map<String, dynamic>? metadata,
     int? viewCount,
@@ -240,13 +324,24 @@ class ListingModel extends BaseModel<ListingModel> {
     String? eventStart,
     String? eventEnd,
     bool? isAllDay,
-    String? organizerName,
+    String? createdByUserId,
+    ListingCreatorModel? createdByUser,
+    List<ListingLocalityModel>? localities,
+    String? displayLocalityId,
+    String? displayLocalityName,
     String? registrationUrl,
     bool? isArchived,
     String? createdAt,
     String? updatedAt,
     List<ListingTagModel>? tags,
     List<ListingMediaModel>? media,
+    bool? isFavorite,
+    bool? isFromPreferredLocality,
+    List<PollOptionModel>? pollOptions,
+    bool? isRecurring,
+    List<ListingUpcomingDateModel>? upcomingDates,
+    bool? addToCalendar,
+    ActionResponseModel? action,
     bool? success,
     String? message,
     String? statusCode,
@@ -268,7 +363,9 @@ class ListingModel extends BaseModel<ListingModel> {
       publishAt: publishAt ?? this.publishAt,
       expireAt: expireAt ?? this.expireAt,
       heroImageUrl: heroImageUrl ?? this.heroImageUrl,
-      categoryFallbackImage: categoryFallbackImage ?? this.categoryFallbackImage,
+      categoryFallbackImage:
+          categoryFallbackImage ?? this.categoryFallbackImage,
+      categorySlug: categorySlug ?? this.categorySlug,
       sourceUrl: sourceUrl ?? this.sourceUrl,
       metadata: metadata ?? this.metadata,
       viewCount: viewCount ?? this.viewCount,
@@ -286,13 +383,25 @@ class ListingModel extends BaseModel<ListingModel> {
       eventStart: eventStart ?? this.eventStart,
       eventEnd: eventEnd ?? this.eventEnd,
       isAllDay: isAllDay ?? this.isAllDay,
-      organizerName: organizerName ?? this.organizerName,
+      createdByUserId: createdByUserId ?? this.createdByUserId,
+      createdByUser: createdByUser ?? this.createdByUser,
+      localities: localities ?? this.localities,
+      displayLocalityId: displayLocalityId ?? this.displayLocalityId,
+      displayLocalityName: displayLocalityName ?? this.displayLocalityName,
       registrationUrl: registrationUrl ?? this.registrationUrl,
       isArchived: isArchived ?? this.isArchived,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       tags: tags ?? this.tags,
       media: media ?? this.media,
+      isFavorite: isFavorite ?? this.isFavorite,
+      isFromPreferredLocality:
+          isFromPreferredLocality ?? this.isFromPreferredLocality,
+      pollOptions: pollOptions ?? this.pollOptions,
+      isRecurring: isRecurring ?? this.isRecurring,
+      upcomingDates: upcomingDates ?? this.upcomingDates,
+      addToCalendar: addToCalendar ?? this.addToCalendar,
+      action: action ?? this.action,
       success: success ?? this.success,
       message: message ?? this.message,
       statusCode: statusCode ?? this.statusCode,
@@ -303,4 +412,12 @@ class ListingModel extends BaseModel<ListingModel> {
 
   bool get isEmpty => id == null || id!.isEmpty;
   bool get isNotEmpty => !isEmpty;
+
+  /// Whether the "Add to calendar" button should show for this listing —
+  /// per the API contract: `addToCalendar == true` AND the listing actually
+  /// has event date(s) to add (single `eventStart`, or at least one
+  /// recurring `upcomingDates` entry).
+  bool get canAddToCalendar =>
+      addToCalendar == true &&
+      ((eventStart?.isNotEmpty == true) || (upcomingDates?.isNotEmpty == true));
 }

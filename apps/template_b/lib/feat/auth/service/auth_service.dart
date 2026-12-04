@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:network/network.dart';
 import 'package:preference_manager/secure_preferences.dart';
@@ -16,6 +15,8 @@ import 'package:template_b/feat/auth/data/models/respnse_model/guest_register_re
 import 'package:template_b/feat/auth/data/models/respnse_model/login_response_model.dart';
 import 'package:template_b/feat/auth/data/models/respnse_model/register_response_model.dart';
 import 'package:template_b/feat/auth/data/models/respnse_model/change_password_response_model.dart';
+import 'package:template_b/feat/auth/data/models/respnse_model/email_change_response_model.dart';
+import 'package:template_b/core/utils/config_mode.dart';
 
 /// Provider for AuthService
 final authServiceProvider = Provider<AuthService>((ref) {
@@ -43,16 +44,11 @@ class AuthService {
        _secureStorage = secureStorage,
        _sharedPreferences = sharedPreferences;
 
-  bool get _isLiveMode {
-    final base = dotenv.maybeGet('BASE_URL') ?? '';
-    return base.isNotEmpty && !base.startsWith('YOUR_');
-  }
-
   /// Register new user
   Future<Either<Exception, RegisterResponseModel>> register(
     RegisterRequestModel request,
   ) async {
-    if (!_isLiveMode) {
+    if (!isLiveMode) {
       return Right(
         RegisterResponseModel(
           success: true,
@@ -72,12 +68,19 @@ class AuthService {
   Future<Either<Exception, LoginResponseModel>> login(
     Map<String, dynamic> credentials,
   ) async {
-    if (!_isLiveMode) {
+    if (!isLiveMode) {
+      // Offline/demo mode: a local demo user, so features that need a user id
+      // (creator listings, account actions) still work.
       return Right(
         LoginResponseModel(
           accessToken: '',
           refreshToken: '',
           expiresIn: 86400,
+          user: UserModel(
+            id: 'demo-user',
+            email: 'user@example.com',
+            role: UserRole.citizen,
+          ),
           success: true,
           message: 'Login successful.',
         ),
@@ -92,9 +95,7 @@ class AuthService {
 
   /// Logout user
   Future<Either<Exception, void>> logout() async {
-    if (!_isLiveMode) {
-      return const Right(null);
-    }
+    if (!isLiveMode) return const Right(null);
     final result = await _apiHelper.postRequest<LoginResponseModel>(
       path: ApiEndpoints.authLogout,
       body: {},
@@ -103,7 +104,7 @@ class AuthService {
     return result.fold((error) => Left(error), (_) => const Right(null));
   }
 
-  /// Save authentication tokens and role
+  /// Save authentication tokens, role, and user id
   /// Only sets isLoggedIn=true if role is NOT guest (for real users)
   /// For guest users, keeps isLoggedIn=false but saves tokens
   Future<void> saveTokens({
@@ -111,6 +112,7 @@ class AuthService {
     required String refreshToken,
     required int expiresIn,
     UserRole? role,
+    String? userId,
     bool isGuest = true,
   }) async {
     await Future.wait([
@@ -122,9 +124,14 @@ class AuthService {
       ),
     ]);
 
+    if (userId != null && userId.isNotEmpty) {
+      await _sharedPreferences.saveString(StorageKeys.authUserId, userId);
+    }
+
     // Save role if provided
     if (role != null) {
       await _sharedPreferences.saveString(StorageKeys.authRole, role.value);
+      await _sharedPreferences.saveBool(StorageKeys.authIsAdmin, role.isAdmin);
       // Only set isLoggedIn=true for real users (not guests)
       if (role != UserRole.guest) {
         await _sharedPreferences.saveBool(StorageKeys.authIsLoggedIn, true);
@@ -175,6 +182,8 @@ class AuthService {
       _secureStorage.remove(StorageKeys.authRefreshToken),
       _sharedPreferences.removePreference(StorageKeys.authExpiresIn),
       _sharedPreferences.removePreference(StorageKeys.authRole),
+      _sharedPreferences.removePreference(StorageKeys.authIsAdmin),
+      _sharedPreferences.removePreference(StorageKeys.authUserId),
       _sharedPreferences.saveBool(StorageKeys.authIsLoggedIn, false),
       _sharedPreferences.removePreference(
         StorageKeys.defectReportLastSelectedLocation,
@@ -188,7 +197,7 @@ class AuthService {
   Future<Either<Exception, ForgotPasswordResponseModel>> forgotPassword(
     Map<String, dynamic> requestBody,
   ) async {
-    if (!_isLiveMode) {
+    if (!isLiveMode) {
       return Right(
         ForgotPasswordResponseModel(
           success: true,
@@ -212,7 +221,7 @@ class AuthService {
   Future<Either<Exception, GuestAuthResponseModel>> guestAuth(
     Map<String, dynamic> requestBody,
   ) async {
-    if (!_isLiveMode) {
+    if (!isLiveMode) {
       return Right(
         GuestAuthResponseModel(
           accessToken: '',
@@ -232,7 +241,7 @@ class AuthService {
   Future<Either<Exception, GuestRegisterResponseModel>> guestRegister(
     Map<String, dynamic> requestBody,
   ) async {
-    if (!_isLiveMode) {
+    if (!isLiveMode) {
       return Right(
         GuestRegisterResponseModel(
           success: true,
@@ -251,7 +260,7 @@ class AuthService {
   Future<Either<Exception, ChangePasswordResponseModel>> changePassword(
     ChangePasswordRequestModel request,
   ) async {
-    if (!_isLiveMode) {
+    if (!isLiveMode) {
       return Right(
         ChangePasswordResponseModel(
           success: true,
@@ -263,6 +272,41 @@ class AuthService {
       path: ApiEndpoints.authChangePassword,
       body: request.toJson(),
       create: () => ChangePasswordResponseModel(),
+    );
+  }
+
+  /// Request an email change — sends a 6-digit OTP to the new email address
+  Future<Either<Exception, EmailChangeResponseModel>> requestEmailChange(
+    Map<String, dynamic> requestBody,
+  ) async {
+    if (!isLiveMode) {
+      return Right(
+        EmailChangeResponseModel(
+          success: true,
+          message: 'Verification code sent.',
+        ),
+      );
+    }
+    return await _apiHelper.postRequest<EmailChangeResponseModel>(
+      path: ApiEndpoints.emailChangeRequest,
+      body: requestBody,
+      create: () => EmailChangeResponseModel(),
+    );
+  }
+
+  /// Confirm an email change with the OTP sent to the new email address
+  Future<Either<Exception, EmailChangeResponseModel>> confirmEmailChange(
+    Map<String, dynamic> requestBody,
+  ) async {
+    if (!isLiveMode) {
+      return Right(
+        EmailChangeResponseModel(success: true, message: 'Email changed.'),
+      );
+    }
+    return await _apiHelper.postRequest<EmailChangeResponseModel>(
+      path: ApiEndpoints.emailChangeConfirm,
+      body: requestBody,
+      create: () => EmailChangeResponseModel(),
     );
   }
 }

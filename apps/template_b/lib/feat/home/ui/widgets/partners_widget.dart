@@ -32,7 +32,7 @@ class PartnersWidget extends BaseStatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Section title
-          if (config.label != null)
+          if (config.label?.isNotEmpty == true)
             Padding(
               padding: EdgeInsets.only(bottom: 12.h),
               child: CommonText(

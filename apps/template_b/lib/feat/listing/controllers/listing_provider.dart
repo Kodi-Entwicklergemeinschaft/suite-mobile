@@ -1,19 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'dart:developer' as dev;
-import 'package:template_b/feat/home/controller/home_controller.dart';
 import '../data/models/listing_filter_model.dart';
 import '../data/models/listing_model.dart';
-import '../data/models/listing_filter_config_response_model.dart';
 import '../domain/usecases/get_listings_usecase.dart';
-import '../domain/usecases/get_listing_filter_config_usecase.dart';
 import '../data/repositories/listing_repository_impl.dart';
 import '../state/listing_state.dart';
 
 // Mutable state provider for filter - family keyed by composite string "{categorySlug}_{context}"
-final listingFilterProviderFamily = NotifierProvider.autoDispose.family<
-    FilterNotifier,
-    ListingFilterModel,
-    String>((key) => FilterNotifier(key));
+final listingFilterProviderFamily = NotifierProvider.autoDispose
+    .family<FilterNotifier, ListingFilterModel, String>(
+      (key) => FilterNotifier(key),
+    );
 
 class FilterNotifier extends Notifier<ListingFilterModel> {
   FilterNotifier(this.key);
@@ -28,11 +24,12 @@ class FilterNotifier extends Notifier<ListingFilterModel> {
     state = filter;
   }
 }
+
 /// Provider for listing list state - family keyed by composite string "{categorySlug}_{context}"
-final listingProviderFamily = NotifierProvider.autoDispose.family<
-    ListingNotifier,
-    ListingState,
-    String>((key) => ListingNotifier(key));
+final listingProviderFamily = NotifierProvider.autoDispose
+    .family<ListingNotifier, ListingState, String>(
+      (key) => ListingNotifier(key),
+    );
 
 /// Notifier for listing list state management
 /// Note: tenantId is passed automatically via HeaderInterceptor from preferences
@@ -66,8 +63,13 @@ class ListingNotifier extends Notifier<ListingState> {
       final result = await _getListingsUseCase.call(filter);
       if (!ref.mounted) return;
       result.fold(
-        (error) => state = state.copyWith(isLoading: false, error: error.toString()),
-        (data) => state = state.copyWith(isLoading: false, data: data, currentPage: filter.page ?? 1),
+        (error) =>
+            state = state.copyWith(isLoading: false, error: error.toString()),
+        (data) => state = state.copyWith(
+          isLoading: false,
+          data: data,
+          currentPage: filter.page ?? 1,
+        ),
       );
     } catch (error) {
       if (!ref.mounted) return;
@@ -126,23 +128,30 @@ class ListingNotifier extends Notifier<ListingState> {
   }
 
   /// Search listings
-  Future<void> search(String query, {String? categorySlug, bool? isSearch}) async {
-    final currentFilter = ref.read(listingFilterProviderFamily(key));
-    var newFilter = currentFilter.copyWith(search: query, page: 1, isSearch: isSearch);
+  Future<void> search(
+    String query, {
+    String? categorySlug,
+    bool? isSearch,
+  }) async {
+    final currentFilter = state.filter;
+    var newFilter = currentFilter.copyWith(
+      search: query,
+      page: 1,
+      isSearch: isSearch,
+    );
     if (categorySlug != null && categorySlug.isNotEmpty) {
       newFilter = newFilter.copyWith(categorySlug: categorySlug);
     }
     await updateFilter(newFilter);
   }
 
-  /// Clear filters and reload
-  Future<void> clearFilters({String? categorySlug}) async {
-    final slug = categorySlug ?? state.filter.categorySlug;
-    final defaultFilter = ListingFilterModel(
-      categorySlug: slug,
-      isSearch: state.filter.isSearch,
-    );
-    await updateFilter(defaultFilter);
+  /// Clear the search query only, preserving any applied group/date filters
+  Future<void> clearSearch({String? categorySlug}) async {
+    var newFilter = state.filter.copyWith(clearSearch: true);
+    if (categorySlug != null && categorySlug.isNotEmpty) {
+      newFilter = newFilter.copyWith(categorySlug: categorySlug);
+    }
+    await updateFilter(newFilter);
   }
 
   /// Refresh listings - reset to first page and reload
@@ -152,33 +161,9 @@ class ListingNotifier extends Notifier<ListingState> {
     final finalFilter = categorySlug != null && categorySlug.isNotEmpty
         ? refreshFilter.copyWith(categorySlug: categorySlug)
         : refreshFilter;
-    ref.read(listingFilterProviderFamily(key).notifier).updateFilter(finalFilter);
+    ref
+        .read(listingFilterProviderFamily(key).notifier)
+        .updateFilter(finalFilter);
     await loadListings();
   }
 }
-
-/// Provider for filter config per category slug - family keyed by categorySlug
-final listingFilterConfigProviderFamily = FutureProvider.family<
-    FilterConfigData?,
-    String>((ref, categorySlug) async {
-  try {
-    dev.log('[listingFilterConfigProvider] Fetching filter config for: $categorySlug');
-    final useCase = ref.read(getListingFilterConfigUseCaseProvider);
-    final params = GetListingFilterConfigParams(categorySlug: categorySlug);
-    final result = await useCase(params);
-
-    return result.fold(
-      (error) {
-        dev.log('[listingFilterConfigProvider] Failed to fetch: $error', error: error);
-        return null;
-      },
-      (response) {
-        dev.log('[listingFilterConfigProvider] Loaded successfully');
-        return response.data;
-      },
-    );
-  } catch (e, stackTrace) {
-    dev.log('[listingFilterConfigProvider] Error: $e', error: e, stackTrace: stackTrace);
-    return null;
-  }
-});

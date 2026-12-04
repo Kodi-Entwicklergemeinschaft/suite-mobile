@@ -21,7 +21,8 @@ class ForgotPasswordScreen extends BaseStatefulWidget {
       _ForgotPasswordScreenState();
 }
 
-class _ForgotPasswordScreenState extends BaseStatefulWidgetState<ForgotPasswordScreen> {
+class _ForgotPasswordScreenState
+    extends BaseStatefulWidgetState<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
   final _loader = LoadingDialog();
@@ -36,6 +37,13 @@ class _ForgotPasswordScreenState extends BaseStatefulWidgetState<ForgotPasswordS
     FocusScope.of(context).unfocus();
 
     if (_formKey.currentState?.validate() ?? false) {
+      trackEvent(
+        AnalyticsEvent(
+          category: 'auth',
+          action: 'reset_password_click',
+          name: 'forgot_password_screen',
+        ),
+      );
       ref
           .read(forgotPasswordControllerProvider.notifier)
           .resetPassword(username: _usernameController.text.trim());
@@ -53,6 +61,13 @@ class _ForgotPasswordScreenState extends BaseStatefulWidgetState<ForgotPasswordS
           : _loader.hide();
 
       if (next.isSuccess) {
+        trackEvent(
+          AnalyticsEvent(
+            category: 'auth',
+            action: 'reset_password_success',
+            name: 'forgot_password_screen',
+          ),
+        );
         AppSnackBar.showSuccess(
           context,
           next.message ?? 'forgot_password_success'.tr,

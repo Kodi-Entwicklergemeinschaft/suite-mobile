@@ -1,6 +1,7 @@
 {
   "success": true,
   "data": {
+    "enableLanguageChange": true,
     "colors": {
       "primaryColor": "#3498DB",
       "secondaryColor": "#FFFFFF"

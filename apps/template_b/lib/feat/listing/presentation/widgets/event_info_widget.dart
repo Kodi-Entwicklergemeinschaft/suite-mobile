@@ -8,8 +8,13 @@ import '../../../../core/utils/listing_utils.dart';
 /// Event information widget for listing detail
 class EventInfoWidget extends StatelessWidget {
   final ListingModel listing;
+  final bool isEvent;
 
-  const EventInfoWidget({super.key, required this.listing});
+  const EventInfoWidget({
+    super.key,
+    required this.listing,
+    this.isEvent = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +35,7 @@ class EventInfoWidget extends StatelessWidget {
       children: [
         // Section Title
         CommonText(
-          titleText: 'eventInfo'.tr,
+          titleText: isEvent ? 'eventInfo'.tr : 'otherInfo'.tr,
           isHeader: true,
           textStyle: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,

@@ -5,26 +5,22 @@ import '../repositories/profile_repository.dart';
 import '../../data/models/profile_model.dart';
 import '../../data/models/edit_profile_request_model.dart';
 
-
 /// Parameters for UpdateProfileUseCase
 class UpdateProfileParams {
   final EditProfileRequestModel request;
-  final String userId;
-  UpdateProfileParams({required this.request, required this.userId});
+  UpdateProfileParams({required this.request});
 }
 
-
-/// UseCase to update user profile
-class UpdateProfileUseCase implements BaseUseCase<ProfileModel, UpdateProfileParams> {
+/// UseCase to update the current user's profile
+class UpdateProfileUseCase
+    implements BaseUseCase<ProfileModel, UpdateProfileParams> {
   final ProfileRepository repository;
 
   UpdateProfileUseCase({required this.repository});
 
   @override
-  Future<Either<Exception, ProfileModel>> call(
-    UpdateProfileParams params
-  ) {
-    return repository.updateProfile(params.request, userId: params.userId);
+  Future<Either<Exception, ProfileModel>> call(UpdateProfileParams params) {
+    return repository.updateProfile(params.request);
   }
 }
 

@@ -7,7 +7,12 @@ class GetServiceConfigResponseModel implements BaseModel {
   String? message;
   String? timestamp;
 
-  GetServiceConfigResponseModel({this.success, this.data, this.message, this.timestamp});
+  GetServiceConfigResponseModel({
+    this.success,
+    this.data,
+    this.message,
+    this.timestamp,
+  });
 
   @override
   GetServiceConfigResponseModel fromJson(Map<String, dynamic> json) {
@@ -15,8 +20,8 @@ class GetServiceConfigResponseModel implements BaseModel {
       success: json['success'],
       message: json['message'],
       timestamp: json['timestamp'],
-      data: json['data'] != null 
-          ? ServiceConfigDataModel().fromJson(json['data']) 
+      data: json['data'] != null
+          ? ServiceConfigDataModel().fromJson(json['data'])
           : null,
     );
   }
@@ -35,19 +40,23 @@ class GetServiceConfigResponseModel implements BaseModel {
 class ServiceConfigDataModel implements BaseModel<ServiceConfigDataModel> {
   List<ServiceResponseModel>? items;
   ServiceConfigMetaModel? meta;
+  ServiceConfigModel? config;
 
-  ServiceConfigDataModel({this.items, this.meta});
+  ServiceConfigDataModel({this.items, this.meta, this.config});
 
   @override
   ServiceConfigDataModel fromJson(Map<String, dynamic> json) {
     return ServiceConfigDataModel(
       items: json['items'] != null
           ? (json['items'] as List)
-              .map((i) => ServiceResponseModel().fromJson(i))
-              .toList()
+                .map((i) => ServiceResponseModel().fromJson(i))
+                .toList()
           : null,
-      meta: json['meta'] != null 
-          ? ServiceConfigMetaModel().fromJson(json['meta']) 
+      meta: json['meta'] != null
+          ? ServiceConfigMetaModel().fromJson(json['meta'])
+          : null,
+      config: json['config'] != null
+          ? ServiceConfigModel().fromJson(json['config'])
           : null,
     );
   }
@@ -57,6 +66,52 @@ class ServiceConfigDataModel implements BaseModel<ServiceConfigDataModel> {
     return {
       'items': items?.map((v) => v.toJson()).toList(),
       'meta': meta?.toJson(),
+      'config': config?.toJson(),
+    };
+  }
+}
+
+// Sourced from the `config.filters.locality` block of the Services list
+// endpoint response — gates whether Services shows a locality filter entry
+// point at all. Distinct from HomeConfigModel's LocalitiesConfig.visible,
+// which only controls the Home screen's own locality widget.
+class ServiceConfigModel implements BaseModel<ServiceConfigModel> {
+  ServiceConfigFiltersModel? filters;
+
+  ServiceConfigModel({this.filters});
+
+  @override
+  ServiceConfigModel fromJson(Map<String, dynamic> json) {
+    return ServiceConfigModel(
+      filters: json['filters'] != null
+          ? ServiceConfigFiltersModel().fromJson(json['filters'])
+          : null,
+    );
+  }
+
+  @override
+  Map<String, dynamic> toJson() {
+    return {'filters': filters?.toJson()};
+  }
+}
+
+class ServiceConfigFiltersModel
+    implements BaseModel<ServiceConfigFiltersModel> {
+  bool localityEnabled;
+
+  ServiceConfigFiltersModel({this.localityEnabled = false});
+
+  @override
+  ServiceConfigFiltersModel fromJson(Map<String, dynamic> json) {
+    return ServiceConfigFiltersModel(
+      localityEnabled: json['locality']?['enabled'] == true,
+    );
+  }
+
+  @override
+  Map<String, dynamic> toJson() {
+    return {
+      'locality': {'enabled': localityEnabled},
     };
   }
 }

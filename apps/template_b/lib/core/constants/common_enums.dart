@@ -11,11 +11,22 @@ enum StateEnum {
   }
 }
 
-/// User role enum for authentication
+/// User role enum for authentication — values match the backend's role
+/// slugs exactly (see `auth_role` in [StorageKeys]).
 enum UserRole {
-  user('user'),
+  superAdmin('super_admin'),
+  superCityAdmin('super_city_admin'),
+  cityAdmin('city_admin'),
+  editor('editor'),
+  citizen('citizen'),
+  tourist('tourist'),
+  employer('employer'),
+  applicant('applicant'),
+  employee('employee'),
   guest('guest'),
-  admin('admin');
+  // Not sent by the backend today — kept so a future generic "user" role
+  // slug parses to a real enum value instead of falling back to guest.
+  user('user');
 
   final String value;
 
@@ -25,9 +36,15 @@ enum UserRole {
   static UserRole fromValue(String value) {
     return UserRole.values.firstWhere(
       (role) => role.value == value,
-      orElse: () => UserRole.user, // Default to 'user' role
+      orElse: () => UserRole.guest, // Default to least-privileged role
     );
   }
+
+  /// Super admin, super city admin and city admin are all treated as admin.
+  bool get isAdmin =>
+      this == UserRole.superAdmin ||
+      this == UserRole.superCityAdmin ||
+      this == UserRole.cityAdmin;
 
   /// Convert UserRole to string value
   @override

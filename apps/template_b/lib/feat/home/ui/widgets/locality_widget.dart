@@ -17,6 +17,7 @@ class LocalityWidget extends BaseStatefulWidget {
   final bool isLoadingMore;
   final Function(LocalityItem)? onItemTap;
   final Function(List<LocalityItem>)? onSelectionChanged;
+  final VoidCallback? onClearAll;
 
   const LocalityWidget({
     super.key,
@@ -29,6 +30,7 @@ class LocalityWidget extends BaseStatefulWidget {
     this.isLoadingMore = false,
     this.onItemTap,
     this.onSelectionChanged,
+    this.onClearAll,
   });
 
   @override
@@ -66,6 +68,8 @@ class _LocalityWidgetState extends BaseStatefulWidgetState<LocalityWidget> {
       return const SizedBox.shrink();
     }
 
+    final hasSelection = widget.selectedItems.isNotEmpty;
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(
@@ -73,13 +77,35 @@ class _LocalityWidgetState extends BaseStatefulWidgetState<LocalityWidget> {
         children: [
           if (widget.title != null &&
               widget.variant != LocalityVariant.dropdown)
-            CommonText(
-              titleText: widget.title!,
-              isHeader: true,
-              textStyle: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w900,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: CommonText(
+                    titleText: widget.title!,
+                    isHeader: true,
+                    textStyle: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+                Semantics(
+                  button: true,
+                  label: 'reset'.tr,
+                  child: IconButton(
+                    onPressed: hasSelection ? widget.onClearAll : null,
+                    icon: ExcludeSemantics(
+                      child: Icon(
+                        Icons.refresh,
+                        color: hasSelection
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           if (widget.title != null &&
               widget.variant != LocalityVariant.dropdown)

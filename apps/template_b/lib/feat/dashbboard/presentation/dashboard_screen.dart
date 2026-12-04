@@ -9,7 +9,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:template_b/feat/dashbboard/presentation/dashboard_card.dart';
 
 class DashboardScreen extends BaseStatefulWidget {
-  const DashboardScreen({super.key});
+  /// AppBar title forwarded from the card that opened this screen (see
+  /// [FeatureHandler]'s `extra['title']`). Falls back to the local
+  /// translation key when reached any other way.
+  final String? title;
+
+  const DashboardScreen({super.key, this.title});
 
   @override
   String get screenName => AppRouteConstants.dashboardScreen.name;
@@ -32,7 +37,7 @@ class _DashboardScreenState extends BaseStatefulWidgetState<DashboardScreen> {
     final state = ref.watch(dashboardControllerProvider);
 
     return Scaffold(
-      appBar: CommonAppBar(title: 'dashboard'.tr),
+      appBar: CommonAppBar(title: widget.title ?? 'dashboard'.tr),
       body: (state.isLoading)
           ? CommonCircularProgessIndicator()
           : _buildBody(context),
@@ -55,8 +60,9 @@ class _DashboardScreenState extends BaseStatefulWidgetState<DashboardScreen> {
         child: GridView.builder(
           padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
           itemCount: state.serviceResponseModelList.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
+          // Two columns on phones, more on tablets.
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 200.w,
             crossAxisSpacing: 16.w,
             mainAxisSpacing: 16.h,
             mainAxisExtent: 164.h,

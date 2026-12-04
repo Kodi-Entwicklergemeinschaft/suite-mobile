@@ -1,0 +1,61 @@
+{
+  "success": true,
+  "data": {
+    "items": [
+      {
+        "id": "00000000-0000-0000-0000-000000001001",
+        "code": "old-town",
+        "name": "Old Town",
+        "description": "The historic centre around the market square.",
+        "sortOrder": 1,
+        "isActive": true,
+        "image": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000001002",
+        "code": "riverside",
+        "name": "Riverside",
+        "description": "Quarters along the river promenade.",
+        "sortOrder": 2,
+        "isActive": true,
+        "image": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000001003",
+        "code": "north-district",
+        "name": "North District",
+        "description": "Residential area with parks and schools.",
+        "sortOrder": 3,
+        "isActive": true,
+        "image": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000001004",
+        "code": "harbour",
+        "name": "Harbour",
+        "description": "The former harbour, now a cultural quarter.",
+        "sortOrder": 4,
+        "isActive": true,
+        "image": null
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000001005",
+        "code": "hillside",
+        "name": "Hillside",
+        "description": "Quiet neighbourhood on the southern hills.",
+        "sortOrder": 5,
+        "isActive": true,
+        "image": null
+      }
+    ],
+    "userSelectedLocalityIds": [],
+    "meta": {
+      "page": 1,
+      "limit": 100,
+      "total": 5,
+      "hasNextPage": false
+    }
+  },
+  "message": "Localities retrieved successfully",
+  "path": "/api/localities"
+}

@@ -11,7 +11,8 @@ import '../../domain/repositories/home_repository.dart';
 class HomeRepositoryImpl implements HomeRepository {
   final HomeService _homeService;
 
-  HomeRepositoryImpl({required HomeService homeService}) : _homeService = homeService;
+  HomeRepositoryImpl({required HomeService homeService})
+    : _homeService = homeService;
 
   @override
   Future<Either<Exception, HomeConfigModel>> getHomeConfig() async {
@@ -43,9 +44,8 @@ class HomeRepositoryImpl implements HomeRepository {
   }
 
   @override
-  Future<Either<Exception, UpdateLocalitySelectionResponseModel>> updateLocalitySelection(
-    UpdateLocalitySelectionModel model,
-  ) async {
+  Future<Either<Exception, UpdateLocalitySelectionResponseModel>>
+  updateLocalitySelection(UpdateLocalitySelectionModel model) async {
     try {
       final result = await _homeService.updateLocalitySelection(model);
       return result.fold((error) => Left(error), (response) => Right(response));
@@ -64,7 +64,10 @@ class HomeRepositoryImpl implements HomeRepository {
         page: page,
         limit: limit,
       );
-      return result.fold((error) => Left(error), (companies) => Right(companies));
+      return result.fold(
+        (error) => Left(error),
+        (companies) => Right(companies),
+      );
     } catch (e) {
       return Left(Exception('Repository error: $e'));
     }

@@ -1,0 +1,28 @@
+{
+  "success": true,
+  "data": {
+    "filters": [
+      {
+        "type": "singleselect",
+        "key": "favourites",
+        "label": "Favourites",
+        "options": [
+          {
+            "key": "-",
+            "label": "All"
+          },
+          {
+            "key": "favorites",
+            "label": "Favourites only",
+            "queryParams": {
+              "favoritesOnly": "true"
+            },
+            "requireLogin": false
+          }
+        ]
+      }
+    ]
+  },
+  "message": "Listing page filters retrieved successfully",
+  "path": "/api/app-config/listing-page-filters"
+}

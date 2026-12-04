@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:theme/theme.dart';
 import '../datasources/theme_remote_datasource.dart';
@@ -29,7 +30,15 @@ class ThemeConfigRepositoryImpl implements ThemeConfigRepository {
       (response) async {
         final theme = response.data;
         if (theme == null) return Left(Exception('No theme data'));
-        // await localDataSource.cache(theme);
+        // Keep the last good theme so a later failed fetch (slow network on
+        // a cold start, server error) falls back to the tenant's colors
+        // instead of the default theme. A failed write must not fail an
+        // otherwise successful fetch.
+        try {
+          await localDataSource.cache(theme);
+        } catch (e) {
+          debugPrint('ThemeConfigRepository: Failed to cache theme: $e');
+        }
         return Right(theme);
       },
     );

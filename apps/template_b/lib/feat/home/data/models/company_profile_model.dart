@@ -50,7 +50,9 @@ class CompanyProfileResponseModel implements BaseModel {
   @override
   CompanyProfileResponseModel fromJson(Map<String, dynamic> json) {
     final companiesList = (json['data'] as List? ?? [])
-        .map((item) => CompanyProfileModel.fromJson(item as Map<String, dynamic>))
+        .map(
+          (item) => CompanyProfileModel.fromJson(item as Map<String, dynamic>),
+        )
         .toList();
 
     return CompanyProfileResponseModel(
@@ -62,10 +64,6 @@ class CompanyProfileResponseModel implements BaseModel {
 
   @override
   Map<String, dynamic> toJson() {
-    return {
-      'success': success,
-      'data': companies,
-      'message': message,
-    };
+    return {'success': success, 'data': companies, 'message': message};
   }
 }

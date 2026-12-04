@@ -4,7 +4,7 @@ import 'package:template_b/feat/sub_service/model/response/service_response_mode
 /// The Top-Level Response Model matching your JSON structure
 class LegalResponseModel implements BaseModel<LegalResponseModel> {
   final bool? success;
-  final List<LegalData>? data; 
+  final List<LegalData>? data;
   final String? message;
   final String? timestamp;
   final String? path;
@@ -29,8 +29,10 @@ class LegalResponseModel implements BaseModel<LegalResponseModel> {
       statusCode: json['statusCode'] as int?,
       data: json['data'] != null
           ? (json['data'] as List)
-              .map((item) => LegalData().fromJson(item as Map<String, dynamic>))
-              .toList()
+                .map(
+                  (item) => LegalData().fromJson(item as Map<String, dynamic>),
+                )
+                .toList()
           : null,
     );
   }
@@ -61,16 +63,14 @@ class LegalData {
       key: json['key'] as String?,
       title: json['title'] as String?,
       action: json['action'] != null
-          ? ActionResponseModel().fromJson(json['action'] as Map<String, dynamic>)
+          ? ActionResponseModel().fromJson(
+              json['action'] as Map<String, dynamic>,
+            )
           : null,
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'key': key,
-      'title': title,
-      'action': action?.toJson(),
-    };
+    return {'key': key, 'title': title, 'action': action?.toJson()};
   }
 }

@@ -53,7 +53,10 @@ class EditProfileNotifier extends Notifier<EditProfileState> {
     bool success = false;
     result.fold(
       (error) {
-        state = state.copyWith(isUploadingImage: false, error: error.toString());
+        state = state.copyWith(
+          isUploadingImage: false,
+          error: error.toString(),
+        );
       },
       (response) {
         state = state.copyWith(isUploadingImage: false);
@@ -61,7 +64,9 @@ class EditProfileNotifier extends Notifier<EditProfileState> {
         if (newAvatarUrl != null) {
           final currentProfile = ref.read(profileControllerProvider).data;
           if (currentProfile != null) {
-            ref.read(profileControllerProvider.notifier).setProfileData(
+            ref
+                .read(profileControllerProvider.notifier)
+                .setProfileData(
                   currentProfile.copyWith(avatarUrl: newAvatarUrl),
                 );
           }
@@ -75,15 +80,15 @@ class EditProfileNotifier extends Notifier<EditProfileState> {
 
   /// Deletes the current avatar. Returns false and sets error on failure.
   Future<bool> _deletePendingAvatar() async {
-    final currentAvatarUrl = ref.read(profileControllerProvider).data?.avatarUrl;
+    final currentAvatarUrl = ref
+        .read(profileControllerProvider)
+        .data
+        ?.avatarUrl;
 
     if (currentAvatarUrl == null || currentAvatarUrl.isEmpty) return true;
 
     final result = await _imageDeleteUsecase.call(
-      ImageDeleteRequestModel(
-        mediaUrl: currentAvatarUrl,
-        entityType: 'user',
-      ),
+      ImageDeleteRequestModel(mediaUrl: currentAvatarUrl, entityType: 'user'),
     );
 
     bool success = false;
@@ -94,9 +99,9 @@ class EditProfileNotifier extends Notifier<EditProfileState> {
       (_) {
         final currentProfile = ref.read(profileControllerProvider).data;
         if (currentProfile != null) {
-          ref.read(profileControllerProvider.notifier).setProfileData(
-                currentProfile.copyWith(avatarUrl: ''),
-              );
+          ref
+              .read(profileControllerProvider.notifier)
+              .setProfileData(currentProfile.copyWith(avatarUrl: ''));
         }
         success = true;
       },
@@ -106,7 +111,6 @@ class EditProfileNotifier extends Notifier<EditProfileState> {
   }
 
   Future<void> submitForm({
-    required String username,
     required String firstName,
     required String lastName,
     required String email,
@@ -115,27 +119,21 @@ class EditProfileNotifier extends Notifier<EditProfileState> {
   }) async {
     state = state.copyWith(isLoading: true, error: null);
 
-    final userId = ref.read(profileControllerProvider).data?.id;
-
-    if (userId == null || userId.isEmpty) {
-      state = state.copyWith(
-        isLoading: false,
-        error: 'User ID not found. Please re-login.',
-      );
-      return;
-    }
+    // Username is read-only and never sent in the update request, but the
+    // update endpoint's response can come back with an empty username even
+    // though the value is untouched server-side. Preserve the known value
+    // instead of letting it wipe out local state.
+    final existingUsername = ref.read(profileControllerProvider).data?.username;
 
     final result = await _updateProfileUseCase.call(
       UpdateProfileParams(
         request: EditProfileRequestModel(
-          username: username,
           firstName: firstName,
           lastName: lastName,
           email: email,
           website: website,
           information: information,
         ),
-        userId: userId,
       ),
     );
 
@@ -149,7 +147,9 @@ class EditProfileNotifier extends Notifier<EditProfileState> {
       (profile) {
         formSuccess = true;
         successMessage = profile.message;
-        ref.read(profileControllerProvider.notifier).setProfileData(profile);
+        ref
+            .read(profileControllerProvider.notifier)
+            .setProfileData(profile.copyWith(username: existingUsername));
       },
     );
 

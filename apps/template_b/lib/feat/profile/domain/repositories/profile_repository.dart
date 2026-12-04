@@ -2,15 +2,19 @@ import 'package:network/network.dart';
 import '../../data/models/profile_model.dart';
 import '../../data/models/edit_profile_request_model.dart';
 import '../../data/models/faq_model.dart';
+import '../../data/models/profile_page_config_model.dart';
+import '../../data/models/city_languages_model.dart';
+import '../../data/models/language_preference_model.dart';
+import '../../data/models/notification_prefs_model.dart';
 
 /// Abstract repository for profile operations
 abstract class ProfileRepository {
   /// Fetch current user profile
   Future<Either<Exception, ProfileModel>> getProfile();
 
-  /// Update user profile
+  /// Update current user profile
   Future<Either<Exception, ProfileModel>> updateProfile(
-    EditProfileRequestModel request, {required String userId}
+    EditProfileRequestModel request,
   );
 
   /// Delete user account
@@ -18,4 +22,30 @@ abstract class ProfileRepository {
 
   /// Fetch FAQ
   Future<Either<Exception, FAQModel>> getFAQ();
+
+  /// Fetch config-driven action items shown below Settings on the profile page
+  Future<Either<Exception, ProfilePageConfigModel>> getProfilePageConfig();
+
+  /// Fetch languages enabled for the user's city
+  Future<Either<Exception, CityLanguagesModel>> getCityLanguages();
+
+  /// Fetch the user's persisted language preference
+  Future<Either<Exception, LanguagePreferenceModel>> getLanguagePreference();
+
+  /// Persist the user's language preference
+  Future<Either<Exception, LanguagePreferenceModel>> updateLanguage(
+    String language,
+  );
+
+  /// Fetch the current user's notification/newsletter preferences
+  Future<Either<Exception, NotificationPrefsResponseModel>>
+  getNotificationPrefs();
+
+  /// Save the current user's notification/newsletter preferences
+  Future<Either<Exception, NotificationPrefsResponseModel>>
+  saveNotificationPrefs({
+    bool? notificationsEnabled,
+    bool? newsletterSubscribed,
+    String? newsletterEmail,
+  });
 }

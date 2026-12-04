@@ -1,0 +1,62 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "demo-parking-1",
+      "parkingSiteId": "demo-site-1",
+      "name": "Central Car Park",
+      "lat": 50.0,
+      "lng": 9.995,
+      "totalSlots": 220,
+      "availableSlots": 64,
+      "occupiedSlots": 156,
+      "lastObservedAt": "2026-01-01T10:00:00Z"
+    },
+    {
+      "id": "demo-parking-2",
+      "parkingSiteId": "demo-site-2",
+      "name": "Market Square Garage",
+      "lat": 50.004,
+      "lng": 10.0,
+      "totalSlots": 150,
+      "availableSlots": 12,
+      "occupiedSlots": 138,
+      "lastObservedAt": "2026-01-01T10:00:00Z"
+    },
+    {
+      "id": "demo-parking-3",
+      "parkingSiteId": "demo-site-3",
+      "name": "Station Park & Ride",
+      "lat": 50.008,
+      "lng": 10.005,
+      "totalSlots": 400,
+      "availableSlots": 183,
+      "occupiedSlots": 217,
+      "lastObservedAt": "2026-01-01T10:00:00Z"
+    },
+    {
+      "id": "demo-parking-4",
+      "parkingSiteId": "demo-site-4",
+      "name": "Riverside Car Park",
+      "lat": 50.012,
+      "lng": 9.995,
+      "totalSlots": 90,
+      "availableSlots": 0,
+      "occupiedSlots": 90,
+      "lastObservedAt": "2026-01-01T10:00:00Z"
+    },
+    {
+      "id": "demo-parking-5",
+      "parkingSiteId": "demo-site-5",
+      "name": "Town Hall Garage",
+      "lat": 50.016,
+      "lng": 10.0,
+      "totalSlots": 120,
+      "availableSlots": 37,
+      "occupiedSlots": 83,
+      "lastObservedAt": "2026-01-01T10:00:00Z"
+    }
+  ],
+  "message": "Parking spaces retrieved successfully",
+  "path": "/api/parking/spaces"
+}

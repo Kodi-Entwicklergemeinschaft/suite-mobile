@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:developer' as dev;
 import 'package:dartz/dartz.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:network/network.dart';
+import 'package:template_b/core/utils/config_mode.dart';
 import '../data/models/home_config.dart';
 import '../data/models/home_config_response_model.dart';
 import '../data/models/get_localities_filter_model.dart';
@@ -35,9 +35,14 @@ class HomeService {
     }
   }
 
+  /// Offline/demo mode: the user's locality selection, kept in memory for
+  /// the session (there is no backend to store it).
+  static final Set<String> _offlineSelectedLocalityIds = {};
+
   Future<Either<Exception, LocalityListResponse>> getLocalities(
     GetLocalitiesFilterModel filter,
   ) async {
+    if (!isLiveMode) return _getLocalitiesFromAsset(filter);
     try {
       final result = await apiHelper.getRequest<LocalityListResponse>(
         path: '/api/localities',
@@ -101,6 +106,12 @@ class HomeService {
   /// Update user selected localities
   Future<Either<Exception, UpdateLocalitySelectionResponseModel>>
   updateLocalitySelection(UpdateLocalitySelectionModel model) async {
+    if (!isLiveMode) {
+      _offlineSelectedLocalityIds
+        ..clear()
+        ..addAll(model.localities);
+      return Right(UpdateLocalitySelectionResponseModel(success: true));
+    }
     try {
       dev.log(
         '[HomeService] Updating locality selection with ${model.localities.length} items',
@@ -146,11 +157,6 @@ class HomeService {
     }
   }
 
-  bool get _isLiveMode {
-    final value = dotenv.maybeGet('BASE_URL') ?? '';
-    return value.isNotEmpty && !value.startsWith('YOUR_');
-  }
-
   /// Fetch company profiles — API when live, asset fallback otherwise
   Future<Either<Exception, List<CompanyProfileModel>>> getCompanyProfiles({
     int page = 1,
@@ -161,7 +167,7 @@ class HomeService {
     String? sortBy,
     String? sortOrder,
   }) async {
-    if (!_isLiveMode) {
+    if (!isLiveMode) {
       return _getCompanyProfilesFromAsset();
     }
 
@@ -214,6 +220,54 @@ class HomeService {
         stackTrace: stackTrace,
       );
       return Left(Exception('Failed to fetch company profiles: $e'));
+    }
+  }
+
+  Future<Either<Exception, LocalityListResponse>> _getLocalitiesFromAsset(
+    GetLocalitiesFilterModel filter,
+  ) async {
+    try {
+      final jsonStr = await rootBundle.loadString(
+        'assets/config/localities.json',
+      );
+      final data = json.decode(jsonStr) as Map<String, dynamic>;
+      final response = LocalityListResponse().fromJson(data);
+      final query = filter.search?.trim().toLowerCase() ?? '';
+      final items = response.items
+          .where(
+            (item) =>
+                query.isEmpty ||
+                (item.name ?? '').toLowerCase().contains(query),
+          )
+          .map(
+            (item) => LocalityItem(
+              id: item.id,
+              code: item.code,
+              name: item.name,
+              description: item.description,
+              centerLat: item.centerLat,
+              centerLng: item.centerLng,
+              sortOrder: item.sortOrder,
+              isActive: item.isActive,
+              isSelected: _offlineSelectedLocalityIds.contains(item.id),
+              image: item.image,
+            ),
+          )
+          .toList();
+      return Right(
+        LocalityListResponse(
+          items: items,
+          userSelectedLocalityIds: _offlineSelectedLocalityIds.toList(),
+          meta: LocalityPaginationMeta(
+            page: 1,
+            limit: items.length,
+            total: items.length,
+          ),
+          success: true,
+        ),
+      );
+    } catch (e) {
+      return Left(Exception('Failed to load localities from asset: $e'));
     }
   }
 

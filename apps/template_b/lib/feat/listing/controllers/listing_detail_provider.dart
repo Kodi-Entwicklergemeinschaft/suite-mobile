@@ -1,16 +1,38 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../domain/usecases/cast_vote_usecase.dart';
+import '../../../core/utils/listing_utils.dart';
+import '../data/models/listing_model.dart';
 import '../domain/usecases/get_listing_detail_usecase.dart';
+import '../domain/usecases/retract_vote_usecase.dart';
 import '../data/repositories/listing_repository_impl.dart';
 import '../state/listing_detail_state.dart';
 
 /// Provider for GetListingDetailUseCase
-final getListingDetailUseCaseProvider = Provider<GetListingDetailUseCase>((ref) {
+final getListingDetailUseCaseProvider = Provider<GetListingDetailUseCase>((
+  ref,
+) {
   final repository = ref.watch(listingRepositoryProvider);
   return GetListingDetailUseCase(repository: repository);
 });
 
-/// Notifier for managing listing detail state
+/// Provider for CastVoteUseCase
+final castVoteUseCaseProvider = Provider<CastVoteUseCase>((ref) {
+  final repository = ref.watch(listingRepositoryProvider);
+  return CastVoteUseCase(repository: repository);
+});
+
+/// Provider for RetractVoteUseCase
+final retractVoteUseCaseProvider = Provider<RetractVoteUseCase>((ref) {
+  final repository = ref.watch(listingRepositoryProvider);
+  return RetractVoteUseCase(repository: repository);
+});
+
+/// Notifier for managing listing detail state, scoped per listing id
 class ListingDetailNotifier extends Notifier<ListingDetailState> {
+  ListingDetailNotifier(this.key);
+  final String key;
+
   @override
   ListingDetailState build() => ListingDetailState();
 
@@ -19,42 +41,46 @@ class ListingDetailNotifier extends Notifier<ListingDetailState> {
     await fetchListing(id, bySlug: bySlug);
   }
 
-  /// Fetch listing detail
-  Future<void> fetchListing(String id, {bool bySlug = false}) async {
-    state = state.copyWith(isLoading: true, error: null);
+  /// Fetch listing detail. [silent] skips the `isLoading` flip — used to
+  /// refresh the poll's vote counts/percentages after casting/retracting a
+  /// vote without flashing the full-screen loading spinner over content
+  /// that's already on screen.
+  Future<void> fetchListing(
+    String id, {
+    bool bySlug = false,
+    bool silent = false,
+  }) async {
+    if (!silent) {
+      state = state.copyWith(isLoading: true, error: null);
+    }
 
     try {
       final usecase = ref.read(getListingDetailUseCaseProvider);
-      final result = await usecase.call(GetListingDetailParams(
-        listingId: id,
-        bySlug: bySlug,
-      ));
+      final result = await usecase.call(
+        GetListingDetailParams(listingId: id, bySlug: bySlug),
+      );
 
       result.fold(
-        (error) => state = state.copyWith(
-          isLoading: false,
-          error: error.toString(),
-        ),
+        (error) =>
+            state = state.copyWith(isLoading: false, error: error.toString()),
         (listing) => state = state.copyWith(
           isLoading: false,
           listing: listing,
+          isFavorited: listing.isFavorite ?? false,
           error: null,
         ),
       );
     } catch (error) {
-      state = state.copyWith(
-        isLoading: false,
-        error: error.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: error.toString());
     }
   }
 
-  /// Toggle favorite status
-  Future<void> toggleFavorite(String listingId) async {
-    state = state.copyWith(isFavorited: !state.isFavorited);
-
-    // TODO: Call API to update favorite status when ready
-    // For now, just toggle the UI
+  void setFavourite(bool isFav) {
+    if (state.listing == null) return;
+    state = state.copyWith(
+      listing: state.listing!.copyWith(isFavorite: isFav),
+      isFavorited: isFav,
+    );
   }
 
   /// Retry fetching listing
@@ -62,17 +88,97 @@ class ListingDetailNotifier extends Notifier<ListingDetailState> {
     await fetchListing(id, bySlug: bySlug);
   }
 
+  /// Casts the current user's vote for [optionId] on the poll-type listing
+  /// [listingId] — also used to switch an existing vote to a different
+  /// option (single POST; the backend replaces the prior vote itself, there
+  /// being only one vote per listing per user). Re-fetches the listing on
+  /// success so every option's `voteCount`/`votedByMe` — and therefore its
+  /// vote-share percentage — reflects the server's up-to-date tally rather
+  /// than being guessed at client-side. Returns true on success so the
+  /// widget can show a success snackbar.
+  Future<bool> vote(String listingId, String optionId) async {
+    if (state.isVoting) return false;
+    state = state.copyWith(isVoting: true);
+
+    try {
+      final usecase = ref.read(castVoteUseCaseProvider);
+      final result = await usecase.call(
+        CastVoteParams(listingId: listingId, optionId: optionId),
+      );
+      if (!ref.mounted) return false;
+      final success = result.isRight();
+
+      if (success) {
+        await fetchListing(listingId, silent: true);
+      }
+      return success;
+    } finally {
+      if (ref.mounted) state = state.copyWith(isVoting: false);
+    }
+  }
+
+  /// Retracts the current user's vote on the poll-type listing [listingId]
+  /// — a no-op server-side if the user hadn't voted. Re-fetches the listing
+  /// on success for the same reason [vote] does. Returns true on success.
+  Future<bool> retractVote(String listingId) async {
+    if (state.isVoting) return false;
+    state = state.copyWith(isVoting: true);
+
+    try {
+      final usecase = ref.read(retractVoteUseCaseProvider);
+      final result = await usecase.call(listingId);
+      if (!ref.mounted) return false;
+      final success = result.isRight();
+
+      if (success) {
+        await fetchListing(listingId, silent: true);
+      }
+      return success;
+    } finally {
+      if (ref.mounted) state = state.copyWith(isVoting: false);
+    }
+  }
+
   /// Reset state
   void reset() {
     state = ListingDetailState();
   }
+
+  /// Checks whether [listing] is already in the device calendar and updates
+  /// [ListingDetailState.isInCalendar]. Safe to call on mount; never
+  /// requests permission or shows UI.
+  Future<void> refreshCalendarStatus(ListingModel listing) async {
+    final inCalendar = await isListingAddedToCalendar(listing);
+    state = state.copyWith(isInCalendar: inCalendar);
+  }
+
+  /// Toggles [listing]'s device-calendar membership, guarding against
+  /// concurrent taps via [ListingDetailState.isCalendarBusy]. Needs
+  /// [context] for the permission prompt/calendar picker shown by the
+  /// underlying device_calendar service.
+  Future<void> toggleCalendar(
+    BuildContext context,
+    ListingModel listing,
+  ) async {
+    if (state.isCalendarBusy || state.isInCalendar == null) return;
+
+    state = state.copyWith(isCalendarBusy: true);
+    if (state.isInCalendar == true) {
+      await removeListingFromCalendar(context, listing);
+    } else {
+      await addListingToCalendar(context, listing);
+    }
+    await refreshCalendarStatus(listing);
+    state = state.copyWith(isCalendarBusy: false);
+  }
 }
 
-/// Provider for listing detail notifier
-final listingDetailProvider =
-    NotifierProvider<ListingDetailNotifier, ListingDetailState>(
-  () => ListingDetailNotifier(),
-);
+/// Provider for listing detail notifier, keyed by listing id (or slug) so
+/// each ListingDetailScreen instance owns its own state.
+final listingDetailProvider = NotifierProvider.autoDispose
+    .family<ListingDetailNotifier, ListingDetailState, String>(
+      (key) => ListingDetailNotifier(key),
+    );
 
 /// Dummy data for testing/development
 /// COMMENTED OUT - Now using real API through GetListingDetailUseCase

@@ -7,7 +7,8 @@ import '../repositories/auth_repository.dart';
 
 /// UseCase for changing user password
 class ChangePasswordUseCase
-    implements BaseUseCase<ChangePasswordResponseModel, ChangePasswordRequestModel> {
+    implements
+        BaseUseCase<ChangePasswordResponseModel, ChangePasswordRequestModel> {
   final AuthRepository repository;
 
   ChangePasswordUseCase({required this.repository});
@@ -22,7 +23,5 @@ class ChangePasswordUseCase
 
 /// Provider for ChangePasswordUseCase
 final changePasswordUseCaseProvider = Provider((ref) {
-  return ChangePasswordUseCase(
-    repository: ref.watch(authRepositoryProvider),
-  );
+  return ChangePasswordUseCase(repository: ref.watch(authRepositoryProvider));
 });

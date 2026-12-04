@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:common_components/common_components.dart';
 import 'package:locale/localizations.dart';
+import 'package:template_b/feat/home/controller/banner_carousel_controller.dart';
 import 'package:template_b/feat/home/data/models/home_config.dart';
 
-class BannerWidget extends StatefulWidget {
+class BannerWidget extends ConsumerStatefulWidget {
   /// All visible banner configs, displayed as a swipeable carousel.
   final List<BannerConfig> banners;
 
@@ -14,15 +16,11 @@ class BannerWidget extends StatefulWidget {
   const BannerWidget({super.key, required this.banners, this.onTap});
 
   @override
-  State<BannerWidget> createState() => _BannerWidgetState();
+  ConsumerState<BannerWidget> createState() => _BannerWidgetState();
 }
 
-class _BannerWidgetState extends State<BannerWidget> {
+class _BannerWidgetState extends ConsumerState<BannerWidget> {
   late final PageController _pageController;
-  int _currentPage = 0;
-
-  /// Measured heights keyed by banner index; updated after each card lays out.
-  final Map<int, double> _cardHeights = {};
 
   bool get _isMultiple => widget.banners.length > 1;
 
@@ -38,33 +36,26 @@ class _BannerWidgetState extends State<BannerWidget> {
     super.dispose();
   }
 
-  BannerConfig get _current => widget.banners[_currentPage];
-
-  /// Height to give the PageView — uses the current page's measured height,
-  /// falling back to a safe maximum until the first measurement arrives.
-  double get _pageViewHeight {
-    return _cardHeights[_currentPage] ?? _safeMaxHeight;
-  }
-
   /// Upper bound before any measurement: image (160.h) + 4 lines text + padding.
   double get _safeMaxHeight => 160.h + (11.sp * 1.4 * 4) + 16.h + 16.h;
 
-  void _onCardHeightMeasured(int index, double height) {
-    if (_cardHeights[index] == height) return;
-    setState(() => _cardHeights[index] = height);
-  }
-
   @override
   Widget build(BuildContext context) {
+    final carouselState = ref.watch(bannerCarouselProvider);
+    final currentPage = carouselState.currentPage;
+    final current = widget.banners[currentPage];
+    final pageViewHeight =
+        carouselState.cardHeights[currentPage] ?? _safeMaxHeight;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Label updates dynamically as the current page changes
-        if (_current.label != null)
+        if (current.label != null)
           Padding(
             padding: EdgeInsets.only(left: 16.w, right: 16.w, bottom: 12.h),
             child: CommonText(
-              titleText: _current.label!,
+              titleText: current.label!,
               isHeader: true,
               overflow: TextOverflow.visible,
               textStyle: TextStyle(
@@ -84,20 +75,22 @@ class _BannerWidgetState extends State<BannerWidget> {
                 curve: Curves.easeInOut,
                 alignment: Alignment.topCenter,
                 child: SizedBox(
-                  height: _pageViewHeight,
+                  height: pageViewHeight,
                   child: PageView.builder(
                     controller: _pageController,
                     itemCount: widget.banners.length,
                     pageSnapping: true,
-                    onPageChanged: (index) =>
-                        setState(() => _currentPage = index),
+                    onPageChanged: (index) => ref
+                        .read(bannerCarouselProvider.notifier)
+                        .setCurrentPage(index),
                     itemBuilder: (context, index) => Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16.w),
                       child: _MeasuredBannerCard(
                         banner: widget.banners[index],
                         onTap: widget.onTap,
-                        onHeightMeasured: (h) =>
-                            _onCardHeightMeasured(index, h),
+                        onHeightMeasured: (h) => ref
+                            .read(bannerCarouselProvider.notifier)
+                            .setCardHeight(index, h),
                       ),
                     ),
                   ),
@@ -112,20 +105,23 @@ class _BannerWidgetState extends State<BannerWidget> {
               ),
 
         // Dot indicators — only rendered when there are multiple banners
-        if (_isMultiple) ...[SizedBox(height: 10.h), _buildDotIndicators()],
+        if (_isMultiple) ...[
+          SizedBox(height: 10.h),
+          _buildDotIndicators(currentPage),
+        ],
       ],
     );
   }
 
   /// Animated pill dots — active dot stretches, inactive dots shrink.
   /// Purely decorative, so excluded from the semantics tree.
-  Widget _buildDotIndicators() {
+  Widget _buildDotIndicators(int currentPage) {
     return ExcludeSemantics(
       child: Center(
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: List.generate(widget.banners.length, (index) {
-            final isActive = index == _currentPage;
+            final isActive = index == currentPage;
             return AnimatedContainer(
               duration: const Duration(milliseconds: 250),
               curve: Curves.easeInOut,

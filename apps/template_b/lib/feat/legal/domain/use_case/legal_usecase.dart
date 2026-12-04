@@ -10,7 +10,8 @@ final legalUsecaseProvider = Provider<LegalUsecase>((ref) {
   return LegalUsecase(legalRepo: ref.read(legalRepoImplProvider));
 });
 
-class LegalUsecase implements BaseUseCase<LegalResponseModel, LegalRequestModel> {
+class LegalUsecase
+    implements BaseUseCase<LegalResponseModel, LegalRequestModel> {
   final LegalRepo _legalRepo;
 
   LegalUsecase({required LegalRepo legalRepo}) : _legalRepo = legalRepo;

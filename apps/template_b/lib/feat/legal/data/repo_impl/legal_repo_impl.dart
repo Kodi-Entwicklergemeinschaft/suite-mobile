@@ -12,7 +12,8 @@ final legalRepoImplProvider = Provider<LegalRepoImpl>((ref) {
 class LegalRepoImpl implements LegalRepo {
   final LegalService _legalService;
 
-  LegalRepoImpl({required LegalService legalService}) : _legalService = legalService;
+  LegalRepoImpl({required LegalService legalService})
+    : _legalService = legalService;
 
   @override
   Future<Either<Exception, LegalResponseModel>> getLegalConfig(

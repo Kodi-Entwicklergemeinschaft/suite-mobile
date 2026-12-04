@@ -11,12 +11,12 @@ final serviceHubHandlerProvider = Provider((ref) => ServiceHubHandler());
 class ServiceHubHandler implements ActionHandler<ActionResponseModel> {
   @override
   void executeAction(BuildContext context, data, {String? title}) {
-      context.pushNamed(
-        AppRouteConstants.subService.name,
-        extra: SubServiceScreenParams(
-          title: title ?? '',
-          services: data.config?.children ?? [],
-        ),
-      );
+    context.pushNamed(
+      AppRouteConstants.subService.name,
+      extra: SubServiceScreenParams(
+        title: title ?? '',
+        services: data.config?.children ?? [],
+      ),
+    );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:template_b/core/utils/listing_utils.dart';
 import 'package:go_router/go_router.dart';
 import 'package:common_components/common_components.dart';
 import 'package:locale/localizations.dart';
@@ -8,9 +9,9 @@ import '../../data/models/listing_model.dart';
 import '../../controllers/listing_provider.dart';
 import '../../state/listing_state.dart';
 import 'listing_item_widget.dart';
+import 'listing_locality_separator.dart';
 import 'package:template_b/routes/app_routes.dart';
 import 'package:template_b/feat/listing/presentation/screens/listing_screen.dart';
-import 'package:template_b/feat/listing/presentation/screens/listing_detail_screen.dart';
 
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -72,11 +73,8 @@ class _ListingWidgetState extends BaseStatefulWidgetState<ListingWidget> {
     if (widget.onListingTap != null) {
       widget.onListingTap!(listing);
     } else {
-      // Default: navigate to detail screen
-      context.pushNamed(
-        AppRouteConstants.featureListingDetail.name,
-        extra: ListingDetailScreenParams(listingId: listing.id ?? ''),
-      );
+      // Default: dispatch the listing's backend action, or open detail
+      openListing(context, ref, listing);
     }
   }
 
@@ -217,16 +215,25 @@ class _ListingWidgetState extends BaseStatefulWidgetState<ListingWidget> {
 
   /// Build vertical list (default - full card)
   Widget _buildVerticalList(ListingState listingState) {
+    final visibleItems = listingState.items.take(widget.maxItems).toList();
+    final separatorInfo = computeLocalitySeparator(
+      visibleItems,
+      listingState.data?.hasSeparateSections,
+    );
     return ListView.builder(
       shrinkWrap: true,
       padding: EdgeInsets.zero,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: listingState.items.take(widget.maxItems).length,
+      itemCount: visibleItems.length,
       itemBuilder: (context, index) {
-        final listing = listingState.items[index];
-        return ListingItemWidget(
-          listing: listing,
-          onTap: () => _handleListingTap(listing),
+        final listing = visibleItems[index];
+        return buildListingRowWithLocalitySeparator(
+          separatorInfo: separatorInfo,
+          index: index,
+          itemWidget: ListingItemWidget(
+            listing: listing,
+            onTap: () => _handleListingTap(listing),
+          ),
         );
       },
     );
@@ -242,7 +249,7 @@ class _ListingWidgetState extends BaseStatefulWidgetState<ListingWidget> {
         itemBuilder: (context, index) {
           final listing = listingState.items[index];
           return Padding(
-            padding: EdgeInsets.only(right: 12.w),
+            padding: EdgeInsetsDirectional.only(end: 12.w),
             child: _buildCompactCard(listing),
           );
         },
@@ -364,7 +371,7 @@ class _ListingWidgetState extends BaseStatefulWidgetState<ListingWidget> {
             return CommonShimmer(
               enabled: true,
               child: Padding(
-                padding: EdgeInsets.only(right: 12.w),
+                padding: EdgeInsetsDirectional.only(end: 12.w),
                 child: Container(
                   width: 103.w,
                   decoration: BoxDecoration(

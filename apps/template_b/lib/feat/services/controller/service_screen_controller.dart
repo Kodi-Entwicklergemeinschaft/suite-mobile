@@ -39,12 +39,15 @@ class ServiceScreenController extends Notifier<ServiceScreenState> {
           final items = r.data?.items ?? [];
           final hasNext = r.data?.meta?.hasNextPage == true;
           final nextPage = hasNext ? pageNumer + 1 : pageNumer;
+          final showLocalityFilter =
+              r.data?.config?.filters?.localityEnabled ?? false;
 
           if (pageNumer > 1) {
             state = state.copyWith(
               services: [...state.services, ...items],
               pageNumber: nextPage,
               hasNextPage: hasNext,
+              showLocalityFilter: showLocalityFilter,
             );
             return;
           }
@@ -53,6 +56,7 @@ class ServiceScreenController extends Notifier<ServiceScreenState> {
             services: items,
             pageNumber: nextPage,
             hasNextPage: hasNext,
+            showLocalityFilter: showLocalityFilter,
           );
         },
       );

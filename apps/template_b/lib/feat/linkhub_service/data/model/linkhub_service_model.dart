@@ -8,6 +8,9 @@ class LinkhubServiceModel {
   final String variant;
   final List<LinkhubGroupModel> groups;
   final List<LinkhubLinkModel> links;
+  // The currently-selected municipality's display name, when this linkhub was
+  // reached via a locality confirmation (e.g. Digital Townhall) — null otherwise.
+  final String? localityName;
 
   const LinkhubServiceModel({
     required this.id,
@@ -16,6 +19,7 @@ class LinkhubServiceModel {
     required this.variant,
     required this.groups,
     required this.links,
+    this.localityName,
   });
 
   bool get isAccordion => variant == 'accordion';
@@ -28,6 +32,7 @@ class LinkhubServiceModel {
     // variant lives at action level (action.variant), not inside config
     String? variant,
     ConfigResponseModel? config,
+    String? localityName,
   }) {
     return LinkhubServiceModel(
       id: id,
@@ -36,6 +41,7 @@ class LinkhubServiceModel {
       variant: variant ?? 'list',
       groups: config?.groups ?? [],
       links: config?.links ?? [],
+      localityName: localityName,
     );
   }
 

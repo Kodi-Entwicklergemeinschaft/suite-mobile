@@ -4,7 +4,6 @@ class EditProfileState {
   final bool isLoading;
   final bool isUploadingImage;
 
-
   final bool pendingDelete;
 
   final String? error;
@@ -31,14 +30,13 @@ class EditProfileState {
     String? successMessage,
     File? file,
     bool clearFile = false,
-  }) =>
-      EditProfileState(
-        isLoading: isLoading ?? this.isLoading,
-        isUploadingImage: isUploadingImage ?? this.isUploadingImage,
-        pendingDelete: pendingDelete ?? this.pendingDelete,
-        error: error,
-        isSuccess: isSuccess ?? this.isSuccess,
-        successMessage: successMessage ?? this.successMessage,
-        file: clearFile ? null : (file ?? this.file),
-      );
+  }) => EditProfileState(
+    isLoading: isLoading ?? this.isLoading,
+    isUploadingImage: isUploadingImage ?? this.isUploadingImage,
+    pendingDelete: pendingDelete ?? this.pendingDelete,
+    error: error,
+    isSuccess: isSuccess ?? this.isSuccess,
+    successMessage: successMessage ?? this.successMessage,
+    file: clearFile ? null : (file ?? this.file),
+  );
 }

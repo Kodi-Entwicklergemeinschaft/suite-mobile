@@ -7,6 +7,7 @@ class GetServiceConfigRequestModel implements BaseModel {
   bool? includeChildren;
   String? search;
   bool resolveUserLocality;
+  String? searchMode;
 
   GetServiceConfigRequestModel({
     this.page,
@@ -15,7 +16,9 @@ class GetServiceConfigRequestModel implements BaseModel {
     this.includeChildren,
     this.search,
     this.resolveUserLocality = true,
-  });
+    String? searchMode,
+  }) : searchMode =
+           searchMode ?? ((search?.isNotEmpty ?? false) ? 'flat' : null);
 
   @override
   fromJson(Map<String, dynamic> json) {
@@ -37,6 +40,7 @@ class GetServiceConfigRequestModel implements BaseModel {
       data['includeChildren'] = includeChildren.toString();
     if (search != null) data['search'] = search;
     data['resolveUserLocality'] = resolveUserLocality.toString();
+    if (searchMode != null) data['searchMode'] = searchMode;
     return data;
   }
 }

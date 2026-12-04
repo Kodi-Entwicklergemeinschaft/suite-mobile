@@ -36,7 +36,9 @@ suite_mobile/
 │   ├── theme/               # App theme, color tokens, dark/light mode
 │   ├── locale/              # Localization initializer, translation utilities
 │   ├── preference_manager/  # Hive + SharedPreferences wrapper
-│   └── common_components/   # Reusable widgets (AppBar, WebView, BottomSheet, etc.)
+│   ├── common_components/   # Reusable widgets (AppBar, WebView, BottomSheet, etc.)
+│   └── feat/
+│       └── onboarding/      # Config-driven onboarding carousel and sign-in/sign-up fields (Template B)
 │
 └── pubspec.yaml             # Root — Melos workspace config + shared dependency versions
 ```
@@ -96,6 +98,8 @@ A city-experience / event-discovery app with a rich home feed, category browsing
 
 A civic information app focused on news, FAQs, a company/business directory, and a services dashboard.
 
+Highlights: favourites, listing filters, polls with voting, "created by" with a creator's listings, a banner carousel, parking spaces, localities, email change, a config-driven profile page, a language picker (English and German), optional config-driven onboarding, and Matomo analytics with a consent dialog (only active when the backend enables it).
+
 | Property | Value |
 |---|---|
 | Package name | `template_b` |
@@ -112,9 +116,13 @@ A civic information app focused on news, FAQs, a company/business directory, and
 | `companies.json` | Business/company directory entries |
 | `dashboard.json` | Dashboard widget config |
 | `faq.json` | Frequently asked questions |
-| `legal.json` | Privacy, imprint, terms URLs |
-| `theme.json` | App theme overrides, plus `clientSettings.favourites.enable` and `enableLanguageChange` feature switches |
+| `legal.json` | Privacy, imprint, terms and accessibility URLs |
+| `theme.json` | App theme overrides, plus the `enableLanguageChange` feature switch |
 | `bottom_nav.json` | Bottom navigation config |
+| `localities.json` | Localities for the locality filter and selection |
+| `listing_page_filters.json` | Filter options on listing pages |
+| `parking.json` | Parking spaces |
+| `profile.json` | Demo user profile |
 
 ---
 
@@ -197,6 +205,9 @@ Centralised color tokens, typography scale, and `AppTheme` extension for Riverpo
 
 ### `packages/preference_manager`
 Unified storage wrapper — `SharedPrefService` for primitive values and `HiveService` for structured models. Provides a `preferenceManagerProvider` consumed by every template.
+
+### `packages/feat/onboarding`
+Config-driven onboarding carousel used by Template B, which also supplies the sign-in and sign-up form fields. Shown only when the backend theme sets `onboardingEnabled`. This build ships without Firebase: push-notification consent uses the OS permission only and is stored on the device.
 
 ### `packages/common_components`
 Shared widget library:
@@ -351,6 +362,7 @@ When `BASE_URL` contains `YOUR_BASE_URL` (the default), the app runs entirely fr
 - FCM token registration (no-op)
 - Template C: city languages (English + German), language preference updates (mock success), the config-driven profile page (no extra rows), location search (no results) and reverse geocoding for "use my current location" (returns a placeholder "Demo location")
 - Template C: the bundled listing files are a single page, so "load more" stops after the first page
+- Template B: favourites, poll votes and the locality selection are kept in memory for the session; listings support search, "favourites only" and "created by" filtering on the bundled news; email change, contact and feedback return a mock success; analytics stays disabled; onboarding is off (sign-in and sign-up use their built-in fields)
 
 ---
 

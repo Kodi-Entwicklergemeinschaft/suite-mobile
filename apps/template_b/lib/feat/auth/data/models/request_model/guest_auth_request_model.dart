@@ -5,7 +5,5 @@ class GuestAuthRequestModel {
   GuestAuthRequestModel({required this.deviceId});
 
   /// Convert to JSON for API request
-  Map<String, dynamic> toJson() => {
-        'deviceId': deviceId,
-      };
+  Map<String, dynamic> toJson() => {'deviceId': deviceId};
 }

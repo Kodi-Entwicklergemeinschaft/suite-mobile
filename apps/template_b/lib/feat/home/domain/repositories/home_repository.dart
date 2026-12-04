@@ -9,12 +9,13 @@ abstract class HomeRepository {
   /// Fetch home configuration from API endpoint
   Future<Either<Exception, HomeConfigModel>> getHomeConfig();
 
-  Future<Either<Exception, LocalityListResponse>> getLocalities(GetLocalitiesFilterModel filter);
+  Future<Either<Exception, LocalityListResponse>> getLocalities(
+    GetLocalitiesFilterModel filter,
+  );
 
   /// Update user selected localities
-  Future<Either<Exception, UpdateLocalitySelectionResponseModel>> updateLocalitySelection(
-    UpdateLocalitySelectionModel model,
-  );
+  Future<Either<Exception, UpdateLocalitySelectionResponseModel>>
+  updateLocalitySelection(UpdateLocalitySelectionModel model);
 
   /// Fetch company profiles from job matching
   Future<Either<Exception, List<CompanyProfileModel>>> getCompanyProfiles({

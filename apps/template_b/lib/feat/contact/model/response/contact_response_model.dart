@@ -5,11 +5,7 @@ class ContactResponseModel implements BaseModel<ContactResponseModel> {
   final String? message;
   final String? id;
 
-  ContactResponseModel({
-    this.success,
-    this.message,
-    this.id,
-  });
+  ContactResponseModel({this.success, this.message, this.id});
 
   @override
   ContactResponseModel fromJson(Map<String, dynamic> json) {
@@ -22,10 +18,6 @@ class ContactResponseModel implements BaseModel<ContactResponseModel> {
 
   @override
   Map<String, dynamic> toJson() {
-    return {
-      'success': success,
-      'message': message,
-      'id': id,
-    };
+    return {'success': success, 'message': message, 'id': id};
   }
 }

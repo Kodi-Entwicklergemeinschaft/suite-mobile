@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:common_components/common_components.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -5,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:locale/locale.dart';
+import 'package:onboarding/onboarding.dart';
 import 'package:preference_manager/shared_pref.dart';
 import 'package:template_b/feat/connectivity/constant/connectivity_constant.dart';
 import 'package:template_b/feat/connectivity/controller/connectivity_controller.dart';
@@ -15,15 +18,14 @@ import 'package:template_b/routes/router_provider.dart';
 import 'package:template_b/theme_config/presentation/theme_data.dart';
 import 'package:theme/theme.dart';
 import 'core/providers/app_providers.dart';
+import 'core/utils/screen_design_size.dart';
 import 'package:template_b/package_initializer.dart';
-import 'package:template_b/notifications/notification_setup.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:template_b/app_update/app_update_gate.dart';
+import 'package:preference_manager/hive_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  registerNotificationBackgroundHandler();
 
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
@@ -42,9 +44,16 @@ void main() async {
 
   await initPreferences();
 
+  // INIT HIVE
+  await HiveService.init();
+  debugPrint('------  HIVE INITIALIZED SUCCESSFULLY -------');
+
   // Initialize translations from template project
   LocaleInitializer.initializeAppTranslations({'en': en, 'de': de});
+  initializeDateTimeLocalizations();
   initializeAppUpdateLocalizations();
+  initializeCommonCalendarLocalizations();
+  initializeOnboardingLocalizations();
 
   debugPrint('------  LOCALE INTIALIZE SUCESSFULLY -------');
   runApp(ProviderScope(overrides: appProviderOverrides, child: TemplateBApp()));
@@ -62,7 +71,11 @@ class _TemplateBAppState extends BaseStatefulWidgetState<TemplateBApp> {
   void initState() {
     super.initState();
     initPackages(context);
-    initNotifications();
+    // Fire-and-forget: kicks off the analytics config fetch + Matomo tracker
+    // init via the ref.listen in _matomoAnalyticsServiceProvider. Never
+    // awaited — analytics must not block first frame, and failures/disabled
+    // tenants resolve silently (see AnalyticsConfigRepositoryImpl).
+    ref.read(analyticsServiceProvider);
   }
 
   @override
@@ -80,7 +93,7 @@ class _TemplateBAppState extends BaseStatefulWidgetState<TemplateBApp> {
         ConnectivityConstant.isDisconnected) {
       final router = ref.watch(connectivityRouterProvider);
       return ScreenUtilInit(
-        designSize: const Size(375, 812),
+        designSize: designSizeFor(context),
         minTextAdapt: true,
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,
@@ -113,7 +126,7 @@ class _TemplateBAppState extends BaseStatefulWidgetState<TemplateBApp> {
     );
 
     return ScreenUtilInit(
-      designSize: const Size(375, 812),
+      designSize: designSizeFor(context),
       minTextAdapt: true,
       builder: (context, child) {
         return MaterialApp.router(
@@ -128,7 +141,13 @@ class _TemplateBAppState extends BaseStatefulWidgetState<TemplateBApp> {
           locale: ref.watch(localizationControllerProvider),
           builder: (context, child) {
             initAppLocalizations(context);
-            return AppUpdateGate(child: child ?? const SizedBox.shrink());
+            return AppUpdateGate(
+              child: SafeArea(
+                top: false,
+                bottom: Platform.isIOS ? false : true,
+                child: child ?? const SizedBox.shrink(),
+              ),
+            );
           },
         );
       },

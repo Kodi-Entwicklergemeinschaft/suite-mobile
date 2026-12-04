@@ -9,16 +9,12 @@ import 'package:template_b/feat/profile/controller/profile_controller.dart';
 /// shows loading dialog and success/error snackbars. Use on any screen that
 /// can trigger logout (e.g. My Profile, Home with drawer, Services with drawer).
 class LogoutListener extends BaseStatefulWidget {
-  const LogoutListener({
-    super.key,
-    required this.child,
-  });
+  const LogoutListener({super.key, required this.child});
 
   final Widget child;
 
   @override
-  ConsumerState<LogoutListener> createState() =>
-      _LogoutListenerState();
+  ConsumerState<LogoutListener> createState() => _LogoutListenerState();
 }
 
 class _LogoutListenerState extends BaseStatefulWidgetState<LogoutListener> {
@@ -35,6 +31,8 @@ class _LogoutListenerState extends BaseStatefulWidgetState<LogoutListener> {
 
       if (next.state == StateEnum.success &&
           previous?.state == StateEnum.loadingDialog) {
+        // signout_success is tracked once in ProfileNotifier.logout, not
+        // here — this listener is mounted on every bottom-nav tab at once.
         AppSnackBar.showSuccess(context, next.message ?? 'logout_success'.tr);
       } else if (next.state == StateEnum.errorSnackBar) {
         AppSnackBar.showError(context, next.message ?? 'error'.tr);

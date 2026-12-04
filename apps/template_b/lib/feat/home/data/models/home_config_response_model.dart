@@ -48,9 +48,7 @@ class HomeConfigResponseModel extends BaseModel<HomeConfigResponseModel> {
     return {
       'success': success,
       if (homeConfig != null)
-        'data': {
-          'home': (homeConfig!.toJson()['home'] as List?) ?? [],
-        },
+        'data': {'home': (homeConfig!.toJson()['home'] as List?) ?? []},
       if (message != null) 'message': message,
       if (timestamp != null) 'timestamp': timestamp,
       if (path != null) 'path': path,

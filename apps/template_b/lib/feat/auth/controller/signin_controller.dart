@@ -5,6 +5,7 @@ import 'package:template_b/core/constants/common_enums.dart';
 import 'package:template_b/core/constants/storage_keys.dart';
 import 'package:template_b/core/providers/auth_state_provider.dart';
 import 'package:template_b/feat/auth/state/signin_state.dart';
+import 'package:template_b/feat/bottom_navigation/controller/bottom_navigation_controller.dart';
 import 'package:template_b/feat/auth/domain/usecases/login_usecase.dart';
 import 'package:template_b/feat/auth/domain/usecases/guest_register_usecase.dart';
 import 'package:template_b/feat/auth/data/models/request_model/login_request_model.dart';
@@ -59,6 +60,9 @@ class SignInNotifier extends Notifier<SignInState> {
       },
       (loginResponse) async {
         ref.read(authStateProvider.notifier).setLoggedIn();
+        // Tokens are saved by now — re-register the FCM token under this
+        // account, otherwise pushes stop until the next app start.
+        ref.read(bottomNavigationProvider.notifier).registerFcmTokenAfterAuth();
         // Handle success - loginResponse is the direct model
         state = state.copyWith(
           state: StateEnum.success,
@@ -127,5 +131,10 @@ class SignInNotifier extends Notifier<SignInState> {
   /// Reset state to initial
   void reset() {
     state = const SignInState();
+  }
+
+  /// Toggle password visibility on the sign-in form
+  void toggleShowPassword() {
+    state = state.copyWith(showPassword: !state.showPassword);
   }
 }

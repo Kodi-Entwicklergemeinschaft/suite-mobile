@@ -9,6 +9,6 @@ class DashboardCardParams {
     required this.imagePath,
     this.color,
     required this.onTap,
-    required this.text
+    required this.text,
   });
 }

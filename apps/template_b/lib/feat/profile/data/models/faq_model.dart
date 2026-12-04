@@ -29,7 +29,9 @@ class FAQModel extends BaseModel<FAQModel> {
     return FAQModel(
       title: dataMap['title'] as String?,
       action: dataMap['action'] != null
-          ? ActionResponseModel().fromJson(dataMap['action'] as Map<String, dynamic>)
+          ? ActionResponseModel().fromJson(
+              dataMap['action'] as Map<String, dynamic>,
+            )
           : null,
       success: json['success'] as bool?,
       message: json['message'] as String?,
@@ -42,10 +44,7 @@ class FAQModel extends BaseModel<FAQModel> {
   @override
   Map<String, dynamic> toJson() {
     return {
-      'data': {
-        'title': title,
-        'action': action?.toJson(),
-      },
+      'data': {'title': title, 'action': action?.toJson()},
       'success': success,
       'message': message,
       'statusCode': statusCode,

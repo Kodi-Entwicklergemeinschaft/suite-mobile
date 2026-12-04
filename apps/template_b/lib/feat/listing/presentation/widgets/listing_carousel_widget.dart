@@ -1,41 +1,74 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:common_components/common_components.dart';
+import 'package:template_b/routes/app_routes.dart';
+import '../../controllers/listing_carousel_provider.dart';
 import '../../data/models/listing_media_model.dart';
 
 /// Image carousel widget for listing detail screen using Material 3 CarouselView
-class ListingCarouselWidget extends StatefulWidget {
+class ListingCarouselWidget extends ConsumerStatefulWidget {
+  final String listingId;
   final String? heroImageUrl;
   final String? categoryFallbackImage;
   final List<ListingMediaModel>? media;
   final VoidCallback? onImageTap;
 
+  /// Title used for the PDF viewer's app bar when a carousel entry is a PDF
+  /// (see [_isPdf]) and gets tapped — ignored otherwise.
+  final String? title;
+
   const ListingCarouselWidget({
     Key? key,
+    required this.listingId,
     this.heroImageUrl,
     this.categoryFallbackImage,
     this.media,
     this.onImageTap,
+    this.title,
   }) : super(key: key);
 
   @override
-  State<ListingCarouselWidget> createState() => _ListingCarouselWidgetState();
+  ConsumerState<ListingCarouselWidget> createState() =>
+      _ListingCarouselWidgetState();
 }
 
-class _ListingCarouselWidgetState extends State<ListingCarouselWidget> {
+class _ListingCarouselWidgetState extends ConsumerState<ListingCarouselWidget> {
   late CarouselController _carouselController;
-  late List<String> _imageList;
-  int _currentIndex = 0;
 
-  void _openImageViewer() {
-    ImageViewer.show(context, images: _imageList, initialIndex: _currentIndex);
+  bool _isPdf(String url) => url.toLowerCase().endsWith('.pdf');
+
+  void _openImageViewer(List<String> imageList, int currentIndex) {
+    final current = imageList[currentIndex];
+    // ImageViewer only knows how to display images — a PDF entry opens the
+    // dedicated PDF viewer route instead, same as CommonWebViewWidget does
+    // for PDF links elsewhere in the app.
+    if (_isPdf(current)) {
+      context.pushNamed(
+        AppRouteConstants.commonPdfViewer.name,
+        extra: CommonPdfViewerWidgetParams(
+          url: current,
+          title: widget.title ?? '',
+        ),
+      );
+      return;
+    }
+    ImageViewer.show(context, images: imageList, initialIndex: currentIndex);
   }
 
   @override
   void initState() {
     super.initState();
     _carouselController = CarouselController();
-    _imageList = _getImageList();
+    // Deferred — Riverpod disallows mutating a provider synchronously from
+    // initState (still considered "mid widget-tree-build"), same reasoning
+    // as the Future.microtask usage in locality_filter_screen.dart.
+    Future.microtask(
+      () => ref
+          .read(listingCarouselProvider(widget.listingId).notifier)
+          .seed(_getImageList()),
+    );
   }
 
   @override
@@ -44,7 +77,11 @@ class _ListingCarouselWidgetState extends State<ListingCarouselWidget> {
     super.dispose();
   }
 
-  void _onScrollNotification(ScrollNotification notification, int itemCount) {
+  void _onScrollNotification(
+    ScrollNotification notification,
+    int itemCount,
+    int currentIndex,
+  ) {
     if (notification is ScrollUpdateNotification && itemCount > 0) {
       final metrics = notification.metrics;
       final itemWidth = metrics.viewportDimension;
@@ -52,12 +89,12 @@ class _ListingCarouselWidgetState extends State<ListingCarouselWidget> {
       // Calculate current page based on scroll offset
       final currentPage = (metrics.pixels / itemWidth).round();
 
-      if (currentPage != _currentIndex &&
+      if (currentPage != currentIndex &&
           currentPage >= 0 &&
           currentPage < itemCount) {
-        setState(() {
-          _currentIndex = currentPage;
-        });
+        ref
+            .read(listingCarouselProvider(widget.listingId).notifier)
+            .setCurrentIndex(currentPage);
       }
     }
   }
@@ -96,9 +133,12 @@ class _ListingCarouselWidgetState extends State<ListingCarouselWidget> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final carouselState = ref.watch(listingCarouselProvider(widget.listingId));
+    final imageList = carouselState.imageList;
+    final currentIndex = carouselState.currentIndex;
 
     // If no images, show placeholder
-    if (_imageList.isEmpty) {
+    if (imageList.isEmpty) {
       return Container(
         width: double.infinity,
         height: 250.h,
@@ -124,12 +164,16 @@ class _ListingCarouselWidgetState extends State<ListingCarouselWidget> {
             borderRadius: BorderRadius.circular(10.r),
             child: NotificationListener<ScrollNotification>(
               onNotification: (ScrollNotification notification) {
-                _onScrollNotification(notification, _imageList.length);
+                _onScrollNotification(
+                  notification,
+                  imageList.length,
+                  currentIndex,
+                );
                 return false;
               },
               child: CarouselView(
                 onTap: (value) {
-                  _openImageViewer();
+                  _openImageViewer(imageList, currentIndex);
                   widget.onImageTap?.call();
                 },
                 shape: RoundedRectangleBorder(
@@ -139,37 +183,67 @@ class _ListingCarouselWidgetState extends State<ListingCarouselWidget> {
                 itemExtent: double.infinity,
                 itemSnapping: true,
                 children: List.generate(
-                  _imageList.length,
+                  imageList.length,
                   (index) => Container(
                     color: theme.colorScheme.surfaceContainerHighest,
-                    child: CommonImage(
-                      imagePath: _imageList[index],
-                      fit: BoxFit.cover,
-                      label: 'Listing image ${index + 1}',
-                      errorWidget:
-                          (index == 0 &&
-                              widget.heroImageUrl?.isNotEmpty == true &&
-                              widget.categoryFallbackImage?.isNotEmpty ==
-                                  true &&
-                              widget.heroImageUrl !=
-                                  widget.categoryFallbackImage)
-                          ? (context, error, stack) {
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                if (mounted && _imageList.isNotEmpty) {
-                                  setState(() {
-                                    _imageList[0] =
-                                        widget.categoryFallbackImage!;
-                                  });
-                                }
-                              });
-                              return CommonImage(
-                                imagePath: widget.categoryFallbackImage!,
-                                fit: BoxFit.cover,
-                                label: 'Listing image ${index + 1}',
-                              );
-                            }
-                          : null,
-                    ),
+                    // A PDF entry can't be decoded as an image — render its
+                    // first page instead of letting CommonImage fail.
+                    child: _isPdf(imageList[index])
+                        ? PdfThumbnail(
+                            url: imageList[index],
+                            fit: BoxFit.cover,
+                            errorBuilder: (context) =>
+                                (widget.categoryFallbackImage?.isNotEmpty ==
+                                    true)
+                                ? CommonImage(
+                                    imagePath: widget.categoryFallbackImage!,
+                                    fit: BoxFit.cover,
+                                    label: 'Listing image ${index + 1}',
+                                  )
+                                : const Icon(Icons.picture_as_pdf, size: 48),
+                          )
+                        : CommonImage(
+                            imagePath: imageList[index],
+                            fit: BoxFit.cover,
+                            label: 'Listing image ${index + 1}',
+                            errorWidget:
+                                (index == 0 &&
+                                    widget.heroImageUrl?.isNotEmpty == true &&
+                                    widget.categoryFallbackImage?.isNotEmpty ==
+                                        true &&
+                                    widget.heroImageUrl !=
+                                        widget.categoryFallbackImage)
+                                ? (context, error, stack) {
+                                    WidgetsBinding.instance
+                                        .addPostFrameCallback((_) {
+                                          if (!mounted) return;
+                                          final notifier = ref.read(
+                                            listingCarouselProvider(
+                                              widget.listingId,
+                                            ).notifier,
+                                          );
+                                          if (ref
+                                              .read(
+                                                listingCarouselProvider(
+                                                  widget.listingId,
+                                                ),
+                                              )
+                                              .imageList
+                                              .isNotEmpty) {
+                                            notifier.replaceImageAt(
+                                              0,
+                                              widget.categoryFallbackImage!,
+                                            );
+                                          }
+                                        });
+                                    return CommonImage(
+                                      imagePath: widget.categoryFallbackImage!,
+                                      fit: BoxFit.cover,
+                                      label: 'Listing image ${index + 1}',
+                                    );
+                                  }
+                                : null,
+                          ),
                   ),
                 ),
               ),
@@ -177,21 +251,21 @@ class _ListingCarouselWidgetState extends State<ListingCarouselWidget> {
           ),
         ),
         // Carousel indicators positioned at bottom (only show if more than one image)
-        if (_imageList.length > 1)
+        if (imageList.length > 1)
           Positioned(
             bottom: 12.h,
             child: ExcludeSemantics(
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(
-                  _imageList.length,
+                  imageList.length,
                   (index) => Container(
                     height: 8.h,
-                    width: _currentIndex == index ? 24.w : 8.w,
+                    width: currentIndex == index ? 24.w : 8.w,
                     margin: EdgeInsets.symmetric(horizontal: 4.w),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(4.r),
-                      color: _currentIndex == index
+                      color: currentIndex == index
                           ? theme.colorScheme.primary
                           : theme.colorScheme.outline.withValues(alpha: 0.3),
                     ),

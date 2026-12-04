@@ -4,7 +4,7 @@ import 'package:template_b/feat/profile/data/models/faq_model.dart';
 
 class HomeState {
   final HomeConfigModel? config;
-  final bool isLoading;  // Only for pull-to-refresh
+  final bool isLoading; // Only for pull-to-refresh
   final String? error;
   final bool isSuccess;
 
@@ -17,6 +17,12 @@ class HomeState {
   final int localityPage;
   final bool localityHasNextPage;
   final bool isLoadingMoreLocalities;
+
+  /// Full, unpaginated locality list used by LocalityFilterScreen, which has
+  /// no pagination UI of its own — unlike [localityItems], which Home loads
+  /// page-by-page via [HomeNotifier.loadMoreLocalities].
+  final List<LocalityItem> filterLocalityItems;
+  final bool isLoadingFilterLocalities;
 
   /// Company profiles fetched from /api/business/job-matching/browse/companies
   final List<CompanyProfileModel> companyProfiles;
@@ -44,6 +50,8 @@ class HomeState {
     this.localityPage = 1,
     this.localityHasNextPage = false,
     this.isLoadingMoreLocalities = false,
+    this.filterLocalityItems = const [],
+    this.isLoadingFilterLocalities = false,
     this.config,
     this.companyProfiles = const [],
     this.isLoadingCompanyProfiles = false,
@@ -61,6 +69,8 @@ class HomeState {
     int? localityPage,
     bool? localityHasNextPage,
     bool? isLoadingMoreLocalities,
+    List<LocalityItem>? filterLocalityItems,
+    bool? isLoadingFilterLocalities,
     HomeConfigModel? config,
     List<CompanyProfileModel>? companyProfiles,
     bool? isLoadingCompanyProfiles,
@@ -76,13 +86,19 @@ class HomeState {
       selectedLocalityIds: selectedLocalityIds ?? this.selectedLocalityIds,
       localityPage: localityPage ?? this.localityPage,
       localityHasNextPage: localityHasNextPage ?? this.localityHasNextPage,
-      isLoadingMoreLocalities: isLoadingMoreLocalities ?? this.isLoadingMoreLocalities,
+      isLoadingMoreLocalities:
+          isLoadingMoreLocalities ?? this.isLoadingMoreLocalities,
+      filterLocalityItems: filterLocalityItems ?? this.filterLocalityItems,
+      isLoadingFilterLocalities:
+          isLoadingFilterLocalities ?? this.isLoadingFilterLocalities,
       config: config ?? this.config,
       companyProfiles: companyProfiles ?? this.companyProfiles,
-      isLoadingCompanyProfiles: isLoadingCompanyProfiles ?? this.isLoadingCompanyProfiles,
+      isLoadingCompanyProfiles:
+          isLoadingCompanyProfiles ?? this.isLoadingCompanyProfiles,
       companyProfilesError: companyProfilesError ?? this.companyProfilesError,
       faqData: faqData ?? this.faqData,
-      localityToggleVersion: localityToggleVersion ?? this.localityToggleVersion,
+      localityToggleVersion:
+          localityToggleVersion ?? this.localityToggleVersion,
     );
   }
 

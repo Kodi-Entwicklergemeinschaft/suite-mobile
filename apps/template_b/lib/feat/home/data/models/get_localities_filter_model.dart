@@ -7,12 +7,7 @@ class GetLocalitiesFilterModel implements BaseModel {
   final int? page;
   final int? limit;
 
-  GetLocalitiesFilterModel({
-    this.isActive,
-    this.search,
-    this.page,
-    this.limit,
-  });
+  GetLocalitiesFilterModel({this.isActive, this.search, this.page, this.limit});
 
   /// Convert filter to query parameters for API request
   Map<String, dynamic> toQueryParams() {

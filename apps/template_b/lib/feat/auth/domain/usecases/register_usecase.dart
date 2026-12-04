@@ -6,15 +6,16 @@ import '../../data/repositories/auth_repository_impl.dart';
 import '../repositories/auth_repository.dart';
 
 /// UseCase for user registration
-class RegisterUseCase implements BaseUseCase<RegisterResponseModel, RegisterRequestModel> {
+class RegisterUseCase
+    implements BaseUseCase<RegisterResponseModel, RegisterRequestModel> {
   final AuthRepository repository;
 
-  RegisterUseCase({
-    required this.repository,
-  });
+  RegisterUseCase({required this.repository});
 
   @override
-  Future<Either<Exception, RegisterResponseModel>> call(RegisterRequestModel params) async {
+  Future<Either<Exception, RegisterResponseModel>> call(
+    RegisterRequestModel params,
+  ) async {
     final result = await repository.register(params);
     return result.fold((l) => Left(l), (r) => Right(r));
   }
@@ -23,7 +24,5 @@ class RegisterUseCase implements BaseUseCase<RegisterResponseModel, RegisterRequ
 /// Provider for RegisterUseCase
 final registerUseCaseProvider = Provider<RegisterUseCase>((ref) {
   final repository = ref.watch(authRepositoryProvider);
-  return RegisterUseCase(
-    repository: repository,
-  );
+  return RegisterUseCase(repository: repository);
 });

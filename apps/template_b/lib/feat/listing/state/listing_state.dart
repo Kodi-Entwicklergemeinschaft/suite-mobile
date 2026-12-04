@@ -42,4 +42,3 @@ class ListingState {
   bool get hasNextPage => data?.hasNextPage ?? false;
   int get totalListings => data?.total ?? 0;
 }
-
