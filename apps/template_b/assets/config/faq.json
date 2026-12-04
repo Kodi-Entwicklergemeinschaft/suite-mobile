@@ -5,7 +5,7 @@
     "action": {
       "type": "url_webview",
       "config": {
-        "url": "https://www.google.com",
+        "url": "https://www.example.com",
         "requireLogin": false
       }
     }

@@ -10,8 +10,13 @@ import 'package:template_b/core/constants/common_enums.dart';
 import 'package:template_b/core/constants/storage_keys.dart';
 import 'package:template_b/core/providers/auth_state_provider.dart';
 import 'package:template_b/core/utils/config_mode.dart';
+import 'package:template_b/core/utils/offline_api_blocker.dart';
 import 'package:template_b/core/utils/session_expire_dialog.dart';
 import 'package:common_components/common_components.dart';
+import 'package:common_components/src/image_upload/data/service/image_upload_service.dart';
+import 'package:common_components/src/image_upload/model/request/image_delete_request_model.dart';
+import 'package:common_components/src/image_upload/model/request/image_upload_request_model.dart';
+import 'package:common_components/src/image_upload/model/response/image_upload_response_model.dart';
 import 'package:template_b/routes/router_provider.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -35,6 +40,8 @@ final _appApiHelperProvider = Provider<ApiHelper>((ref) {
       timeoutDuration: const Duration(seconds: 30),
       showLogs: false,
       dioInterceptors: [
+        // Must stay first: blocks every request in offline/demo mode.
+        OfflineApiBlocker(),
         headerInterceptor,
         AuthInterceptor(
           securePreferences: secureStorage,
@@ -153,8 +160,30 @@ class _OfflineOnboardingService extends OnboardingService {
       Left(Exception('Onboarding is not available in offline mode'));
 }
 
+/// Profile image upload/delete in offline/demo mode: nothing is sent; the
+/// call reports success without a new image URL, so the profile keeps its
+/// current picture.
+class _OfflineImageUploadService extends ImageUploadService {
+  _OfflineImageUploadService({required super.apiHelper});
+
+  @override
+  Future<Either<Exception, ImageUploadResponseModel>> uploadImage(
+    ImageUploadRequestModel params,
+  ) async => Right(ImageUploadResponseModel(success: true));
+
+  @override
+  Future<Either<Exception, void>> deleteImage(
+    ImageDeleteRequestModel params,
+  ) async => const Right(null);
+}
+
 final appProviderOverrides = [
   apiHelperProvider.overrideWith((ref) => ref.watch(_appApiHelperProvider)),
+  imageUploadServiceProvider.overrideWith(
+    (ref) => isLiveMode
+        ? ImageUploadService(apiHelper: ref.read(apiHelperProvider))
+        : _OfflineImageUploadService(apiHelper: ref.read(apiHelperProvider)),
+  ),
   onboardingServiceProvider.overrideWith(
     (ref) => isLiveMode
         ? OnboardingService(apiHelper: ref.read(apiHelperProvider))

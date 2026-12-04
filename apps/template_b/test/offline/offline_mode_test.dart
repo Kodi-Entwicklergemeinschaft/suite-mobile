@@ -4,7 +4,10 @@ import 'package:mocktail/mocktail.dart';
 import 'package:template_b/analytics_config/data/datasources/analytics_config_remote_datasource.dart';
 import 'package:template_b/core/constants/common_enums.dart';
 import 'package:template_b/core/utils/config_mode.dart';
+import 'package:template_b/core/utils/offline_api_blocker.dart';
 import 'package:template_b/core/utils/offline_demo_store.dart';
+import 'package:network/network.dart'
+    show BaseOptions, Dio, DioException, DioExceptionType;
 import 'package:template_b/feat/auth/service/auth_service.dart';
 import 'package:template_b/feat/bottom_navigation/data/service/bottom_navigation_service.dart';
 import 'package:template_b/feat/bottom_navigation/model/request_model/bottom_navigation_config_request_model.dart';
@@ -21,6 +24,7 @@ import 'package:template_b/feat/listing/data/models/listing_filter_model.dart';
 import 'package:template_b/feat/listing/data/repositories/listing_repository_impl.dart';
 import 'package:template_b/feat/listing_filters/data/repositories/listing_filters_repository_impl.dart';
 import 'package:template_b/feat/parking/data/service/parking_service.dart';
+import 'package:template_b/feat/profile/data/repositories/profile_repository_impl.dart';
 import 'package:template_b/feat/profile/service/profile_service.dart';
 import 'package:template_b/feat/services/data/service/service.dart';
 import 'package:template_b/feat/services/model/request/get_service_config_request_model.dart';
@@ -60,6 +64,23 @@ void main() {
     test('a real BASE_URL means live', () {
       dotenv.loadFromString(envString: 'BASE_URL=https://api.example.com');
       expect(isLiveMode, isTrue);
+    });
+  });
+
+  group('OfflineApiBlocker', () {
+    test('rejects every request in offline mode before it is sent', () async {
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com'))
+        ..interceptors.add(OfflineApiBlocker());
+      await expectLater(
+        dio.get('/api/anything'),
+        throwsA(
+          isA<DioException>().having(
+            (e) => e.type,
+            'type',
+            DioExceptionType.cancel,
+          ),
+        ),
+      );
     });
   });
 
@@ -245,6 +266,31 @@ void main() {
         notificationsEnabled: true,
       )).getOrElse(() => throw 'Left');
       expect(saved.data?.notificationsEnabled, isTrue);
+    });
+  });
+
+  group('language (through the repository, as the screens use it)', () {
+    late ProfileRepositoryImpl repo;
+
+    setUp(() async {
+      repo = ProfileRepositoryImpl(
+        ProfileService(apiHelper: api),
+        await buildAuthService(api: api),
+      );
+    });
+
+    test('city languages are accepted (en/de)', () async {
+      final r = await repo.getCityLanguages();
+      expect(r.getOrElse(() => throw 'Left').enabledLanguages, ['de', 'en']);
+    });
+
+    test('language preference is accepted', () async {
+      expect((await repo.getLanguagePreference()).isRight(), isTrue);
+    });
+
+    test('changing the language succeeds', () async {
+      final r = await repo.updateLanguage('en');
+      expect(r.getOrElse(() => throw 'Left').preferredLanguage, 'en');
     });
   });
 

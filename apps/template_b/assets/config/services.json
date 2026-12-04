@@ -21,7 +21,7 @@
         "action": {
           "type": "url_webview",
           "config": {
-            "url": "https://www.google.com",
+            "url": "https://www.example.com",
             "requireLogin": false
           },
           "target": "wirtschaftsstandort-musterregion"
@@ -46,7 +46,7 @@
         "action": {
           "type": "url_webview",
           "config": {
-            "url": "https://www.google.com",
+            "url": "https://www.example.com",
             "requireLogin": false
           },
           "target": "finanzierung-and-forderungen"
@@ -71,7 +71,7 @@
         "action": {
           "type": "url_webview",
           "config": {
-            "url": "https://www.google.com",
+            "url": "https://www.example.com",
             "requireLogin": false
           },
           "target": "unternehmensverzeichnis"
@@ -96,7 +96,7 @@
         "action": {
           "type": "url_webview",
           "config": {
-            "url": "https://www.google.com",
+            "url": "https://www.example.com",
             "requireLogin": false
           },
           "target": "energie-and-macher-region"

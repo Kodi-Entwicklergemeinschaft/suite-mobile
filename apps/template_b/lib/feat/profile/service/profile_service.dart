@@ -94,6 +94,7 @@ class ProfileService {
       return Right(
         CityLanguagesModel(
           success: true,
+          statusCode: '200',
           defaultLanguage: 'de',
           enabledLanguages: const ['de', 'en'],
         ),
@@ -108,7 +109,10 @@ class ProfileService {
   /// Fetch the user's persisted language preference
   Future<Either<Exception, LanguagePreferenceModel>>
   getLanguagePreference() async {
-    if (!isLiveMode) return Right(LanguagePreferenceModel());
+    if (!isLiveMode) {
+      // The repository only accepts a 200 response; no saved preference.
+      return Right(LanguagePreferenceModel(success: true, statusCode: '200'));
+    }
     return await _apiHelper.getRequest<LanguagePreferenceModel>(
       path: ApiEndpoints.mePreferences,
       create: () => LanguagePreferenceModel(),
@@ -121,7 +125,11 @@ class ProfileService {
   ) async {
     if (!isLiveMode) {
       return Right(
-        LanguagePreferenceModel(preferredLanguage: language, success: true),
+        LanguagePreferenceModel(
+          preferredLanguage: language,
+          success: true,
+          statusCode: '200',
+        ),
       );
     }
     return await _apiHelper.patchRequest<LanguagePreferenceModel>(

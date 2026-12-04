@@ -124,6 +124,8 @@ Highlights: favourites, listing filters, polls with voting, "created by" with a 
 | `parking.json` | Parking spaces |
 | `profile.json` | Demo user profile |
 
+The bottom navigation icons (`assets/svg/nav_*.svg`) are bundled with the app. They are from Google's [Material Design Icons](https://github.com/google/material-design-icons), licensed under the Apache License 2.0.
+
 ---
 
 ### Template C — `apps/template_c`
