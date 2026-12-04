@@ -70,7 +70,7 @@
       "isEnabled": true,
       "action": {
         "type": "navigation",
-        "config": { "requireLogin": true },
+        "config": { "requireLogin": false },
         "target": "profile"
       }
     }
