@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:theme/theme.dart';
+import 'package:template_b/core/utils/config_mode.dart';
 
 ThemeData buildThemeData(
   AppColors colors,
@@ -239,8 +240,12 @@ ThemeData buildThemeData(
   );
 }
 
-/// Get text theme from Google Fonts with fallback to system fonts
+/// Get text theme from Google Fonts with fallback to system fonts.
+///
+/// Google Fonts downloads font files at runtime, so in offline/demo mode
+/// (see [isLiveMode]) the platform's default font is used instead.
 TextTheme _getTextTheme(String fontFamily, TextTheme baseTheme) {
+  if (!isLiveMode) return baseTheme;
   try {
     // Try to get the font from Google Fonts
     return GoogleFonts.getTextTheme(fontFamily, baseTheme);

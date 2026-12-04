@@ -23,9 +23,9 @@ void main() {
 
   testWidgets('shows locality badge only when provided', (tester) async {
     await tester.pumpAppL10n(
-      ListingItemWidget(listing: listing(locality: 'Gera')),
+      ListingItemWidget(listing: listing(locality: 'Musterstadt')),
     );
-    expect(find.text('Gera'), findsOneWidget);
+    expect(find.text('Musterstadt'), findsOneWidget);
     expect(find.byIcon(Icons.place_outlined), findsOneWidget);
   });
 

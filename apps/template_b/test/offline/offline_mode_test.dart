@@ -45,6 +45,7 @@ void main() {
     dotenv.loadFromString(envString: 'BASE_URL=YOUR_BASE_URL');
     OfflineDemoStore.favouriteListingIds.clear();
     OfflineDemoStore.pollVotes.clear();
+    OfflineDemoStore.profileChanges.clear();
     api = MockApiHelper();
   });
 
@@ -205,6 +206,19 @@ void main() {
       expect(none.items, isEmpty);
     });
 
+    test('every bundled news item opens with a body', () async {
+      final repo = ListingRepositoryImpl(api);
+      final items = (await repo.getListings(
+        ListingFilterModel(),
+      )).getOrElse(() => throw 'Left').items!;
+      for (final item in items) {
+        final detail = (await repo.getListingById(
+          item.id!,
+        )).getOrElse(() => throw 'Left');
+        expect(detail.content, isNotEmpty, reason: item.id);
+      }
+    });
+
     test(
       'a poll vote is applied to the listing and can be retracted',
       () async {
@@ -266,6 +280,25 @@ void main() {
         notificationsEnabled: true,
       )).getOrElse(() => throw 'Left');
       expect(saved.data?.notificationsEnabled, isTrue);
+    });
+  });
+
+  group('edit profile', () {
+    test('saving keeps the other fields and returns the changes', () async {
+      final profile = ProfileService(apiHelper: api);
+      final saved = (await profile.updateProfile({
+        'firstName': 'Erika',
+        'lastName': 'Muster',
+        'website': 'https://example.org',
+      })).getOrElse(() => throw 'Left');
+      expect(saved.firstName, 'Erika');
+      expect(saved.displayName, 'Erika Muster');
+      expect(saved.website, 'https://example.org');
+      expect(saved.email, 'user@example.com');
+      expect(saved.username, 'demo_user');
+
+      final again = (await profile.getProfile()).getOrElse(() => throw 'Left');
+      expect(again.firstName, 'Erika');
     });
   });
 

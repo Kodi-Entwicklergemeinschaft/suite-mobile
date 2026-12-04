@@ -81,11 +81,6 @@ class BottomNavigationController extends Notifier<BottomNavigationState> {
     }
   }
 
-  /// Called after the signed-in account changes (e.g. guest -> user login).
-  /// This open-source build ships without push notifications, so there is
-  /// no device token to re-register; kept as a no-op for the callers.
-  void registerFcmTokenAfterAuth() {}
-
   Widget _generateUIObject({required BottomNavItemModel item}) {
     final slugName = item.action?.target ?? '';
     final actionType = item.action?.type ?? '';

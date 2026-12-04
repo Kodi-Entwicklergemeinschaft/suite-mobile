@@ -220,13 +220,4 @@ void main() {
     ]);
     expect(screens.every((s) => s is AuthRequiredNavScreen), isTrue);
   });
-
-  test(
-    'registerFcmTokenAfterAuth is a no-op when notifications are off',
-    () async {
-      final c = await build();
-      c.read(bottomNavigationProvider.notifier).registerFcmTokenAfterAuth();
-      expect(c.read(bottomNavigationProvider).screen, isEmpty);
-    },
-  );
 }

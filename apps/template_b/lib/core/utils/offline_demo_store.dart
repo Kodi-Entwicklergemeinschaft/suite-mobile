@@ -13,4 +13,8 @@ class OfflineDemoStore {
 
   /// Poll votes: listing id → id of the option the user voted for.
   static final Map<String, String> pollVotes = {};
+
+  /// Profile fields the user changed on the edit-profile screen. They are
+  /// applied on top of the bundled `assets/config/profile.json`.
+  static final Map<String, dynamic> profileChanges = {};
 }

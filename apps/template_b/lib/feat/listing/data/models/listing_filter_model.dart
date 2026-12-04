@@ -31,7 +31,7 @@ class ListingFilterModel {
   // Selected option keys per filter group, keyed by the group's own `key`
   // (e.g. `localityCodes`) — each group is sent as its own query param, with
   // multiple selected options within a group comma-joined
-  // (e.g. `?localityCodes=roben,stadt-gera`).
+  // (e.g. `?localityCodes=old-town,musterstadt`).
   final Map<String, List<String>>? groupFilters;
   // Flat query params merged verbatim into the request (e.g. a filter
   // option's `queryParams: {"favoritesOnly": "true"}`).

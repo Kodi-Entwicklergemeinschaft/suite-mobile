@@ -128,7 +128,7 @@ void main() {
   });
 
   group('ListingCityWidget', () {
-    final lookup = {'a': 'Berlin', 'b': 'Gera'};
+    final lookup = {'a': 'Musterdorf', 'b': 'Musterstadt'};
 
     testWidgets('hidden with no active localities', (tester) async {
       await tester.pumpAppL10n(
@@ -150,8 +150,8 @@ void main() {
         ],
       );
       await tester.pump();
-      expect(find.textContaining('Berlin'), findsOneWidget);
-      expect(find.textContaining('Gera'), findsNothing);
+      expect(find.textContaining('Musterdorf'), findsOneWidget);
+      expect(find.textContaining('Musterstadt'), findsNothing);
     });
 
     testWidgets('multiple cities skip inactive and unknown ids', (
@@ -172,7 +172,7 @@ void main() {
         ],
       );
       await tester.pump();
-      expect(find.textContaining('Berlin, Gera'), findsOneWidget);
+      expect(find.textContaining('Musterdorf, Musterstadt'), findsOneWidget);
     });
 
     testWidgets('nothing while loading or on error', (tester) async {

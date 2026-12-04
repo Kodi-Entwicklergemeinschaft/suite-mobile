@@ -2,7 +2,7 @@
 ///
 /// `genericSelections` maps a filter group's own `key` (e.g. `localityCodes`)
 /// to the set of selected option keys within that group — each group is sent
-/// to the backend as its own query param (e.g. `localityCodes=roben`), so the
+/// to the backend as its own query param (e.g. `localityCodes=old-town`), so the
 /// group-key association must survive from selection through to the query.
 /// A `singleselect`-type group is still stored as a one-item `Set` here; the
 /// UI enforces the single-selection behavior, this state is just the value.

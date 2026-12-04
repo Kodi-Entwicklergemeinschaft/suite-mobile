@@ -120,9 +120,6 @@ class _FakeBottomNav extends BottomNavigationController {
 
   @override
   void refreshIndexedStack() {}
-
-  @override
-  void registerFcmTokenAfterAuth() {}
 }
 
 void main() {

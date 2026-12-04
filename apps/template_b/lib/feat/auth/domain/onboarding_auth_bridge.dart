@@ -7,7 +7,6 @@ import 'package:template_b/feat/auth/data/models/register_request_model.dart';
 import 'package:template_b/feat/auth/data/models/request_model/login_request_model.dart';
 import 'package:template_b/feat/auth/domain/usecases/login_usecase.dart';
 import 'package:template_b/feat/auth/domain/usecases/register_usecase.dart';
-import 'package:template_b/feat/bottom_navigation/controller/bottom_navigation_controller.dart';
 import 'package:template_b/feat/profile/controller/profile_controller.dart';
 
 /// Bridges the `onboarding` package's in-carousel `registration` screen to
@@ -78,7 +77,6 @@ Future<onboarding_pkg.OnboardingSubmitResult> handleOnboardingLoginSubmit(
           onboarding_pkg.OnboardingSubmitResult.failure(error.toString()),
       (response) {
         ref.read(authStateProvider.notifier).setLoggedIn();
-        ref.read(bottomNavigationProvider.notifier).registerFcmTokenAfterAuth();
         ref.invalidate(profileControllerProvider);
         return onboarding_pkg.OnboardingSubmitResult.success(response.message);
       },

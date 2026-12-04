@@ -233,13 +233,13 @@ void main() {
           id: '1',
           title: 'T',
           summary: 'S',
-          displayLocalityName: 'Gera',
+          displayLocalityName: 'Musterstadt',
           eventStart: '2026-07-01T10:00:00Z',
           eventEnd: '2026-07-03T10:00:00Z',
         ),
       ),
     );
-    expect(find.text('Gera'), findsOneWidget);
+    expect(find.text('Musterstadt'), findsOneWidget);
     expect(find.text('01.07.2026 - 03.07.2026'), findsOneWidget);
   });
 }

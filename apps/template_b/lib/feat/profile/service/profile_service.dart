@@ -10,6 +10,7 @@ import 'package:template_b/feat/profile/data/models/city_languages_model.dart';
 import 'package:template_b/feat/profile/data/models/language_preference_model.dart';
 import 'package:template_b/feat/profile/data/models/notification_prefs_model.dart';
 import 'package:template_b/core/utils/config_mode.dart';
+import 'package:template_b/core/utils/offline_demo_store.dart';
 import 'dart:convert';
 import 'package:flutter/services.dart';
 
@@ -27,11 +28,7 @@ class ProfileService {
 
   /// Fetch user profile from API
   Future<Either<Exception, ProfileModel>> getProfile() async {
-    if (!isLiveMode) {
-      final jsonStr = await rootBundle.loadString('assets/config/profile.json');
-      final data = json.decode(jsonStr) as Map<String, dynamic>;
-      return Right(ProfileModel().fromJson(data));
-    }
+    if (!isLiveMode) return _getDemoProfile();
     return await _apiHelper.getRequest<ProfileModel>(
       path: ApiEndpoints.profileGet,
       create: () => ProfileModel(),
@@ -42,12 +39,42 @@ class ProfileService {
   Future<Either<Exception, ProfileModel>> updateProfile(
     Map<String, dynamic> data,
   ) async {
-    if (!isLiveMode) return Right(ProfileModel());
+    if (!isLiveMode) {
+      // Keep the edits for this session and answer with the updated profile.
+      OfflineDemoStore.profileChanges.addAll(data);
+      return _getDemoProfile(message: 'Profile updated successfully');
+    }
     return await _apiHelper.putRequest<ProfileModel>(
       path: ApiEndpoints.profileUpdate,
       body: data,
       create: () => ProfileModel(),
     );
+  }
+
+  /// The bundled demo profile with the session's edits applied.
+  Future<Either<Exception, ProfileModel>> _getDemoProfile({
+    String? message,
+  }) async {
+    try {
+      final jsonStr = await rootBundle.loadString('assets/config/profile.json');
+      final root = json.decode(jsonStr) as Map<String, dynamic>;
+      final profile = {
+        ...root['data'] as Map<String, dynamic>,
+        ...OfflineDemoStore.profileChanges,
+      };
+      final fullName =
+          '${profile['firstName'] ?? ''} ${profile['lastName'] ?? ''}'.trim();
+      if (fullName.isNotEmpty) profile['displayName'] = fullName;
+      return Right(
+        ProfileModel().fromJson({
+          ...root,
+          'data': profile,
+          if (message != null) 'message': message,
+        }),
+      );
+    } catch (e) {
+      return Left(Exception('Failed to load demo profile: $e'));
+    }
   }
 
   /// Delete user account

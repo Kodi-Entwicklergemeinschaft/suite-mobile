@@ -21,6 +21,8 @@ import 'core/providers/app_providers.dart';
 import 'core/utils/screen_design_size.dart';
 import 'package:template_b/package_initializer.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:template_b/core/utils/config_mode.dart';
 import 'package:template_b/app_update/app_update_gate.dart';
 import 'package:preference_manager/hive_service.dart';
 
@@ -41,6 +43,9 @@ void main() async {
       '------  ENV FILE NOT FOUND, RUNNING IN OFFLINE/CONFIG MODE -------',
     );
   }
+
+  // Offline/demo mode must not download fonts at runtime.
+  if (!isLiveMode) GoogleFonts.config.allowRuntimeFetching = false;
 
   await initPreferences();
 
