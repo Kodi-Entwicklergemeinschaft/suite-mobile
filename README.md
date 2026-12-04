@@ -175,9 +175,9 @@ Highlights: a rolling seven-day home view (today, tomorrow and the next five day
 
 ### Template B — Civic / Dashboard
 
-| Dashboard | News | Services | Contact |
-|---|---|---|---|
-| ![Dashboard](docs/screenshots/template_b/01-dashboard.png) | ![News](docs/screenshots/template_b/02-news.png) | ![Services](docs/screenshots/template_b/03-services.png) | ![Contact](docs/screenshots/template_b/04-contact.png) |
+| Home | Services | Settings |
+|---|---|---|
+| ![Home](docs/screenshots/template_b/01-home.png) | ![Services](docs/screenshots/template_b/02-services.png) | ![Settings](docs/screenshots/template_b/03-settings.png) |
 
 ### Template C — Listings & Discovery
 
