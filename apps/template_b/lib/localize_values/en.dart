@@ -268,7 +268,7 @@ const Map<String, String> en = {
   'noPreferredLocalityListings': 'No listings found for selected locality',
 
   // Filter sections
-  'timePeriod': 'Time Period',
+  'time_period': 'Time Period',
 
   // Time period options
   'all': 'All',
@@ -420,4 +420,7 @@ const Map<String, String> en = {
   'parking_total': 'Total :',
   'no_parking_data_text': 'No parking data available',
   'open_maps': 'Open Maps',
+  'poi_title': 'Points of Interest',
+  'waste_calendar_title': 'Waste Calendar',
+  'error_try_again_later': 'An error occurred. Please try again later.',
 };

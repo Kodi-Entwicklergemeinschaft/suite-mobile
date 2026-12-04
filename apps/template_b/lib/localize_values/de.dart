@@ -432,4 +432,7 @@ const Map<String, String> de = {
   'parking_total': 'Gesamt :',
   'no_parking_data_text': 'Keine Parkdaten verfügbar',
   'open_maps': 'Karte öffnen',
+  'poi_title': 'Sehenswürdigkeiten',
+  'waste_calendar_title': 'Abfallkalender',
+  'error_try_again_later': 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.',
 };

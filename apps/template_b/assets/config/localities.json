@@ -5,8 +5,8 @@
       {
         "id": "00000000-0000-0000-0000-000000001001",
         "code": "old-town",
-        "name": "Old Town",
-        "description": "The historic centre around the market square.",
+        "name": "Altstadt",
+        "description": "Das historische Zentrum rund um den Marktplatz.",
         "sortOrder": 1,
         "isActive": true,
         "image": null
@@ -14,8 +14,8 @@
       {
         "id": "00000000-0000-0000-0000-000000001002",
         "code": "riverside",
-        "name": "Riverside",
-        "description": "Quarters along the river promenade.",
+        "name": "Flussufer",
+        "description": "Viertel entlang der Flusspromenade.",
         "sortOrder": 2,
         "isActive": true,
         "image": null
@@ -23,8 +23,8 @@
       {
         "id": "00000000-0000-0000-0000-000000001003",
         "code": "north-district",
-        "name": "North District",
-        "description": "Residential area with parks and schools.",
+        "name": "Nordviertel",
+        "description": "Wohngebiet mit Parks und Schulen.",
         "sortOrder": 3,
         "isActive": true,
         "image": null
@@ -32,8 +32,8 @@
       {
         "id": "00000000-0000-0000-0000-000000001004",
         "code": "harbour",
-        "name": "Harbour",
-        "description": "The former harbour, now a cultural quarter.",
+        "name": "Hafen",
+        "description": "Der ehemalige Hafen, heute ein Kulturviertel.",
         "sortOrder": 4,
         "isActive": true,
         "image": null
@@ -41,8 +41,8 @@
       {
         "id": "00000000-0000-0000-0000-000000001005",
         "code": "hillside",
-        "name": "Hillside",
-        "description": "Quiet neighbourhood on the southern hills.",
+        "name": "Am Hang",
+        "description": "Ruhiges Wohnviertel an den südlichen Hügeln.",
         "sortOrder": 5,
         "isActive": true,
         "image": null
@@ -56,6 +56,6 @@
       "hasNextPage": false
     }
   },
-  "message": "Localities retrieved successfully",
+  "message": "Orte erfolgreich geladen",
   "path": "/api/localities"
 }

@@ -5,15 +5,15 @@
       {
         "type": "singleselect",
         "key": "favourites",
-        "label": "Favourites",
+        "label": "Favoriten",
         "options": [
           {
             "key": "-",
-            "label": "All"
+            "label": "Alle"
           },
           {
             "key": "favorites",
-            "label": "Favourites only",
+            "label": "Nur Favoriten",
             "queryParams": {
               "favoritesOnly": "true"
             },
@@ -23,6 +23,6 @@
       }
     ]
   },
-  "message": "Listing page filters retrieved successfully",
+  "message": "Filter erfolgreich geladen",
   "path": "/api/app-config/listing-page-filters"
 }

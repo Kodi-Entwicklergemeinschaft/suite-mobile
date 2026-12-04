@@ -52,7 +52,7 @@ class AuthService {
       return Right(
         RegisterResponseModel(
           success: true,
-          message: 'Registration successful.',
+          message: 'Registrierung erfolgreich.',
         ),
       );
     }
@@ -82,7 +82,7 @@ class AuthService {
             role: UserRole.citizen,
           ),
           success: true,
-          message: 'Login successful.',
+          message: 'Anmeldung erfolgreich.',
         ),
       );
     }
@@ -201,7 +201,7 @@ class AuthService {
       return Right(
         ForgotPasswordResponseModel(
           success: true,
-          message: 'Password reset instructions sent.',
+          message: 'Anleitung zum Zurücksetzen des Passworts wurde gesendet.',
         ),
       );
     }
@@ -245,7 +245,7 @@ class AuthService {
       return Right(
         GuestRegisterResponseModel(
           success: true,
-          message: 'Registration successful.',
+          message: 'Registrierung erfolgreich.',
         ),
       );
     }
@@ -264,7 +264,7 @@ class AuthService {
       return Right(
         ChangePasswordResponseModel(
           success: true,
-          message: 'Password changed successfully.',
+          message: 'Passwort erfolgreich geändert.',
         ),
       );
     }
@@ -283,7 +283,7 @@ class AuthService {
       return Right(
         EmailChangeResponseModel(
           success: true,
-          message: 'Verification code sent.',
+          message: 'Bestätigungscode wurde gesendet.',
         ),
       );
     }
@@ -300,7 +300,7 @@ class AuthService {
   ) async {
     if (!isLiveMode) {
       return Right(
-        EmailChangeResponseModel(success: true, message: 'Email changed.'),
+        EmailChangeResponseModel(success: true, message: 'E-Mail-Adresse geändert.'),
       );
     }
     return await _apiHelper.postRequest<EmailChangeResponseModel>(

@@ -4,7 +4,7 @@
     {
       "id": "demo-parking-1",
       "parkingSiteId": "demo-site-1",
-      "name": "Central Car Park",
+      "name": "Zentralparkplatz",
       "lat": 50.0,
       "lng": 9.995,
       "totalSlots": 220,
@@ -15,7 +15,7 @@
     {
       "id": "demo-parking-2",
       "parkingSiteId": "demo-site-2",
-      "name": "Market Square Garage",
+      "name": "Parkhaus Marktplatz",
       "lat": 50.004,
       "lng": 10.0,
       "totalSlots": 150,
@@ -26,7 +26,7 @@
     {
       "id": "demo-parking-3",
       "parkingSiteId": "demo-site-3",
-      "name": "Station Park & Ride",
+      "name": "Park & Ride Bahnhof",
       "lat": 50.008,
       "lng": 10.005,
       "totalSlots": 400,
@@ -37,7 +37,7 @@
     {
       "id": "demo-parking-4",
       "parkingSiteId": "demo-site-4",
-      "name": "Riverside Car Park",
+      "name": "Parkplatz am Fluss",
       "lat": 50.012,
       "lng": 9.995,
       "totalSlots": 90,
@@ -48,7 +48,7 @@
     {
       "id": "demo-parking-5",
       "parkingSiteId": "demo-site-5",
-      "name": "Town Hall Garage",
+      "name": "Parkhaus Rathaus",
       "lat": 50.016,
       "lng": 10.0,
       "totalSlots": 120,
@@ -57,6 +57,6 @@
       "lastObservedAt": "2026-01-01T10:00:00Z"
     }
   ],
-  "message": "Parking spaces retrieved successfully",
+  "message": "Parkplätze erfolgreich geladen",
   "path": "/api/parking/spaces"
 }

@@ -1,7 +1,7 @@
 {
   "success": true,
   "data": {
-    "title": "Frequently Asked Questions",
+    "title": "Häufig gestellte Fragen",
     "action": {
       "type": "url_webview",
       "config": {
@@ -10,7 +10,7 @@
       }
     }
   },
-  "message": "FAQ fetched successfully",
+  "message": "FAQ erfolgreich geladen",
   "timestamp": "2026-06-24T06:27:17.380Z",
   "path": "/api/support/faq",
   "statusCode": 200

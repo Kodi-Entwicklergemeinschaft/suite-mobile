@@ -42,7 +42,7 @@ class ProfileService {
     if (!isLiveMode) {
       // Keep the edits for this session and answer with the updated profile.
       OfflineDemoStore.profileChanges.addAll(data);
-      return _getDemoProfile(message: 'Profile updated successfully');
+      return _getDemoProfile(message: 'Profil erfolgreich aktualisiert');
     }
     return await _apiHelper.putRequest<ProfileModel>(
       path: ApiEndpoints.profileUpdate,

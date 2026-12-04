@@ -271,7 +271,7 @@ void main() {
     test('profile and preferences use local demo data', () async {
       final profile = ProfileService(apiHelper: api);
       final me = (await profile.getProfile()).getOrElse(() => throw 'Left');
-      expect(me.displayName, 'Demo User');
+      expect(me.displayName, 'Max Mustermann');
       final langs = (await profile.getCityLanguages()).getOrElse(
         () => throw 'Left',
       );

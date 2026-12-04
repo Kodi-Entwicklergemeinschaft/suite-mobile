@@ -17,10 +17,10 @@
       "secondaryFontFamily": "Roboto"
     },
     "templateId": "template-b",
-    "title": "Your App",
-    "description": "Your app description"
+    "title": "Ihre App",
+    "description": "Beschreibung Ihrer App"
   },
-  "message": "Theme configuration retrieved successfully",
+  "message": "Design-Konfiguration erfolgreich geladen",
   "timestamp": "2026-06-24T07:22:45.459Z",
   "path": "/api/app-config/theme",
   "statusCode": 200
