@@ -422,5 +422,4 @@ const Map<String, String> en = {
   'open_maps': 'Open Maps',
   'poi_title': 'Points of Interest',
   'waste_calendar_title': 'Waste Calendar',
-  'error_try_again_later': 'An error occurred. Please try again later.',
 };

@@ -13,7 +13,6 @@ import 'package:template_b/core/utils/config_mode.dart';
 import 'package:template_b/core/utils/offline_api_blocker.dart';
 import 'package:template_b/core/utils/session_expire_dialog.dart';
 import 'package:common_components/common_components.dart';
-import 'package:locale/localizations.dart';
 import 'package:common_components/src/image_upload/data/service/image_upload_service.dart';
 import 'package:common_components/src/image_upload/model/request/image_delete_request_model.dart';
 import 'package:common_components/src/image_upload/model/request/image_upload_request_model.dart';
@@ -74,7 +73,9 @@ final _appApiHelperProvider = Provider<ApiHelper>((ref) {
         ),
       ],
     ),
-    fallbackErrorMessage: 'error_try_again_later'.tr,
+    // A fixed text: this runs before the app's translations are loaded.
+    fallbackErrorMessage:
+        'Ein Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.',
   );
 });
 
