@@ -8,11 +8,32 @@ class ProfileCardWidget extends StatelessWidget {
   final String? username;
   final String? email;
 
+  final double elevation;
+  final Color? backgroundColor;
+  final Color? shadowColor;
+  final double avatarSize;
+  final Color? avatarBackgroundColor;
+  final EdgeInsetsGeometry? margin;
+  final EdgeInsetsGeometry? padding;
+  final TextStyle? usernameStyle;
+  final TextStyle? emailStyle;
+  final Color? iconColor;
+
   const ProfileCardWidget({
     required this.onTap,
     this.image,
     this.username,
     this.email,
+    this.elevation = 4,
+    this.backgroundColor,
+    this.shadowColor,
+    this.avatarSize = 80,
+    this.avatarBackgroundColor,
+    this.margin,
+    this.padding,
+    this.usernameStyle,
+    this.emailStyle,
+    this.iconColor,
 
     super.key,
   });
@@ -31,23 +52,27 @@ class ProfileCardWidget extends StatelessWidget {
         onTap: onTap,
         child: ExcludeSemantics(
           child: Card(
-            elevation: 4,
-            margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+            elevation: elevation,
+            color: backgroundColor,
+            shadowColor: shadowColor,
+            margin:
+                margin ??
+                EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
             child: Container(
-              padding: EdgeInsets.all(16.w),
+              padding: padding ?? EdgeInsets.all(16.w),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12.r),
               ),
               child: Row(
                 children: [
                   Container(
-                    width: 80.r,
-                    height: 80.r,
+                    width: avatarSize.r,
+                    height: avatarSize.r,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.surfaceContainerHighest,
+                      color:
+                          avatarBackgroundColor ??
+                          Theme.of(context).colorScheme.surfaceContainerHighest,
                     ),
                     child: ClipOval(
                       child: image != null && image!.isNotEmpty
@@ -69,7 +94,11 @@ class ProfileCardWidget extends StatelessWidget {
                                 ),
                               ),
                             )
-                          : Icon(Icons.person, size: 40.r),
+                          : Icon(
+                              Icons.person,
+                              size: avatarSize.r * 0.5,
+                              color: iconColor,
+                            ),
                     ),
                   ),
                   SizedBox(width: 16.w),
@@ -79,25 +108,33 @@ class ProfileCardWidget extends StatelessWidget {
                       children: [
                         CommonText(
                           titleText: username ?? '-',
-                          textStyle: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.bold,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                          textStyle:
+                              usernameStyle ??
+                              TextStyle(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.bold,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                         ),
                         SizedBox(height: 4.h),
                         CommonText(
                           titleText: email ?? '-',
-                          textStyle: TextStyle(
-                            fontSize: 12.sp,
-                            color: Colors.grey,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                          textStyle:
+                              emailStyle ??
+                              TextStyle(
+                                fontSize: 12.sp,
+                                color: Colors.grey,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                         ),
                       ],
                     ),
                   ),
-                  Icon(Icons.arrow_forward_ios_rounded, size: 20),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 20,
+                    color: iconColor,
+                  ),
                 ],
               ),
             ),

@@ -4,10 +4,12 @@ import 'package:template_b/core/constants/common_enums.dart';
 class SignInState {
   final StateEnum state;
   final String? message;
+  final bool showPassword;
 
   const SignInState({
     this.state = StateEnum.initial,
     this.message,
+    this.showPassword = false,
   });
 
   bool get isLoading => state.isLoading;
@@ -18,10 +20,12 @@ class SignInState {
   SignInState copyWith({
     StateEnum? state,
     String? message,
+    bool? showPassword,
   }) {
     return SignInState(
       state: state ?? this.state,
       message: message,
+      showPassword: showPassword ?? this.showPassword,
     );
   }
 }

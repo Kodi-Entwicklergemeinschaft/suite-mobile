@@ -26,9 +26,7 @@ class ForgotPasswordNotifier extends Notifier<ForgotPasswordState> {
   Future<void> resetPassword({required String username}) async {
     state = state.copyWith(state: StateEnum.loadingDialog);
 
-    final resetRequest = ForgotPasswordRequestModel(
-      username: username,
-    );
+    final resetRequest = ForgotPasswordRequestModel(username: username);
 
     // Call forgot password usecase
     final result = await _forgotPasswordUseCase.call(resetRequest);

@@ -4,9 +4,9 @@
     {
       "id": "019c5733-d75c-77ac-9865-3c20c5d43a43",
       "slug": "home",
-      "label": "Dashboard",
+      "label": "Übersicht",
       "nickname": "",
-      "iconUrl": "https://plus.unsplash.com/premium_photo-1682125340805-c01b8a9a7aee?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8aWNvbiUyMGRlc2lnbnxlbnwwfHwwfHx8MA%3D%3D",
+      "iconUrl": "assets/svg/nav_dashboard.svg",
       "isEnabled": true,
       "action": {
         "type": "navigation",
@@ -17,9 +17,9 @@
     {
       "id": "019c5734-3523-705a-9f32-7e986182c22b",
       "slug": "services",
-      "label": "Explore",
+      "label": "Entdecken",
       "nickname": "",
-      "iconUrl": "https://plus.unsplash.com/premium_photo-1682125340805-c01b8a9a7aee?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8aWNvbiUyMGRlc2lnbnxlbnwwfHwwfHx8MA%3D%3D",
+      "iconUrl": "assets/svg/nav_explore.svg",
       "isEnabled": true,
       "action": {
         "type": "navigation",
@@ -30,14 +30,14 @@
     {
       "id": "019c572c-3626-72ba-be11-af3b34e2cdc9",
       "slug": "business-community",
-      "label": "Community",
+      "label": "Gemeinschaft",
       "nickname": "",
-      "iconUrl": "https://plus.unsplash.com/premium_photo-1682125340805-c01b8a9a7aee?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8aWNvbiUyMGRlc2lnbnxlbnwwfHwwfHx8MA%3D%3D",
+      "iconUrl": "assets/svg/nav_community.svg",
       "isEnabled": true,
       "action": {
         "type": "url_webview",
         "config": {
-          "url": "https://www.google.com",
+          "url": "https://www.example.com",
           "requireLogin": false,
           "requireShortCode": false
         },
@@ -47,14 +47,14 @@
     {
       "id": "019c47ed-e172-7555-a12a-eceb71210dbf",
       "slug": "job-matching",
-      "label": "Careers",
+      "label": "Karriere",
       "nickname": "",
-      "iconUrl": "https://plus.unsplash.com/premium_photo-1682125340805-c01b8a9a7aee?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8aWNvbiUyMGRlc2lnbnxlbnwwfHwwfHx8MA%3D%3D",
+      "iconUrl": "assets/svg/nav_careers.svg",
       "isEnabled": true,
       "action": {
         "type": "url_webview",
         "config": {
-          "url": "https://www.google.com",
+          "url": "https://www.example.com",
           "requireLogin": false,
           "requireShortCode": false
         },
@@ -64,18 +64,18 @@
     {
       "id": "019c5732-ee40-75ef-b29d-b78cb110fb02",
       "slug": "profile",
-      "label": "Account",
+      "label": "Konto",
       "nickname": "",
-      "iconUrl": "https://plus.unsplash.com/premium_photo-1682125340805-c01b8a9a7aee?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8aWNvbiUyMGRlc2lnbnxlbnwwfHwwfHx8MA%3D%3D",
+      "iconUrl": "assets/svg/nav_account.svg",
       "isEnabled": true,
       "action": {
         "type": "navigation",
-        "config": { "requireLogin": true },
+        "config": { "requireLogin": false },
         "target": "profile"
       }
     }
   ],
-  "message": "Bottom navigation configuration retrieved successfully",
+  "message": "Konfiguration der Navigation erfolgreich geladen",
   "timestamp": "2026-06-24T06:27:16.402Z",
   "path": "/api/app-config/bottom-nav?",
   "statusCode": 200

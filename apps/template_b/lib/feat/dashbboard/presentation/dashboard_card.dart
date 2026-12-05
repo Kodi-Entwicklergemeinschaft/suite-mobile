@@ -27,16 +27,34 @@ class _DashboardCardState extends BaseStatefulWidgetState<DashboardCard> {
       label: semanticLabel,
       child: GestureDetector(
         onTap: () async {
+          trackEvent(
+            AnalyticsEvent(
+              // BE matches name back to their own DB slug to resolve
+              // the translated name — must be the bare slug (no
+              // "category_" prefix, no UUID, no display label) per
+              // docs/analytics/mobile-integration.md §4.2/§4.3.
+              category: 'Category',
+              action: 'click',
+              name:
+                  widget.serviceResponseModel.slug ??
+                  widget.serviceResponseModel.id ??
+                  '',
+            ),
+          );
           final action = widget.serviceResponseModel.action!
             ..tenantServiceId = widget.serviceResponseModel.id
             ..serviceSlug = widget.serviceResponseModel.slug
-            ..serviceImage = widget.serviceResponseModel.serviceImage;
+            ..serviceImage = widget.serviceResponseModel.serviceImage
+            ..serviceDescription = widget.serviceResponseModel.description;
           await ref
               .read(templateBHandlerProvider)
               .executeAction(
                 context,
                 action,
                 title: widget.serviceResponseModel.label,
+                // Already tracked as category_click above — don't let
+                // executeAction fire a second event for the same tap.
+                emitOpenEvent: false,
               );
         },
         child: ExcludeSemantics(

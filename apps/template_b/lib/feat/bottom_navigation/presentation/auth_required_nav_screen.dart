@@ -6,6 +6,42 @@ import 'package:go_router/go_router.dart';
 import 'package:locale/localizations.dart';
 import 'package:template_b/routes/app_routes.dart';
 
+/// Shared "guest hit a login wall" confirmation dialog — used anywhere a
+/// guest taps a login-gated action (favouriting a listing, tapping the
+/// bottom-nav "+" to add a listing, etc). Kept identical across call sites
+/// so the guest experience is consistent regardless of entry point.
+void showGuestSignInDialog(BuildContext context) {
+  final theme = Theme.of(context);
+  showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      backgroundColor: theme.scaffoldBackgroundColor,
+      surfaceTintColor: Colors.transparent,
+      title: Text('sign_in'.tr),
+      content: Text('please_login_to_continue'.tr),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: Text(
+            'cancel'.tr,
+            style: TextStyle(color: theme.colorScheme.primary),
+          ),
+        ),
+        TextButton(
+          onPressed: () {
+            Navigator.of(dialogContext).pop();
+            context.pushNamed(AppRouteConstants.signIn.name);
+          },
+          child: Text(
+            'sign_in'.tr,
+            style: TextStyle(color: theme.colorScheme.primary),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class AuthRequiredNavScreen extends StatelessWidget {
   const AuthRequiredNavScreen({super.key});
 
@@ -45,4 +81,3 @@ class AuthRequiredNavScreen extends StatelessWidget {
     );
   }
 }
-

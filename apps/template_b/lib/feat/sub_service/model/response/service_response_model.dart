@@ -88,8 +88,28 @@ class ActionResponseModel implements BaseModel {
   // Both set programmatically from the parent ServiceResponseModel when a card is tapped
   String? serviceSlug;
   String? serviceImage;
+  // Also set programmatically from the parent ServiceResponseModel on tap —
+  // the service's own description, needed by showcase screens (actionConfig
+  // has no such field per the backend contract).
+  String? serviceDescription;
   // Set when navigating from a locality confirmation so feature routes receive it
   String? localityId;
+  // Showcase's discriminator/payload. Verified against a live services
+  // response: these sit flat on the action object itself (sibling to
+  // "type"), NOT nested under "config" like other action types — the
+  // written API guide documents "actionConfig.mode"/"actionConfig.appStore"
+  // etc., but real backend responses send
+  // {"type": "showcase", "mode": "app_links", "appStore": {...}, "playStore": {...}}
+  // with no "config" key at all. No live "accordion" mode sample was seen;
+  // accordions is parsed the same way (flat) on the assumption it follows
+  // the same convention as appStore/playStore — confirm if/when seen live.
+  String? mode;
+  List<ShowcaseAccordionModel>? accordions;
+  ShowcaseAppLinkModel? appStore;
+  ShowcaseAppLinkModel? playStore;
+  // The human-readable municipality name, set alongside localityId — carried
+  // through to the linkhub header so the user can see which locality they're viewing.
+  String? localityName;
 
   ActionResponseModel({
     this.type,
@@ -100,12 +120,19 @@ class ActionResponseModel implements BaseModel {
     this.tenantServiceId,
     this.serviceSlug,
     this.serviceImage,
+    this.serviceDescription,
     this.localityId,
+    this.mode,
+    this.accordions,
+    this.appStore,
+    this.playStore,
+    this.localityName,
   });
   // extract action confrim from locationality on confirm.
   factory ActionResponseModel.fromLocalityChild(
     LocalityChildService child, {
     required String localityId,
+    String? localityName,
   }) {
     return ActionResponseModel(
       type: child.actionType,
@@ -114,6 +141,7 @@ class ActionResponseModel implements BaseModel {
       tenantServiceId: child.id,
       serviceImage: child.image,
       localityId: localityId,
+      localityName: localityName,
       config: child.actionConfig.isNotEmpty
           ? ConfigResponseModel().fromJson(child.actionConfig)
           : null,
@@ -131,6 +159,26 @@ class ActionResponseModel implements BaseModel {
       variant: json['variant'],
       localityMode: json['localityMode'],
       tenantServiceId: json['tenantServiceId'],
+      mode: json['mode'],
+      accordions: json['accordions'] != null
+          ? (json['accordions'] as List)
+                .map(
+                  (e) => ShowcaseAccordionModel.fromJson(
+                    e as Map<String, dynamic>,
+                  ),
+                )
+                .toList()
+          : null,
+      appStore: json['appStore'] != null
+          ? ShowcaseAppLinkModel.fromJson(
+              json['appStore'] as Map<String, dynamic>,
+            )
+          : null,
+      playStore: json['playStore'] != null
+          ? ShowcaseAppLinkModel.fromJson(
+              json['playStore'] as Map<String, dynamic>,
+            )
+          : null,
     );
   }
 
@@ -151,7 +199,15 @@ class ConfigResponseModel implements BaseModel {
   String? category;
   FiltersResponseModel? filters;
   String? view;
+  // For url_webview actions: the target page (navigated to directly), or,
+  // when `embedHtml` is set, the origin `embedHtml` should be loaded against
+  // (e.g. the embed provider's domain) so cookies/localStorage/geolocation
+  // resolve correctly.
   String? url;
+  // Raw HTML/script-embed snippet the CMS can provide in place of navigating
+  // to `url` for url_webview actions — loaded via loadHtmlString, with `url`
+  // (if set) used as its base origin.
+  String? embedHtml;
   String? layout;
   bool? toolbar;
   bool? injectTenant;
@@ -163,12 +219,18 @@ class ConfigResponseModel implements BaseModel {
   String? tenantServiceId;
   List<LinkhubLinkModel>? links;
   List<LinkhubGroupModel>? groups;
+  // Bottom-nav "service_hub" item can swap its nav-bar icon for a themed
+  // image instead of the usual iconUrl when this is true.
+  bool? showBgImage;
+  String? serviceHubLightBGImage;
+  String? serviceHubDarkBGImage;
 
   ConfigResponseModel({
     this.category,
     this.filters,
     this.view,
     this.url,
+    this.embedHtml,
     this.layout,
     this.toolbar,
     this.injectTenant,
@@ -180,6 +242,9 @@ class ConfigResponseModel implements BaseModel {
     this.tenantServiceId,
     this.links,
     this.groups,
+    this.showBgImage,
+    this.serviceHubLightBGImage,
+    this.serviceHubDarkBGImage,
   });
 
   @override
@@ -191,6 +256,7 @@ class ConfigResponseModel implements BaseModel {
           : null,
       view: json['view'],
       url: json['url'],
+      embedHtml: json['embedHtml'],
       layout: json['layout'],
       toolbar: json['toolbar'],
       injectTenant: json['injectTenant'],
@@ -204,6 +270,9 @@ class ConfigResponseModel implements BaseModel {
       requireLocalityServices: json['requireLocalityServices'],
       localityMode: json['localityMode'],
       tenantServiceId: json['tenantServiceId'],
+      showBgImage: json['showBgImage'],
+      serviceHubLightBGImage: json['serviceHubLightBGImage'],
+      serviceHubDarkBGImage: json['serviceHubDarkBGImage'],
       links: json['links'] != null
           ? (json['links'] as List)
                 .map(
@@ -228,6 +297,7 @@ class ConfigResponseModel implements BaseModel {
       'filters': filters?.toJson(),
       'view': view,
       'url': url,
+      'embedHtml': embedHtml,
       'layout': layout,
       'toolbar': toolbar,
       'injectTenant': injectTenant,
@@ -237,6 +307,9 @@ class ConfigResponseModel implements BaseModel {
       'requireLocalityServices': requireLocalityServices,
       'localityMode': localityMode,
       'tenantServiceId': tenantServiceId,
+      'showBgImage': showBgImage,
+      'serviceHubLightBGImage': serviceHubLightBGImage,
+      'serviceHubDarkBGImage': serviceHubDarkBGImage,
       'links': links
           ?.map(
             (e) => {

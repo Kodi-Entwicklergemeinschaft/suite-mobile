@@ -2,6 +2,7 @@ import 'dart:developer' as dev;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:network/network.dart';
 import 'package:template_b/feat/listing/controllers/listing_provider.dart';
+import 'package:template_b/feat/listing/controllers/locality_name_lookup_provider.dart';
 import 'package:template_b/feat/home/domain/usecases/get_home_config_usecase.dart';
 import 'package:template_b/feat/home/domain/usecases/get_localities_usecase.dart';
 import 'package:template_b/feat/home/domain/usecases/toggle_locality_usecase.dart';
@@ -29,7 +30,7 @@ class HomeNotifier extends Notifier<HomeState> {
     _toggleLocalityUseCase = ref.read(toggleLocalityUseCaseProvider);
     _getCompanyProfilesUseCase = ref.read(getCompanyProfilesUseCaseProvider);
     _getFAQUseCase = ref.read(getFAQUseCaseProvider);
-    Future.microtask(() => _loadFAQ());
+    Future.microtask(() => loadFAQ());
     return HomeState();
   }
 
@@ -173,6 +174,42 @@ class HomeNotifier extends Notifier<HomeState> {
     );
   }
 
+  /// Load the full, unpaginated locality list for [LocalityFilterScreen],
+  /// which has no load-more UI — unlike Home's [localityItems], which is
+  /// deliberately paged in [_localityPageSize]-sized chunks.
+  static const int _filterLocalityLimit = 100;
+
+  Future<void> loadAllLocalitiesForFilter() async {
+    state = state.copyWith(isLoadingFilterLocalities: true);
+
+    final filter = GetLocalitiesFilterModel(
+      page: 1,
+      limit: _filterLocalityLimit,
+    );
+    final result = await _getLocalitiesUseCase(
+      GetLocalitiesParams(filter: filter),
+    );
+
+    result.fold(
+      (error) {
+        dev.log(
+          '[HomeNotifier] Failed to load filter localities: $error',
+          error: error,
+        );
+        state = state.copyWith(isLoadingFilterLocalities: false);
+      },
+      (response) {
+        dev.log(
+          '[HomeNotifier] Loaded ${response.items.length} filter localities (total: ${response.meta.total})',
+        );
+        state = state.copyWith(
+          filterLocalityItems: response.items,
+          isLoadingFilterLocalities: false,
+        );
+      },
+    );
+  }
+
   /// Toggle locality selection by ID
   /// Returns true if selection was updated, false if max limit reached
   bool toggleLocalitySelection(String id) {
@@ -181,26 +218,26 @@ class HomeNotifier extends Notifier<HomeState> {
 
     if (currentSelected.contains(id)) {
       // Deselect
-      currentSelected.remove(id);
-      state = state.copyWith(selectedLocalityIds: currentSelected);
-      _toggleLocalitySelection(
-        currentSelected.toList(),
-      ).then((_) => _refreshAfterToggle());
-      return true;
-    } else {
-      // Select only if under max limit
-      if (currentSelected.length < maxSelection) {
-        currentSelected.add(id);
-        state = state.copyWith(selectedLocalityIds: currentSelected);
-        _toggleLocalitySelection(
-          currentSelected.toList(),
-        ).then((_) => _refreshAfterToggle());
-        return true;
-      } else {
-        // Max limit reached
-        return false;
-      }
+      return _commitLocalitySelection(currentSelected..remove(id));
     }
+
+    if (maxSelection == 1) {
+      // Single-select: swap the current selection for the new one, no error.
+      return _commitLocalitySelection({id});
+    }
+
+    if (currentSelected.length < maxSelection) {
+      return _commitLocalitySelection(currentSelected..add(id));
+    }
+
+    // Max limit reached
+    return false;
+  }
+
+  bool _commitLocalitySelection(Set<String> ids) {
+    state = state.copyWith(selectedLocalityIds: ids);
+    _toggleLocalitySelection(ids.toList()).then((_) => _refreshAfterToggle());
+    return true;
   }
 
   /// Set selected localities (for dropdown multi-select)
@@ -216,6 +253,7 @@ class HomeNotifier extends Notifier<HomeState> {
   /// Clear all selected localities
   void clearLocalitySelection() {
     state = state.copyWith(selectedLocalityIds: {});
+    _toggleLocalitySelection([]).then((_) => _refreshAfterToggle());
   }
 
   /// Private method to sync selection with API
@@ -271,16 +309,30 @@ class HomeNotifier extends Notifier<HomeState> {
         dev.log('[HomeNotifier] Refreshed listing provider: $sliderKey');
       }
     }
-    if (state.config?.contentFeed?.action?.target == 'category') {
-      final category =
-          state.config!.contentFeed!.action?.config?.category ?? '';
-      if (category.isNotEmpty) {
-        final feedKey = '${category}_widget';
-        ref
-            .read(listingProviderFamily(feedKey).notifier)
-            .refresh(categorySlug: category);
-        dev.log('[HomeNotifier] Refreshed listing provider: $feedKey');
-      }
+    // ListingWidget backs contentFeed in every case except inline items, the
+    // job-matching widget, or a direct-action card (e.g. a webview/URL feed
+    // — see home_mapper.dart's _buildContentFeed for the exact same
+    // isDirectAction check) — including its final fallback branch (no
+    // action configured at all, e.g. a category-agnostic "Latest Posts"
+    // feed), which must still be refreshed on locality change even though
+    // its target never literally equals 'category'.
+    final feedConfig = state.config?.contentFeed;
+    final feedAction = feedConfig?.action;
+    final feedHasInlineItems = feedConfig?.items?.isNotEmpty == true;
+    final feedIsDirectAction =
+        feedAction != null &&
+        feedAction.type != null &&
+        feedAction.type != 'category';
+    if (feedConfig != null &&
+        !feedHasInlineItems &&
+        feedAction?.target != 'feature_job_matching' &&
+        !feedIsDirectAction) {
+      final category = feedAction?.config?.category ?? '';
+      final feedKey = '${category}_widget';
+      ref
+          .read(listingProviderFamily(feedKey).notifier)
+          .refresh(categorySlug: category.isEmpty ? null : category);
+      dev.log('[HomeNotifier] Refreshed listing provider: $feedKey');
     }
   }
 
@@ -316,7 +368,7 @@ class HomeNotifier extends Notifier<HomeState> {
   }
 
   /// Load FAQ data
-  Future<void> _loadFAQ() async {
+  Future<void> loadFAQ() async {
     final result = await _getFAQUseCase.call(NoParams());
     result.fold(
       (error) {
@@ -334,6 +386,10 @@ class HomeNotifier extends Notifier<HomeState> {
     dev.log('[HomeNotifier] Refreshing after toggle (preserving selection)...');
     await loadConfig(preserveLocalitySelection: true);
     _invalidateListingProviders();
+    // Locality selection changed — these cache the previously selected
+    // locality's name/id map and won't refetch on their own.
+    ref.invalidate(selectedLocalityNameProvider);
+    ref.invalidate(localityNameLookupProvider);
   }
 
   Future<void> refresh({bool resetLocality = false}) async {

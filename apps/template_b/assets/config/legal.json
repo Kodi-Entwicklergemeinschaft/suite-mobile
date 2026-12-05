@@ -3,36 +3,46 @@
   "data": [
     {
       "key": "privacy-policy",
-      "title": "Privacy Policy",
+      "title": "Datenschutzerklärung",
       "action": {
         "type": "url_webview",
         "config": {
-          "url": "https://www.google.com"
+          "url": "https://www.example.com"
         }
       }
     },
     {
       "key": "terms-of-use",
-      "title": "Terms of Service",
+      "title": "Nutzungsbedingungen",
       "action": {
         "type": "url_webview",
         "config": {
-          "url": "https://www.google.com"
+          "url": "https://www.example.com"
         }
       }
     },
     {
       "key": "imprint",
-      "title": "Legal Notice",
+      "title": "Impressum",
       "action": {
         "type": "url_webview",
         "config": {
-          "url": "https://www.google.com"
+          "url": "https://www.example.com"
+        }
+      }
+    },
+    {
+      "key": "accessibility",
+      "title": "Barrierefreiheit",
+      "action": {
+        "type": "url_webview",
+        "config": {
+          "url": "https://www.example.com/accessibility"
         }
       }
     }
   ],
-  "message": "Legal config fetched successfully",
+  "message": "Rechtliche Informationen erfolgreich geladen",
   "timestamp": "2026-06-24T07:28:04.327Z",
   "path": "/api/app-config/legal",
   "statusCode": 200

@@ -1,7 +1,6 @@
 import 'package:common_components/common_components.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:theme/theme.dart';
 
 class ServiceCard extends BaseStatelessWidget {
@@ -16,8 +15,6 @@ class ServiceCard extends BaseStatelessWidget {
 
   @override
   Widget build(BuildContext context, ref) {
-    final theme = Theme.of(context);
-
     return Semantics(
       button: true,
       label: titleText,
@@ -43,11 +40,14 @@ class ServiceCard extends BaseStatelessWidget {
                   Center(
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 8.w),
+                      // Wrap at spaces; hyphenate only a word too wide for
+                      // the card (Abfall-wirtschaft), same as template_a.
                       child: HyphenatedText(
                         titleText,
                         textAlign: TextAlign.center,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
+                        onlyOverlongWords: true,
                         style: TextStyle(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w900,

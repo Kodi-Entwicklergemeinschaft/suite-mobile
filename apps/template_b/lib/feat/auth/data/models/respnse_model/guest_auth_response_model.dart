@@ -26,7 +26,9 @@ class GuestAuthResponseModel extends BaseModel<GuestAuthResponseModel> {
 
     return GuestAuthResponseModel(
       id: dataMap['id'] as String?,
-      role: dataMap['role'] != null ? UserRole.fromValue(dataMap['role'] as String) : null,
+      role: dataMap['role'] != null
+          ? UserRole.fromValue(dataMap['role'] as String)
+          : null,
       deviceId: dataMap['deviceId'] as String?,
       accessToken: dataMap['accessToken'] as String?,
       refreshToken: dataMap['refreshToken'] as String?,

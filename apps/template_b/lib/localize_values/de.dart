@@ -6,6 +6,7 @@ const Map<String, String> de = {
   'settings': 'Einstellungen',
   'logout': 'Abmelden',
   'language': 'Sprache',
+  'change_language': 'Sprache ändern',
   'selectLanguage': 'Sprache Auswählen',
   'english': 'Englisch',
   'spanish': 'Spanisch',
@@ -22,6 +23,7 @@ const Map<String, String> de = {
   // Form Labels
   'account': 'Konto',
   'username': 'Benutzername',
+  'display_name': 'Anzeigename',
   'account_or_email': 'Benutzername oder E-Mail',
   'first_name': 'Vorname',
   'last_name': 'Nachname',
@@ -50,7 +52,10 @@ const Map<String, String> de = {
   'error_username_lowercase_only':
       'Benutzername darf nur Kleinbuchstaben und Unterstriche enthalten',
   'error_password_too_short': 'Passwort muss mindestens 8 Zeichen lang sein',
-  'error_password_no_spaces': 'Passwort darf keine Leerzeichen enthalten',
+  'error_password_too_long': 'Passwort darf höchstens 50 Zeichen lang sein',
+  'error_password_too_weak':
+      'Passwort muss mindestens 8 Zeichen lang sein und mindestens einen Großbuchstaben, einen Kleinbuchstaben, eine Ziffer und ein Sonderzeichen enthalten',
+  'error_password_no_spaces': 'Das Passwort darf keine Leerzeichen enthalten',
   'error_passwords_dont_match': 'Passwörter stimmen nicht überein',
   'error_invalid_name':
       'Name darf nur Buchstaben, Leerzeichen, Bindestriche und Apostrophe enthalten',
@@ -59,9 +64,9 @@ const Map<String, String> de = {
 
   // Hints
   'username_hint':
-      '- Mindestlänge 6 Buchstaben\n- Maximallänge 15\n- Kleinbuchstaben (a-z)\n- Vermeide ein Leerzeichen und verwende stattdessen "_"\n- Es darf keine Leerzeichen enthalten',
+      '- Mindestlänge 6 Buchstaben\n- Maximallänge 15\n- Kleinbuchstaben (a-z)\n- Keine Leerzeichen erlaubt, verwende stattdessen "_"\n- Großbuchstaben sind nicht erlaubt',
   'password_hint':
-      '- Mindestlänge 8 Buchstaben\n- Es darf keine Leerzeichen enthalten',
+      '- Mindestlänge 8 Zeichen\n- Maximallänge 50 Zeichen\n- Mindestens ein Großbuchstabe (A-Z)\n- Mindestens ein Kleinbuchstabe (a-z)\n- Mindestens eine Ziffer (0-9)\n- Mindestens ein Sonderzeichen (z. B. !@#\$%&*)\n- Darf keine Leerzeichen enthalten',
 
   // Messages
   'error_invalid_credentials': 'Ungültiger Benutzername oder Passwort',
@@ -101,21 +106,40 @@ const Map<String, String> de = {
   'clear_filter': 'Filter zurücksetzen',
 
   // Profile Screen translation
+  'profile': 'Profil',
   'my_profile': 'Mein Profil',
   'feedback': 'Rückmeldung',
   'dashboard': 'Armaturenbrett',
   'faq': 'Häufig Gestellte Fragen',
+  'contact_form': 'Kontaktformular',
+  'help_support': 'Hilfe & Support',
 
   // Settings Screen translation
   'notification': 'Benachrichtigungen',
+  'waste_calendar_notification': 'Abfallkalender-Benachrichtigungen',
   'dark_mode': 'Dunkler Modus',
+  'analytics_tracking': 'Analyse teilen',
   'profile_settings': 'Profileinstellungen',
   'legal': 'Rechtlich',
+  'version': 'Version',
 
   // Profile Settings Screen translation
   'edit_profile': 'Profil Bearbeiten',
   'profile_updated': 'Profil erfolgreich aktualisiert',
   'change_password': 'Passwort Ändern',
+  'change_email': 'E-Mail Ändern',
+  'current_email': 'Aktuelle E-Mail',
+  'new_email': 'Neue E-Mail',
+  'send_verification_code': 'Bestätigungscode Senden',
+  'email_change_request_sent':
+      'Wenn die Adresse gültig ist, erhalten Sie einen Bestätigungscode in Ihrem Posteingang.',
+  'verify_email_code': 'Bestätigungscode',
+  'enter_verification_code_hint':
+      'Wir haben einen Code gesendet. Geben Sie ihn unten ein, um Ihre neue E-Mail-Adresse zu bestätigen.',
+  'resend_code': 'Code Erneut Senden',
+  'resend_code_in': 'Erneut senden in {seconds}s',
+  'email_change_success': 'Ihre E-Mail wurde erfolgreich aktualisiert',
+  'error_invalid_otp': 'Geben Sie den Bestätigungscode ein',
   'delete_account': 'Konto Löschen',
   'delete_account_confirm':
       'Sind Sie sicher, dass Sie Ihr Konto löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.',
@@ -124,8 +148,17 @@ const Map<String, String> de = {
   'logout_success': 'Erfolgreich abgemeldet',
   'cancel': 'Abbrechen',
   'delete': 'Löschen',
+  'edit': 'Bearbeiten',
+  'to': 'bis',
   'confirm': 'Bestätigen',
   'ok': 'OK',
+
+  // Analytics Consent Dialog translation
+  'analytics_consent_title': 'Hilf uns, die App zu verbessern',
+  'analytics_consent_message':
+      'Um die App-Qualität und das Nutzererlebnis zu verbessern, möchten wir anonyme Analysedaten erheben. Es werden keine personenbezogenen Daten erfasst. Diese Auswahl kann später nicht mehr geändert werden.',
+  'analytics_consent_allow': 'Erlauben',
+  'analytics_consent_deny': 'Nicht erlauben',
 
   // Change Password Screen translation
   'current_password': 'Aktuelles Passwort',
@@ -139,11 +172,24 @@ const Map<String, String> de = {
   'imprint': 'Impressum',
   'privacy_policy': 'Datenschutzerklärung',
   'terms_of_use': 'Nutzungsbedingungen',
+  'accessibility': 'Barrierefreiheit',
+
+  // Onboarding Screen translation
+  'onboarding_terms_of_use':
+      'Bitte bestätigen Sie unsere Nutzungsbedingungen. So können wir Ihnen eine sichere und zuverlässige App bereitstellen.',
+  'onboarding_push_notification':
+      'Bitte bestätigen Sie, dass Sie Push-Benachrichtigungen erhalten möchten.',
+  'onboarding_previous': 'Zurück',
 
   // Image Picker
   'select_image_source': 'Bildquelle Wählen',
+  'select_upload_source': 'Upload-Quelle wählen',
+  'files': 'Dateien',
   'gallery': 'Galerie',
   'camera': 'Kamera',
+  'choose_file_type': 'Dateityp auswählen',
+  'file_type_pdf': 'PDF',
+  'file_type_images': 'Bilder',
   'image_size_limit': 'Bildgrößenlimit',
   'image_size_exceeded_warning':
       'Die Bildgröße ({size}MB) überschreitet das maximale Limit von {limit}MB. Bitte wählen Sie ein kleineres Bild.',
@@ -178,6 +224,7 @@ const Map<String, String> de = {
   'search_localities': 'Orte durchsuchen...',
   'no_localities_found': 'Keine Orte gefunden',
   'maximum_localities_selected': 'Sie können maximal {count} Orte auswählen',
+  'filter_by_locality': 'Nach Ort filtern',
 
   // Quick Actions Widget
   'more': 'Mehr',
@@ -224,6 +271,10 @@ const Map<String, String> de = {
   'clearFilters': 'Filter zurücksetzen',
   'applyFilters': 'Filter anwenden',
   'noResults': 'Keine Angebote gefunden',
+  'localListingsLabel': 'Angebote aus Ihrer Region',
+  'nearbyListingsLabel': 'Angebote aus der Nähe',
+  'noPreferredLocalityListings':
+      'Keine Angebote für die ausgewählte Region gefunden',
 
   // Filter sections
   'time_period': 'Zeitraum',
@@ -262,17 +313,48 @@ const Map<String, String> de = {
   'shareCount': 'Teilungen',
   'featured': 'Hervorgehoben',
 
+  // Locality
+  'city': 'Ort',
+  'cities': 'Orte',
+
+  // Created by / creator profile
+  'createdBy': 'Erstellt von',
+  'profileScreenTitle': 'Profil',
+  'profileListings': 'Profil-Anzeigen',
+
   // Contact info
-  'contactInfo': 'Kontaktinformationen',
+  'contactInfo': 'Quelle',
   'phone': 'Telefon',
   'website': 'Website',
   'address': 'Adresse',
   'location': 'Standort',
 
+  // Poll
+  'pollOptions': 'Umfrageoptionen',
+  'pollVoteSuccess': 'Ihre Stimme wurde gespeichert',
+  'pollVoteFailed':
+      'Ihre Stimme konnte nicht gespeichert werden — bitte versuchen Sie es erneut',
+  'pollRetractFailed':
+      'Ihre Stimme konnte nicht entfernt werden — bitte versuchen Sie es erneut',
+
   // Event info
   'eventInfo': 'Veranstaltungsinformationen',
+  'otherInfo': 'Mehr Infos',
+  'checkThisListing': 'Schau dir diesen Eintrag an',
   'startDate': 'Startdatum',
   'endDate': 'Enddatum',
+  'recurringEvent': 'Wiederkehrende Veranstaltung',
+  'calendar_permission_required': 'Kalenderzugriff wird benötigt.',
+  'calendar_picker_title': 'Kalender auswählen',
+  'calendar_duplicate': 'Termin ist bereits im Kalender vorhanden.',
+  'calendar_event_added': 'Termin wurde zum Kalender hinzugefügt.',
+  'calendar_no_event_date': 'Kein Veranstaltungsdatum verfügbar.',
+  'calendar_events_removed': 'Termin wurde aus dem Kalender entfernt.',
+  'calendar_no_events_found': 'Keine passenden Termine im Kalender gefunden.',
+  'add_to_calendar': 'Zum Kalender hinzufügen',
+  'remove_from_calendar': 'Aus Kalender entfernen',
+  'remove_from_calendar_confirm':
+      'Dadurch wird der Eintrag aus Ihrem Kalender entfernt.',
   'venue': 'Veranstaltungsort',
   'organizer': 'Veranstalter',
   'register': 'Registrieren',
@@ -304,6 +386,7 @@ const Map<String, String> de = {
   'dt_recent_searches': 'Letzte Suchanfragen',
   'dt_no_links': 'Keine Links verfügbar',
   'dt_no_content': 'Kein Inhalt verfügbar',
+  'dt_no_search_results': 'Keine passenden Links gefunden',
 
   // Accessibility labels
   'back_button_label': 'Zurück',
@@ -324,13 +407,31 @@ const Map<String, String> de = {
   'common_icon_label': '{itemName} Symbol',
   'page_count_label': 'Aktuelle Seite von Gesamtseiten',
   'reset': 'Zurücksetzen',
+  'select_from_date_first': 'Bitte wählen Sie zuerst das Startdatum aus',
   'start_date': 'Startdatum',
   'select': 'Auswählen',
   'see_all': 'Alle anzeigen',
   'show_all': 'Alle anzeigen',
   'show_password_tooltip': 'Passwort anzeigen',
   'hide_password_tooltip': 'Passwort ausblenden',
+  'signin_info_tooltip':
+      'Mit einem Konto kannst du deine Lieblingsveranstaltungen speichern, personalisierte Vorschläge erhalten und Erinnerungen bekommen, damit du nichts mehr verpasst.',
+  'signup_info_tooltip':
+      'Mit einem Konto kannst du deine Lieblingsveranstaltungen speichern, personalisierte Vorschläge erhalten und Erinnerungen bekommen, damit du nichts mehr verpasst.',
   'close_label': 'Schließen',
   'error': 'Etwas ist schiefgelaufen',
   'comming_soon': 'Demnächst verfügbar',
+
+  'favourites': 'Wunschliste',
+  'no_favourites': 'Noch keine Favoriten',
+
+  // Showcase
+  'download_app': 'App herunterladen',
+  'parking': 'Parken',
+  'parking_free': 'Frei ',
+  'parking_total': 'Gesamt :',
+  'no_parking_data_text': 'Keine Parkdaten verfügbar',
+  'open_maps': 'Karte öffnen',
+  'poi_title': 'Sehenswürdigkeiten',
+  'waste_calendar_title': 'Abfallkalender',
 };

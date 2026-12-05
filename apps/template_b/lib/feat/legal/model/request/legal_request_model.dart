@@ -8,7 +8,8 @@ class LegalRequestModel implements BaseModel<LegalRequestModel> {
 
   @override
   LegalRequestModel fromJson(Map<String, dynamic> json) {
-    final typeName = json['legalType'] as String? ?? json['legal_type'] as String?;
+    final typeName =
+        json['legalType'] as String? ?? json['legal_type'] as String?;
     return LegalRequestModel(
       legalType: LegalType.values.firstWhere(
         (e) => e.name == typeName,

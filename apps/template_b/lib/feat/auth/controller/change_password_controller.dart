@@ -97,6 +97,21 @@ class ChangePasswordNotifier extends Notifier<ChangePasswordState> {
     state = const ChangePasswordState();
   }
 
+  /// Toggle current-password field visibility
+  void toggleCurrentPasswordVisibility() {
+    state = state.copyWith(showCurrentPassword: !state.showCurrentPassword);
+  }
+
+  /// Toggle new-password field visibility
+  void toggleNewPasswordVisibility() {
+    state = state.copyWith(showNewPassword: !state.showNewPassword);
+  }
+
+  /// Toggle confirm-password field visibility
+  void toggleConfirmPasswordVisibility() {
+    state = state.copyWith(showConfirmPassword: !state.showConfirmPassword);
+  }
+
   /// Logout user
   Future<void> logout() async {
     // Clear WebViews from the IndexedStack immediately while the app is

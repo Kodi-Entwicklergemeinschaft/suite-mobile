@@ -4,13 +4,16 @@ enum ActionConstant {
   serviceHub('service_hub'),
   urlWebview('url_webview'),
   urlBrowser('url_browser'),
-  linkHub('linkhub');
+  linkHub('linkhub'),
+  showcase('showcase');
 
   final String name;
 
   const ActionConstant(this.name);
 
   static ActionConstant? fromName(String? name) {
-    return ActionConstant.values.firstWhere((element) => element.name == name);
+    return ActionConstant.values
+        .where((element) => element.name == name)
+        .firstOrNull;
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:theme/theme.dart';
+import 'package:template_b/core/utils/config_mode.dart';
 
 ThemeData buildThemeData(
   AppColors colors,
@@ -14,7 +15,14 @@ ThemeData buildThemeData(
   final surfaceColor = colors.getSurface(isDark);
   final textColor = colors.getTextColor(isDark);
   final textSecondaryColor = colors.getTextSecondary(isDark);
-  final dividerColor = colors.dividerColor;
+  // Blend into the background in dark mode so the line stays as subtle as it
+  // is in light mode, instead of standing out against a near-black surface.
+  final dividerColor = isDark
+      ? Color.alphaBlend(
+          colors.dividerColor.withValues(alpha: 0.14),
+          backgroundColor,
+        )
+      : colors.dividerColor;
 
   return ThemeData(
     brightness: brightness,
@@ -47,6 +55,22 @@ ThemeData buildThemeData(
         success: colors.success,
         warning: colors.warning,
         error: colors.error,
+      ),
+      // Selected chips (waste calendar, POI, ...) follow the app's primary
+      // color, like this template's app bar and buttons, instead of the theme
+      // package's fixed pink fallback.
+      (isDark ? AppFeatureColors.dark : AppFeatureColors.light).copyWith(
+        // Floating bars (poi filter bar) sit on the page color, not on the
+        // primary-filled app bar.
+        barBackground: backgroundColor,
+        activeChipBackground: colors.primary,
+        // Picked from the fill's luminance, not the theme mode: a pale
+        // tenant primary needs dark text in dark mode too.
+        activeChipForeground:
+            ThemeData.estimateBrightnessForColor(colors.primary) ==
+                Brightness.light
+            ? colors.fontDark
+            : colors.fontLight,
       ),
     ],
 
@@ -205,6 +229,7 @@ ThemeData buildThemeData(
     ),
 
     // Divider Theme
+    dividerColor: dividerColor,
     dividerTheme: DividerThemeData(color: dividerColor, thickness: 1, space: 1),
 
     // Text Theme
@@ -215,8 +240,12 @@ ThemeData buildThemeData(
   );
 }
 
-/// Get text theme from Google Fonts with fallback to system fonts
+/// Get text theme from Google Fonts with fallback to system fonts.
+///
+/// Google Fonts downloads font files at runtime, so in offline/demo mode
+/// (see [isLiveMode]) the platform's default font is used instead.
 TextTheme _getTextTheme(String fontFamily, TextTheme baseTheme) {
+  if (!isLiveMode) return baseTheme;
   try {
     // Try to get the font from Google Fonts
     return GoogleFonts.getTextTheme(fontFamily, baseTheme);

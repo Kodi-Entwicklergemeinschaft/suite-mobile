@@ -4,9 +4,7 @@ import 'package:network/network.dart';
 class UpdateLocalitySelectionModel implements BaseModel {
   final List<String> localities;
 
-  UpdateLocalitySelectionModel({
-    required this.localities,
-  });
+  UpdateLocalitySelectionModel({required this.localities});
 
   @override
   UpdateLocalitySelectionModel fromJson(Map<String, dynamic> json) {
@@ -18,8 +16,6 @@ class UpdateLocalitySelectionModel implements BaseModel {
 
   @override
   Map<String, dynamic> toJson() {
-    return {
-      'localities': localities,
-    };
+    return {'localities': localities};
   }
 }

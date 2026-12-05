@@ -21,8 +21,10 @@ class EditProfileScreen extends BaseStatefulWidget {
   ConsumerState<EditProfileScreen> createState() => _EditProfileScreenState();
 }
 
-class _EditProfileScreenState extends BaseStatefulWidgetState<EditProfileScreen> {
+class _EditProfileScreenState
+    extends BaseStatefulWidgetState<EditProfileScreen> {
   late TextEditingController _usernameController;
+  late TextEditingController _displayNameController;
   late TextEditingController _firstNameController;
   late TextEditingController _lastNameController;
   late TextEditingController _emailController;
@@ -38,6 +40,9 @@ class _EditProfileScreenState extends BaseStatefulWidgetState<EditProfileScreen>
 
     _usernameController = TextEditingController(
       text: profileState.data?.username ?? '',
+    );
+    _displayNameController = TextEditingController(
+      text: profileState.data?.displayName ?? '',
     );
     _firstNameController = TextEditingController(
       text: profileState.data?.firstName ?? '',
@@ -59,6 +64,7 @@ class _EditProfileScreenState extends BaseStatefulWidgetState<EditProfileScreen>
   @override
   void dispose() {
     _usernameController.dispose();
+    _displayNameController.dispose();
     _firstNameController.dispose();
     _lastNameController.dispose();
     _emailController.dispose();
@@ -72,11 +78,10 @@ class _EditProfileScreenState extends BaseStatefulWidgetState<EditProfileScreen>
       ref
           .read(editProfileControllerProvider.notifier)
           .submitForm(
-            username: _usernameController.text,
             firstName: _firstNameController.text,
             lastName: _lastNameController.text,
             email: _emailController.text,
-            website: _websiteController.text,
+            website: Validators.normalizeWebsite(_websiteController.text),
             information: _informationController.text,
           );
     }
@@ -160,6 +165,15 @@ class _EditProfileScreenState extends BaseStatefulWidgetState<EditProfileScreen>
                     readOnly: true,
                   ),
                 ),
+                if (profileState.data?.displayName?.isNotEmpty == true) ...[
+                  SizedBox(height: 16.h),
+                  CommonTextField(
+                    label: 'display_name'.tr,
+                    controller: _displayNameController,
+                    filled: false,
+                    readOnly: true,
+                  ),
+                ],
                 SizedBox(height: 16.h),
                 CommonTextField(
                   label: 'first_name'.tr,

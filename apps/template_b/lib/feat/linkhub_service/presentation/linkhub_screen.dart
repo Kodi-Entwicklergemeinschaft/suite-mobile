@@ -15,6 +15,7 @@ class LinkhubScreen extends StatelessWidget {
       isAccordion: service.isAccordion,
       groups: service.groups,
       links: service.links,
+      localityName: service.localityName,
     );
   }
 }

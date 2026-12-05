@@ -34,7 +34,9 @@ class SessionExpireDialog {
             actions: [
               CupertinoDialogAction(
                 onPressed: () {
-                  debugPrint('[SessionExpireDialog] use_as_guest tapped — invalidating router');
+                  debugPrint(
+                    '[SessionExpireDialog] use_as_guest tapped — invalidating router',
+                  );
                   _isShowing = false;
                   ref.invalidate(goRouterProvider);
                 },

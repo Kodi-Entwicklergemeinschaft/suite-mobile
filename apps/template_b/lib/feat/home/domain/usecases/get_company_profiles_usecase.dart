@@ -9,19 +9,20 @@ class GetCompanyProfilesParams {
   final int page;
   final int limit;
 
-  GetCompanyProfilesParams({
-    this.page = 1,
-    this.limit = 10,
-  });
+  GetCompanyProfilesParams({this.page = 1, this.limit = 10});
 }
 
-class GetCompanyProfilesUseCase implements BaseUseCase<List<CompanyProfileModel>, GetCompanyProfilesParams> {
+class GetCompanyProfilesUseCase
+    implements
+        BaseUseCase<List<CompanyProfileModel>, GetCompanyProfilesParams> {
   final HomeRepository repository;
 
   GetCompanyProfilesUseCase({required this.repository});
 
   @override
-  Future<Either<Exception, List<CompanyProfileModel>>> call(GetCompanyProfilesParams params) {
+  Future<Either<Exception, List<CompanyProfileModel>>> call(
+    GetCompanyProfilesParams params,
+  ) {
     return repository.getCompanyProfiles(
       page: params.page,
       limit: params.limit,
@@ -30,5 +31,7 @@ class GetCompanyProfilesUseCase implements BaseUseCase<List<CompanyProfileModel>
 }
 
 final getCompanyProfilesUseCaseProvider = Provider((ref) {
-  return GetCompanyProfilesUseCase(repository: ref.watch(homeRepositoryProvider));
+  return GetCompanyProfilesUseCase(
+    repository: ref.watch(homeRepositoryProvider),
+  );
 });

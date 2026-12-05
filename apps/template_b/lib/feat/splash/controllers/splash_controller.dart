@@ -1,19 +1,25 @@
+import 'dart:async';
 import 'dart:developer' as developer;
+import 'dart:ui' show Locale;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:locale/localization_controller.dart';
 import 'package:network/network.dart';
 import 'package:preference_manager/shared_pref.dart';
 import 'package:common_components/common_components.dart';
 import 'package:template_b/core/constants/storage_keys.dart';
+import 'package:template_b/core/utils/config_mode.dart';
+import 'package:template_b/core/utils/language_code_utils.dart';
 import 'package:template_b/feat/bottom_navigation/controller/bottom_navigation_controller.dart';
+import 'package:template_b/feat/profile/domain/usecases/get_language_preference_usecase.dart';
+import 'package:template_b/feat/profile/domain/usecases/update_language_usecase.dart';
 import 'package:template_b/feat/splash/state/splash_state.dart';
 import 'package:template_b/theme_config/domain/usecases/get_theme_config_usecase.dart';
 import 'package:template_b/feat/auth/domain/usecases/guest_auth_usecase.dart';
 import 'package:template_b/feat/auth/data/models/request_model/guest_auth_request_model.dart';
 import 'package:template_b/feat/auth/service/auth_service.dart';
 
-import 'package:theme/theme.dart' show appThemeNotifierProvider;
+import 'package:theme/theme.dart' show appThemeNotifierProvider, AppTheme;
 import 'package:template_b/feat/home/controller/home_controller.dart';
 
 /// Provider for splash controller
@@ -26,12 +32,18 @@ final splashControllerProvider =
 class SplashNotifier extends Notifier<SplashState> {
   late GetThemeConfigUseCase _getThemeConfigUseCase;
   late GuestAuthUseCase _guestAuthUseCase;
+  late GetLanguagePreferenceUseCase _getLanguagePreferenceUseCase;
+  late UpdateLanguageUseCase _updateLanguageUseCase;
 
   @override
   SplashState build() {
     // Start loading immediately
     _getThemeConfigUseCase = ref.read(getThemeConfigUseCaseProvider);
     _guestAuthUseCase = ref.read(guestAuthUseCaseProvider);
+    _getLanguagePreferenceUseCase = ref.read(
+      getLanguagePreferenceUseCaseProvider,
+    );
+    _updateLanguageUseCase = ref.read(updateLanguageUseCaseProvider);
     return const SplashState();
   }
 
@@ -41,6 +53,7 @@ class SplashNotifier extends Notifier<SplashState> {
       debugPrint('Splash: Starting app initialization...');
 
       // Step 1: Load theme config using GetThemeConfigUseCase
+      AppTheme? loadedTheme;
       final result = await _getThemeConfigUseCase.call(const NoParams());
       if (!ref.mounted) return;
 
@@ -51,6 +64,7 @@ class SplashNotifier extends Notifier<SplashState> {
         },
         (config) {
           debugPrint('Splash: Theme config loaded');
+          loadedTheme = config;
           ref.read(appThemeNotifierProvider.notifier).setAppTheme(config);
           state = state.copyWith(isLoading: false);
           debugPrint('Splash: Theme provider updated');
@@ -61,6 +75,11 @@ class SplashNotifier extends Notifier<SplashState> {
       await _checkAndAuthenticateGuest();
       if (!ref.mounted) return;
       debugPrint('Splash: Guest authentication checked');
+
+      // Language preference is purely cosmetic (a locale switch) and
+      // nothing in routing waits on its result — fired in the background
+      // instead of being awaited here, so it doesn't hold up splash.
+      unawaited(_initializeLanguagePreference());
 
       // Step 3: Pre-load home config and bottom nav config silently
       if (ref.mounted) {
@@ -74,7 +93,10 @@ class SplashNotifier extends Notifier<SplashState> {
       // All operations completed successfully
       debugPrint('Splash: Initialization successful');
       if (!ref.mounted) return;
-      state = const SplashState(isSuccess: true);
+      state = SplashState(
+        isSuccess: true,
+        destination: _resolveDestination(loadedTheme),
+      );
     } catch (e, stackTrace) {
       debugPrint('Splash: Initialization error: $e');
       debugPrint('Splash: StackTrace: $stackTrace');
@@ -91,17 +113,71 @@ class SplashNotifier extends Notifier<SplashState> {
     }
   }
 
+  /// Applies the user's backend-saved language preference at launch, or
+  /// seeds the backend with the device's current locale if none is saved
+  /// yet. Guests are skipped — `authIsLoggedIn` is only ever true for a
+  /// real (non-guest) session, since guest login never sets it.
+  Future<void> _initializeLanguagePreference() async {
+    final prefs = ref.read(preferenceManagerProvider);
+    final isLoggedIn = prefs.getBool(StorageKeys.authIsLoggedIn);
+    if (!isLoggedIn) return;
+
+    final result = await _getLanguagePreferenceUseCase.call(const NoParams());
+    if (!ref.mounted) return;
+
+    result.fold(
+      (_) {}, // API failure: silently skip, device lang stays
+      (response) {
+        final rawPreferred = response.preferredLanguage;
+        final preferred = rawPreferred == null
+            ? null
+            : normalizeLanguageCode(rawPreferred);
+        final currentLang = ref
+            .read(localizationControllerProvider)
+            .languageCode;
+
+        if (preferred != null && preferred.isNotEmpty) {
+          if (preferred != currentLang) {
+            // Backend preference differs from device lang → apply it
+            ref
+                .read(localizationControllerProvider.notifier)
+                .changeLocale(Locale(preferred));
+            // Bottom nav labels were already fetched (concurrently, below)
+            // using the old locale — refresh them or they'd stay in the
+            // wrong language until the user manually changes it later.
+            ref.read(bottomNavigationProvider.notifier).loadConfig();
+          }
+        } else {
+          // New user: no preference yet → persist device lang to backend
+          _updateLanguageUseCase.call(UpdateLanguageParams(currentLang));
+        }
+      },
+    );
+  }
+
+  /// Onboarding is shown only when the tenant has it enabled via theme config
+  /// AND this device hasn't already reached the onboarding flow before.
+  String _resolveDestination(AppTheme? theme) {
+    final prefs = ref.read(preferenceManagerProvider);
+    final alreadyCompleted = prefs.getBool(StorageKeys.onboardingCompleted);
+    if (alreadyCompleted) return SplashDestination.bottomNavigation;
+
+    if (theme?.onboardingEnabled == true) {
+      return SplashDestination.onboarding;
+    }
+    return SplashDestination.bottomNavigation;
+  }
+
   Future<void> _checkAndAuthenticateGuest() async {
-    // No BASE_URL means .env is absent — running from local config assets, skip auth
-    final baseUrl = dotenv.maybeGet('BASE_URL') ?? '';
-    if (baseUrl.isEmpty) {
+    // Offline/demo mode (no real BASE_URL): there is no backend to issue a
+    // guest token, so skip guest auth and run from the bundled config.
+    if (!isLiveMode) {
       developer.log(
         'No BASE_URL configured, skipping guest auth (offline/config mode)',
         name: 'SplashController._checkAndAuthenticateGuest',
       );
       return;
     }
-
     try {
       final prefs = ref.read(preferenceManagerProvider);
       final securePrefs = ref.read(securePreferencesProvider);

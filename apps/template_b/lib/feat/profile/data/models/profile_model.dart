@@ -6,6 +6,7 @@ class ProfileModel extends BaseModel<ProfileModel> {
   final String? username;
   final String? firstName;
   final String? lastName;
+  final String? displayName;
   final String? email;
   final String? avatarUrl;
   final String? website;
@@ -26,6 +27,7 @@ class ProfileModel extends BaseModel<ProfileModel> {
     this.username,
     this.firstName,
     this.lastName,
+    this.displayName,
     this.email,
     this.avatarUrl,
     this.website,
@@ -51,8 +53,9 @@ class ProfileModel extends BaseModel<ProfileModel> {
       username: dataMap['username'] as String?,
       firstName: dataMap['firstName'] as String?,
       lastName: dataMap['lastName'] as String?,
+      displayName: dataMap['displayName'] as String?,
       email: dataMap['email'] as String?,
-     avatarUrl: (dataMap['avatarUrl'] ?? dataMap['avatar']) as String?,
+      avatarUrl: (dataMap['avatarUrl'] ?? dataMap['avatar']) as String?,
       website: dataMap['website'] as String?,
       information: dataMap['information'] as String?,
       isActive: dataMap['isActive'] as bool?,
@@ -78,6 +81,7 @@ class ProfileModel extends BaseModel<ProfileModel> {
       'username': username,
       'firstName': firstName,
       'lastName': lastName,
+      'displayName': displayName,
       'email': email,
       'avatarUrl': avatarUrl,
       'website': website,
@@ -94,11 +98,17 @@ class ProfileModel extends BaseModel<ProfileModel> {
     };
   }
 
+  /// Preferred label for showing the user's name: prefers the backend's
+  /// computed [displayName], falling back to [username] when absent.
+  String? get displayLabel =>
+      (displayName?.isNotEmpty == true) ? displayName : username;
+
   ProfileModel copyWith({
     String? id,
     String? username,
     String? firstName,
     String? lastName,
+    String? displayName,
     String? email,
     String? avatarUrl,
     String? website,
@@ -118,6 +128,7 @@ class ProfileModel extends BaseModel<ProfileModel> {
       username: username ?? this.username,
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
+      displayName: displayName ?? this.displayName,
       email: email ?? this.email,
       avatarUrl: avatarUrl ?? this.avatarUrl,
       website: website ?? this.website,

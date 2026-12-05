@@ -10,10 +10,10 @@
         "serviceType": "internal",
         "parentId": null,
         "order": 1,
-        "title": "Regional Business Location",
-        "label": "Regional Business Location",
-        "subtitle": "Economic region information",
-        "description": "Your regional business hub",
+        "title": "Wirtschaftsstandort Region",
+        "label": "Wirtschaftsstandort Region",
+        "subtitle": "Informationen zur Wirtschaftsregion",
+        "description": "Ihr regionaler Wirtschaftsstandort",
         "icon": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
         "image": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
         "titleBackgroundColor": "#0F62FE",
@@ -21,7 +21,7 @@
         "action": {
           "type": "url_webview",
           "config": {
-            "url": "https://www.google.com",
+            "url": "https://www.example.com",
             "requireLogin": false
           },
           "target": "wirtschaftsstandort-musterregion"
@@ -35,10 +35,10 @@
         "serviceType": "internal",
         "parentId": null,
         "order": 3,
-        "title": "Financing & Grants",
-        "label": "Financing & Grants",
-        "subtitle": "Funding opportunities",
-        "description": "Financing & Grants",
+        "title": "Finanzierung & Förderung",
+        "label": "Finanzierung & Förderung",
+        "subtitle": "Fördermöglichkeiten",
+        "description": "Finanzierung & Förderung",
         "icon": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
         "image": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
         "titleBackgroundColor": "#0F62FE",
@@ -46,7 +46,7 @@
         "action": {
           "type": "url_webview",
           "config": {
-            "url": "https://www.google.com",
+            "url": "https://www.example.com",
             "requireLogin": false
           },
           "target": "finanzierung-and-forderungen"
@@ -60,10 +60,10 @@
         "serviceType": "internal",
         "parentId": null,
         "order": 4,
-        "title": "Business Directory",
-        "label": "Business Directory",
-        "subtitle": "Browse local companies",
-        "description": "Business Directory",
+        "title": "Unternehmensverzeichnis",
+        "label": "Unternehmensverzeichnis",
+        "subtitle": "Lokale Unternehmen entdecken",
+        "description": "Unternehmensverzeichnis",
         "icon": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
         "image": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
         "titleBackgroundColor": "#0F62FE",
@@ -71,7 +71,7 @@
         "action": {
           "type": "url_webview",
           "config": {
-            "url": "https://www.google.com",
+            "url": "https://www.example.com",
             "requireLogin": false
           },
           "target": "unternehmensverzeichnis"
@@ -79,16 +79,16 @@
       },
       {
         "id": "019c5064-c59a-71e5-b5c6-4fdc9c071ef7",
-        "slug": "energie-and-macher-region",
+        "slug": "energy-region",
         "serviceTemplateId": "06b6fbf5-2aa2-4a6b-a914-2b7b4f675694",
         "templateType": "url_webview",
         "serviceType": "internal",
         "parentId": null,
         "order": 5,
-        "title": "Energy & Macher Region",
-        "label": "Energy & Macher Region",
-        "subtitle": "Energy initiatives",
-        "description": "A Region of Energy and Doers",
+        "title": "Energieregion",
+        "label": "Energieregion",
+        "subtitle": "Energie-Initiativen",
+        "description": "Lokale Energieprojekte und Initiativen",
         "icon": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
         "image": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
         "titleBackgroundColor": "#0F62FE",
@@ -96,10 +96,10 @@
         "action": {
           "type": "url_webview",
           "config": {
-            "url": "https://www.google.com",
+            "url": "https://www.example.com",
             "requireLogin": false
           },
-          "target": "energie-and-macher-region"
+          "target": "energy-region"
         }
       },
       {
@@ -110,10 +110,10 @@
         "serviceType": "internal",
         "parentId": null,
         "order": 6,
-        "title": "Contact",
-        "label": "Contact",
-        "subtitle": "Get in touch",
-        "description": "Contact",
+        "title": "Kontakt",
+        "label": "Kontakt",
+        "subtitle": "Nehmen Sie Kontakt auf",
+        "description": "Kontakt",
         "icon": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
         "image": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
         "titleBackgroundColor": null,
@@ -134,7 +134,7 @@
       "hasPreviousPage": false
     }
   },
-  "message": "Services retrieved successfully",
+  "message": "Dienste erfolgreich geladen",
   "timestamp": "2026-06-24T06:27:17.526Z",
   "path": "/api/app-config/services?page=1&resolveUserLocality=true",
   "statusCode": 200

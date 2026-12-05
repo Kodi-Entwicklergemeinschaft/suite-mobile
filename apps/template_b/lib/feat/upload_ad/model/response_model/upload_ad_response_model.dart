@@ -1,5 +1,6 @@
 import 'package:network/network.dart';
-class UploadAdResponseModel implements BaseModel<UploadAdResponseModel>{
+
+class UploadAdResponseModel implements BaseModel<UploadAdResponseModel> {
   @override
   UploadAdResponseModel fromJson(Map<String, dynamic> json) {
     // TODO: implement fromJson

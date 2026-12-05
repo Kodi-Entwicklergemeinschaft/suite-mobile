@@ -68,6 +68,7 @@ class _SearchBarContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 16.h),
       child: Column(
@@ -85,6 +86,11 @@ class _SearchBarContent extends StatelessWidget {
                 filled: false,
                 onTap: onSearchTap,
                 readOnly: onSearchTap != null,
+                permanentSuffixIcon: Icon(
+                  Icons.search,
+                  color: theme.colorScheme.inverseSurface,
+                  size: 23.r,
+                ),
               ),
             ),
         ],

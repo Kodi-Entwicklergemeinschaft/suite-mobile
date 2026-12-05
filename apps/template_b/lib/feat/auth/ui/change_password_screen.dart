@@ -33,10 +33,6 @@ class _ChangePasswordScreenState
   final _newPasswordFocus = FocusNode();
   final _confirmPasswordFocus = FocusNode();
 
-  bool _showCurrentPassword = false;
-  bool _showNewPassword = false;
-  bool _showConfirmPassword = false;
-
   @override
   void initState() {
     super.initState();
@@ -52,12 +48,29 @@ class _ChangePasswordScreenState
       return;
     }
 
+    trackEvent(
+      AnalyticsEvent(
+        category: 'auth',
+        action: 'change_password_click',
+        name: 'change_password_screen',
+      ),
+    );
     ref
         .read(changePasswordControllerProvider.notifier)
         .submitPasswordChange(
+          // Current stays trimmed: stored template_b passwords never have
+          // outer spaces, so this forgives an accidental trailing space.
+          // New is sent as typed: its rules already reject any whitespace.
           currentPassword: currentPasswordController.text.trim(),
-          newPassword: newPasswordController.text.trim(),
+          newPassword: newPasswordController.text,
           onSuccess: () {
+            trackEvent(
+              AnalyticsEvent(
+                category: 'auth',
+                action: 'change_password_success',
+                name: 'change_password_screen',
+              ),
+            );
             context.goNamed(AppRouteConstants.splash.name);
           },
         );
@@ -75,15 +88,21 @@ class _ChangePasswordScreenState
   }
 
   void _toggleCurrentPasswordVisibility() {
-    setState(() => _showCurrentPassword = !_showCurrentPassword);
+    ref
+        .read(changePasswordControllerProvider.notifier)
+        .toggleCurrentPasswordVisibility();
   }
 
   void _toggleNewPasswordVisibility() {
-    setState(() => _showNewPassword = !_showNewPassword);
+    ref
+        .read(changePasswordControllerProvider.notifier)
+        .toggleNewPasswordVisibility();
   }
 
   void _toggleConfirmPasswordVisibility() {
-    setState(() => _showConfirmPassword = !_showConfirmPassword);
+    ref
+        .read(changePasswordControllerProvider.notifier)
+        .toggleConfirmPasswordVisibility();
   }
 
   Widget _buildVisibilityToggle(bool isVisible, VoidCallback onTap) {
@@ -121,6 +140,8 @@ class _ChangePasswordScreenState
       }
     });
 
+    final changePasswordState = ref.watch(changePasswordControllerProvider);
+
     return Scaffold(
       appBar: CommonAppBar(title: 'change_password'.tr),
       body: GestureDetector(
@@ -140,10 +161,10 @@ class _ChangePasswordScreenState
                         focusNode: _currentPasswordFocus,
                         label: 'current_password'.tr,
                         hintText: 'enter_current_password'.tr,
-                        obscureText: !_showCurrentPassword,
+                        obscureText: !changePasswordState.showCurrentPassword,
                         textInputAction: TextInputAction.next,
                         suffixIcon: _buildVisibilityToggle(
-                          _showCurrentPassword,
+                          changePasswordState.showCurrentPassword,
                           _toggleCurrentPasswordVisibility,
                         ),
                         validator: ValidationHelper.validateField,
@@ -157,19 +178,21 @@ class _ChangePasswordScreenState
                         focusNode: _newPasswordFocus,
                         label: 'new_password'.tr,
                         hintText: 'enter_new_password'.tr,
-                        obscureText: !_showNewPassword,
+                        obscureText: !changePasswordState.showNewPassword,
                         textInputAction: TextInputAction.next,
                         suffixIcon: _buildVisibilityToggle(
-                          _showNewPassword,
+                          changePasswordState.showNewPassword,
                           _toggleNewPasswordVisibility,
                         ),
+                        // Validate while typing for instant feedback.
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                         validator: (value) {
                           final baseError = ValidationHelper.validatePassword(
                             value,
                           );
                           if (baseError != null) return baseError;
                           if (value != null &&
-                              value == currentPasswordController.text) {
+                              value == currentPasswordController.text.trim()) {
                             return 'error_same_password'.tr;
                           }
                           return null;
@@ -178,18 +201,41 @@ class _ChangePasswordScreenState
                           context,
                         ).requestFocus(_confirmPasswordFocus),
                       ),
+                      // The password rule list shows only while the
+                      // new-password field is focused, like the sign-up
+                      // screen. FocusNode is a Listenable, so only this
+                      // builder rebuilds on focus changes.
+                      ListenableBuilder(
+                        listenable: _newPasswordFocus,
+                        builder: (context, _) => _newPasswordFocus.hasFocus
+                            ? Align(
+                                alignment: Alignment.centerLeft,
+                                child: Padding(
+                                  padding: EdgeInsets.only(top: 8.h),
+                                  child: Text(
+                                    'password_hint'.tr,
+                                    style: TextStyle(
+                                      color: Colors.grey,
+                                      fontSize: 12.sp,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                       SizedBox(height: 20.h),
                       CommonTextField(
                         controller: confirmPasswordController,
                         focusNode: _confirmPasswordFocus,
                         label: 'confirm_password'.tr,
                         hintText: 'confirm_password'.tr,
-                        obscureText: !_showConfirmPassword,
+                        obscureText: !changePasswordState.showConfirmPassword,
                         textInputAction: TextInputAction.done,
                         suffixIcon: _buildVisibilityToggle(
-                          _showConfirmPassword,
+                          changePasswordState.showConfirmPassword,
                           _toggleConfirmPasswordVisibility,
                         ),
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                         validator: (value) {
                           return ValidationHelper.validateConfirmPassword(
                             value,

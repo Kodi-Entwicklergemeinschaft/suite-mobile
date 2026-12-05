@@ -1,6 +1,7 @@
 {
   "success": true,
   "data": {
+    "enableLanguageChange": true,
     "colors": {
       "primaryColor": "#3498DB",
       "secondaryColor": "#FFFFFF"
@@ -12,14 +13,14 @@
       "fallbackUrl": ""
     },
     "font": {
-      "fontFamily": "https://images.unsplash.com/photo-1462899006636-339e08d1844e?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fHNtYXJ0JTIwY2l0eXxlbnwwfHwwfHx8MA%3D%3D",
-      "secondaryFontFamily": "https://images.unsplash.com/photo-1462899006636-339e08d1844e?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fHNtYXJ0JTIwY2l0eXxlbnwwfHwwfHx8MA%3D%3D"
+      "fontFamily": "Roboto",
+      "secondaryFontFamily": "Roboto"
     },
     "templateId": "template-b",
-    "title": "Your App",
-    "description": "Your app description"
+    "title": "Ihre App",
+    "description": "Beschreibung Ihrer App"
   },
-  "message": "Theme configuration retrieved successfully",
+  "message": "Design-Konfiguration erfolgreich geladen",
   "timestamp": "2026-06-24T07:22:45.459Z",
   "path": "/api/app-config/theme",
   "statusCode": 200

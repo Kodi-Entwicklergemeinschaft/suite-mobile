@@ -61,10 +61,7 @@ class SignUpNotifier extends Notifier<SignUpState> {
         },
         (result) {
           // Log success response
-          developer.log(
-            'Register Success',
-            name: 'SignUpController.signUp',
-          );
+          developer.log('Register Success', name: 'SignUpController.signUp');
           // Handle success - user registered but not logged in (no tokens)
           state = state.copyWith(
             state: StateEnum.success,
@@ -83,5 +80,23 @@ class SignUpNotifier extends Notifier<SignUpState> {
   /// Reset state to initial
   void reset() {
     state = const SignUpState();
+  }
+
+  /// Toggle password visibility on the sign-up form
+  void toggleShowPassword() {
+    state = state.copyWith(showPassword: !state.showPassword);
+  }
+
+  /// Toggle confirm-password visibility on the sign-up form
+  void toggleShowConfirmPassword() {
+    state = state.copyWith(showConfirmPassword: !state.showConfirmPassword);
+  }
+
+  void setUsernameFocused(bool focused) {
+    state = state.copyWith(isUsernameFocused: focused);
+  }
+
+  void setPasswordFocused(bool focused) {
+    state = state.copyWith(isPasswordFocused: focused);
   }
 }

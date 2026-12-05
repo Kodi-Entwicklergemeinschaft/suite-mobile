@@ -16,7 +16,8 @@ class GetLocalitiesUseCase
     implements BaseUseCase<LocalityListResponse, GetLocalitiesParams> {
   final HomeRepository _repository;
 
-  GetLocalitiesUseCase({required HomeRepository repository}) : _repository = repository;
+  GetLocalitiesUseCase({required HomeRepository repository})
+    : _repository = repository;
 
   @override
   Future<Either<Exception, LocalityListResponse>> call(

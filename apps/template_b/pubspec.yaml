@@ -36,8 +36,6 @@ dependencies:
     path: ../../packages/common_components
   preference_manager:
     path: ../../packages/preference_manager
-  routing:
-    path: ../../packages/routing
   locale:
     path: ../../packages/locale
   network:
@@ -46,6 +44,8 @@ dependencies:
   image_picker: ^1.2.1
   upgrader: ^13.7.0
   package_info_plus: ^9.0.1
+  onboarding:
+    path: ../../packages/feat/onboarding
 
 
 
@@ -53,6 +53,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  mocktail: ^1.0.5
 
 
 flutter:
@@ -63,6 +64,7 @@ flutter:
   assets:
     - assets/env/.env
     - assets/svg/
+    - assets/images/
     - assets/config/
   
   # fonts:

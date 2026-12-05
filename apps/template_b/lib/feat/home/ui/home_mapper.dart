@@ -20,6 +20,8 @@ import 'widgets/locality_widget.dart';
 import 'widgets/banner_widget.dart';
 import 'widgets/company_profile_widget.dart';
 import 'widgets/partners_widget.dart';
+import 'package:template_b/feat/fav/controller/fav_controller.dart';
+import 'package:theme/theme.dart';
 
 class HomeMapper {
   static double get _sectionSpacing => 24.h;
@@ -191,15 +193,37 @@ class HomeMapper {
     return CategoryWidget(
       items: config.items,
       label: config.label,
+      description: config.description,
       onItemTap: (item) {
+        ref
+            .read(analyticsServiceProvider)
+            .logEvent(
+              AnalyticsEvent(
+                // BE matches name back to their own DB slug to resolve
+                // the translated name — must be the bare slug (no
+                // "category_" prefix, no UUID, no display label) per
+                // docs/analytics/mobile-integration.md §4.2/§4.3.
+                category: 'Category',
+                action: 'click',
+                name: item.slug ?? item.id ?? '',
+              ),
+            );
         if (item.action != null) {
           final action = item.action!
             ..tenantServiceId = item.id
             ..serviceSlug = item.slug
-            ..serviceImage = item.serviceImage;
+            ..serviceImage = item.serviceImage
+            ..serviceDescription = item.description;
           ref
               .read(templateBHandlerProvider)
-              .executeAction(ref.context, action, title: item.label);
+              .executeAction(
+                ref.context,
+                action,
+                title: item.label,
+                // Already tracked as category_click above — don't let
+                // executeAction fire a second event for the same tap.
+                emitOpenEvent: false,
+              );
         }
       },
     );
@@ -250,6 +274,9 @@ class HomeMapper {
             ref
                 .read(homeProvider.notifier)
                 .setSelectedLocalities(selectedItems);
+          },
+          onClearAll: () {
+            ref.read(homeProvider.notifier).clearLocalitySelection();
           },
         );
       },
@@ -448,6 +475,7 @@ class HomeMapper {
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: ListingWidget(
         title: config.label,
+        description: config.description,
         maxItems: config.limit ?? 3,
         categorySlug: config.action?.config?.category ?? '',
         orientation: Axis.vertical,
@@ -491,7 +519,7 @@ class HomeMapper {
             itemBuilder: (context, index) {
               final item = items[index];
               return Padding(
-                padding: EdgeInsets.only(right: 12.w),
+                padding: EdgeInsetsDirectional.only(end: 12.w),
                 child: _buildInlineCompactCard(item, ref),
               );
             },
@@ -641,7 +669,8 @@ class HomeMapper {
               ? () {
                   final action = item.action!
                     ..tenantServiceId = item.id
-                    ..serviceImage = item.image;
+                    ..serviceImage = item.image
+                    ..serviceDescription = item.description;
                   ref
                       .read(templateBHandlerProvider)
                       .executeAction(context, action, title: item.displayTitle);
@@ -709,7 +738,8 @@ class HomeMapper {
                 ? () {
                     final action = item.action!
                       ..tenantServiceId = item.id
-                      ..serviceImage = item.image;
+                      ..serviceImage = item.image
+                      ..serviceDescription = item.description;
                     ref
                         .read(templateBHandlerProvider)
                         .executeAction(
@@ -721,7 +751,7 @@ class HomeMapper {
                 : null,
             borderRadius: BorderRadius.circular(8.r),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Container(
                   decoration: BoxDecoration(
@@ -767,6 +797,42 @@ class HomeMapper {
                     ],
                   ),
                 ),
+                if (item.id != null &&
+                    ref
+                        .watch(appThemeProvider)
+                        .clientSettings
+                        .favourites
+                        .enable) ...[
+                  SizedBox(width: 8.w),
+                  Consumer(
+                    builder: (context, ref, _) {
+                      final isFav = ref.watch(
+                        favControllerProvider.select(
+                          (state) => state.isFavorite(item.id!, false),
+                        ),
+                      );
+                      return Semantics(
+                        label: isFav
+                            ? 'remove_from_favourites'.tr
+                            : 'add_to_favourites'.tr,
+                        button: true,
+                        excludeSemantics: true,
+                        child: GestureDetector(
+                          onTap: () => ref
+                              .read(favControllerProvider.notifier)
+                              .toggleFavourite(context, item.id!, isFav),
+                          child: Icon(
+                            isFav ? Icons.favorite : Icons.favorite_border,
+                            size: 22.sp,
+                            color: isFav
+                                ? Theme.of(context).colorScheme.primary
+                                : Theme.of(context).colorScheme.onSurface,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ],
             ),
           ),

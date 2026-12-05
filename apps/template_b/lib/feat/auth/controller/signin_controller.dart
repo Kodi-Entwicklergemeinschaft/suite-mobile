@@ -128,4 +128,9 @@ class SignInNotifier extends Notifier<SignInState> {
   void reset() {
     state = const SignInState();
   }
+
+  /// Toggle password visibility on the sign-in form
+  void toggleShowPassword() {
+    state = state.copyWith(showPassword: !state.showPassword);
+  }
 }

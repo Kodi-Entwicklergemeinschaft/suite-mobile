@@ -5,6 +5,7 @@ import 'listing_model.dart';
 class ListingResponseModel extends BaseModel<ListingResponseModel> {
   final List<ListingModel>? items;
   final ListingMetaModel? meta;
+  final bool? hasSeparateSections;
   // Wrapper fields from API response
   final bool? success;
   final String? message;
@@ -15,6 +16,7 @@ class ListingResponseModel extends BaseModel<ListingResponseModel> {
   ListingResponseModel({
     this.items,
     this.meta,
+    this.hasSeparateSections,
     this.success,
     this.message,
     this.statusCode,
@@ -40,6 +42,7 @@ class ListingResponseModel extends BaseModel<ListingResponseModel> {
               hasNextPage: dataMap['hasNextPage'] as bool?,
               hasPreviousPage: dataMap['hasPreviousPage'] as bool?,
             ),
+      hasSeparateSections: dataMap['hasSeparateSections'] as bool?,
       success: json['success'] as bool?,
       message: json['message'] as String?,
       statusCode: json['statusCode']?.toString(),
@@ -53,6 +56,7 @@ class ListingResponseModel extends BaseModel<ListingResponseModel> {
     return {
       'items': items?.map((e) => e.toJson()).toList(),
       'meta': meta?.toJson(),
+      'hasSeparateSections': hasSeparateSections,
       'success': success,
       'message': message,
       'statusCode': statusCode,
@@ -64,6 +68,7 @@ class ListingResponseModel extends BaseModel<ListingResponseModel> {
   ListingResponseModel copyWith({
     List<ListingModel>? items,
     ListingMetaModel? meta,
+    bool? hasSeparateSections,
     bool? success,
     String? message,
     String? statusCode,
@@ -73,6 +78,7 @@ class ListingResponseModel extends BaseModel<ListingResponseModel> {
     return ListingResponseModel(
       items: items ?? this.items,
       meta: meta ?? this.meta,
+      hasSeparateSections: hasSeparateSections ?? this.hasSeparateSections,
       success: success ?? this.success,
       message: message ?? this.message,
       statusCode: statusCode ?? this.statusCode,
@@ -89,8 +95,11 @@ class ListingResponseModel extends BaseModel<ListingResponseModel> {
 
   bool get isEmpty => items == null || items!.isEmpty;
   bool get isNotEmpty => !isEmpty;
-  bool get hasNextPage => meta?.hasNextPage ?? (page != null && totalPages != null && page! < totalPages!);
-  bool get hasPreviousPage => meta?.hasPreviousPage ?? (page != null && page! > 1);
+  bool get hasNextPage =>
+      meta?.hasNextPage ??
+      (page != null && totalPages != null && page! < totalPages!);
+  bool get hasPreviousPage =>
+      meta?.hasPreviousPage ?? (page != null && page! > 1);
 }
 
 class ListingMetaModel extends BaseModel<ListingMetaModel> {

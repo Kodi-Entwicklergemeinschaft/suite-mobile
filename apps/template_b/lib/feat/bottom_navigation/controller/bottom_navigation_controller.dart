@@ -4,17 +4,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:locale/localizations.dart';
 import 'package:template_b/core/constants/action_constant.dart';
-import 'package:template_b/core/feature_flags.dart';
+import 'package:template_b/core/providers/auth_state_provider.dart';
 import 'package:template_b/feat/bottom_navigation/model/request_model/bottom_navigation_config_request_model.dart';
 import 'package:template_b/feat/bottom_navigation/model/response_model/bottom_navigation_config_response_model.dart';
 import 'package:template_b/feat/bottom_navigation/model/ui_model/bottom_nav_bar_model.dart';
 import 'package:template_b/feat/bottom_navigation/presentation/auth_required_nav_screen.dart';
 import 'package:template_b/feat/bottom_navigation/registry/template_b_registry.dart';
 import 'package:template_b/feat/bottom_navigation/state/bottom_navigation_state.dart';
+import 'package:template_b/feat/template_app_bar_builder/template_app_bar_builder.dart';
 import 'package:template_b/feat/bottom_navigation/domain/usecase/bottom_navigation_usecase.dart';
+import 'package:template_b/feat/fav/presentation/fav_screen.dart';
 import 'package:template_b/feat/linkhub_service/data/model/linkhub_service_model.dart';
+import 'package:template_b/feat/profile/presentation/screens/my_profile_screen.dart';
+import 'package:template_b/feat/services/presentation/services_screen.dart';
 import 'package:template_b/feat/sub_service/presentation/sub_service_screen.dart';
 import 'package:template_b/feat/listing/presentation/screens/listing_screen.dart';
+import 'package:template_b/routes/app_routes.dart';
 
 final bottomNavigationProvider =
     NotifierProvider<BottomNavigationController, BottomNavigationState>(
@@ -80,14 +85,16 @@ class BottomNavigationController extends Notifier<BottomNavigationState> {
     final slugName = item.action?.target ?? '';
     final actionType = item.action?.type ?? '';
 
+    final isLoggedIn = ref.read(authStateProvider);
+    if (item.action?.config?.requireLogin == true && !isLoggedIn) {
+      return const AuthRequiredNavScreen();
+    }
+
     if (actionType == ActionConstant.urlBrowser.name) {
       return Container();
     }
 
     if (actionType == ActionConstant.urlWebview.name) {
-      if (item.action?.config?.requireLogin == true) {
-        return const AuthRequiredNavScreen();
-      }
       return CommonWebViewWidget(
         params: CommonWebViewWidgetParams(
           url: item.action?.config?.url ?? '',
@@ -113,11 +120,39 @@ class BottomNavigationController extends Notifier<BottomNavigationState> {
       );
     }
 
+    if (slugName == AppRouteConstants.favourites.name) {
+      return FavScreen(title: _getNavLabel(item));
+    }
+
+    if (slugName == AppRouteConstants.services.name) {
+      return ServiceScreen(
+        params: ServiceScreenParams(
+          title: _getNavLabel(item),
+          isBottomBarTab: true,
+          showBgImage: item.action?.config?.showBgImage == true,
+          lightBgImage: item.action?.config?.serviceHubLightBGImage,
+          darkBgImage: item.action?.config?.serviceHubDarkBGImage,
+        ),
+      );
+    }
+
+    if (slugName == AppRouteConstants.myProfile.name) {
+      return MyProfileScreen(
+        showBgImage: item.action?.config?.showBgImage == true,
+        lightBgImage: item.action?.config?.serviceHubLightBGImage,
+        darkBgImage: item.action?.config?.serviceHubDarkBGImage,
+      );
+    }
+
     if (actionType == ActionConstant.serviceHub.name) {
       return SubServiceScreen(
         params: SubServiceScreenParams(
           title: _getNavLabel(item) ?? '',
           services: item.action?.config?.children ?? [],
+          isBottomBarTab: true,
+          showBgImage: item.action?.config?.showBgImage == true,
+          lightBgImage: item.action?.config?.serviceHubLightBGImage,
+          darkBgImage: item.action?.config?.serviceHubDarkBGImage,
         ),
       );
     }
@@ -140,13 +175,16 @@ class BottomNavigationController extends Notifier<BottomNavigationState> {
       );
     }
 
-    return templateBRegistry[slugName] ??
-        Center(
-          child: CommonText(
-            titleText: 'comming_soon'.tr,
-            textStyle: TextStyle(fontSize: 30.sp, fontWeight: FontWeight.bold),
-          ),
-        );
+    final registryScreen = templateBRegistry[slugName];
+    if (registryScreen is Widget) {
+      return NavTabTitleScope(title: _getNavLabel(item), child: registryScreen);
+    }
+    return Center(
+      child: CommonText(
+        titleText: 'comming_soon'.tr,
+        textStyle: TextStyle(fontSize: 30.sp, fontWeight: FontWeight.bold),
+      ),
+    );
   }
 
   void activateWebViewScreen(int index) {
@@ -181,6 +219,10 @@ class BottomNavigationController extends Notifier<BottomNavigationState> {
 
   final Set<int> _activeWebViewIndices = {};
 
+  void reloadWebViewScreens() {
+    deactivateWebViewScreens(clearActive: false);
+  }
+
   void deactivateWebViewScreens({bool clearActive = false}) {
     if (clearActive) _activeWebViewIndices.clear();
     final data = state.bottomNavigationConfigResponseModel?.data;
@@ -207,6 +249,14 @@ class BottomNavigationController extends Notifier<BottomNavigationState> {
   }
 
   void refreshIndexedStack() {
+    // A new IndexedStack key forces every tab to remount, so each one's
+    // own `initState` fires its one-time screen_view again — flooding the
+    // analytics log with empty entries for tabs the user didn't actually
+    // navigate to (this only runs to refresh tabs' auth-dependent content
+    // after sign-in, not because the user visited them).
+    ref
+        .read(analyticsServiceProvider)
+        .ignoreScreenViewsFromRebuild(state.screen.length);
     state = state.copyWith(indexedStackKey: UniqueKey());
   }
 

@@ -40,7 +40,8 @@ class _AppUpdateGateState extends State<AppUpdateGate> {
       initialData: _upgrader.state,
       stream: _upgrader.stateStream,
       builder: (context, snapshot) {
-        final needsUpdate = snapshot.data?.versionInfo != null &&
+        final needsUpdate =
+            snapshot.data?.versionInfo != null &&
             _upgrader.shouldDisplayUpgrade();
 
         return Stack(
@@ -48,9 +49,7 @@ class _AppUpdateGateState extends State<AppUpdateGate> {
             widget.child,
             if (needsUpdate)
               Positioned.fill(
-                child: AppUpdateOverlay(
-                  onUpdate: _upgrader.sendUserToAppStore,
-                ),
+                child: AppUpdateOverlay(onUpdate: _upgrader.sendUserToAppStore),
               ),
           ],
         );

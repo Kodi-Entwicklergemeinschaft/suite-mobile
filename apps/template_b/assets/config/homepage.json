@@ -9,8 +9,8 @@
         "visible": true,
         "position": 2,
         "data": {
-          "label": "App Header Image",
-          "description": "Application branding and logo display",
+          "label": "Kopfbild der App",
+          "description": "Branding und Logo der App",
           "image": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww"
         }
       },
@@ -21,8 +21,8 @@
         "visible": true,
         "position": 3,
         "data": {
-          "label": "Search Bar",
-          "description": "Global search functionality"
+          "label": "Suchleiste",
+          "description": "Globale Suche"
         }
       },
       {
@@ -32,14 +32,14 @@
         "visible": true,
         "position": 5,
         "data": {
-          "label": "Quick Actions",
-          "description": "Quick access shortcuts to services",
+          "label": "Schnellzugriff",
+          "description": "Schneller Zugriff auf Dienste",
           "items": [
             {
               "id": "019c22d2-40be-72ff-b42c-651fadfff483",
-              "label": "News",
-              "subtitle": "News",
-              "description": "News is the ",
+              "label": "Aktuelles",
+              "subtitle": "Aktuelles",
+              "description": "Aktuelle Nachrichten aus der Region",
               "icon": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
               "image": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
               "titleBackgroundColor": "#9b8c8c",
@@ -58,9 +58,9 @@
             },
             {
               "id": "019c22d2-40c0-729a-8aaf-113cbfa3d824",
-              "label": "Events",
-              "subtitle": "Events",
-              "description": "Following are events",
+              "label": "Veranstaltungen",
+              "subtitle": "Veranstaltungen",
+              "description": "Kommende Veranstaltungen",
               "icon": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
               "image": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
               "titleBackgroundColor": "#322f2f",
@@ -79,9 +79,9 @@
             },
             {
               "id": "74a87726-78a4-4434-8bd1-9213ef383a56",
-              "label": "Contact",
-              "subtitle": "Get in touch",
-              "description": "Contact",
+              "label": "Kontakt",
+              "subtitle": "Nehmen Sie Kontakt auf",
+              "description": "Kontakt",
               "icon": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
               "image": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
               "titleBackgroundColor": null,
@@ -102,12 +102,12 @@
         "visible": true,
         "position": 7,
         "data": {
-          "label": "News",
+          "label": "Aktuelles",
           "description": "",
           "serviceId": "019c22d2-40be-72ff-b42c-651fadfff483",
           "category": "news",
-          "title": "News",
-          "subtitle": "News",
+          "title": "Aktuelles",
+          "subtitle": "Aktuelles",
           "source": "news",
           "icon": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
           "image": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
@@ -137,7 +137,7 @@
           "items": [
             {
               "id": "019ef47f-25a3-731d-b68f-a60cfbb6535f",
-              "label": "Funding Partners",
+              "label": "Förderpartner",
               "image": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
               "action": {
                 "type": "url_webview",
@@ -146,24 +146,24 @@
             },
             {
               "id": "019ef481-3f04-741a-b85e-6810ed79cb25",
-              "label": "Funding Partners",
+              "label": "Förderpartner",
               "image": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
               "action": {
                 "type": "url_webview",
                 "config": {
-                  "url": "https://www.google.com",
+                  "url": "https://www.example.com",
                   "requireLogin": false
                 }
               }
             },
             {
               "id": "019ef485-b5b5-72c9-9641-35bc5a567dbc",
-              "label": "Funding Partners",
+              "label": "Förderpartner",
               "image": "https://images.unsplash.com/photo-1749250470571-384500e0d8c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTl8fGNpdHklMjBzZXJ2aWNlfGVufDB8fDB8fHww",
               "action": {
                 "type": "url_webview",
                 "config": {
-                  "url": "https://www.google.com",
+                  "url": "https://www.example.com",
                   "requireLogin": false
                 }
               }
@@ -173,7 +173,7 @@
       }
     ]
   },
-  "message": "Homepage configuration retrieved successfully",
+  "message": "Startseiten-Konfiguration erfolgreich geladen",
   "timestamp": "2026-06-24T06:27:16.976Z",
   "path": "/api/app-config/homepage",
   "statusCode": 200

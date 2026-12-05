@@ -15,8 +15,9 @@ class CardLayoutShimmer extends StatelessWidget {
         excludeSemantics: true,
         child: GridView.builder(
           padding: EdgeInsets.symmetric(horizontal: 16.w),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
+          // Matches the services grid: two columns on phones, more on tablets.
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 200.w,
             crossAxisSpacing: 16.w,
             mainAxisSpacing: 24.h,
 

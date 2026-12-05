@@ -1,0 +1,20 @@
+{
+  "success": true,
+  "data": {
+    "id": "demo-user",
+    "username": "demo_user",
+    "firstName": "Max",
+    "lastName": "Mustermann",
+    "displayName": "Max Mustermann",
+    "email": "user@example.com",
+    "avatarUrl": null,
+    "website": null,
+    "information": "Dies ist ein Platzhalterprofil für den Open-Source-Modus.",
+    "isActive": true,
+    "role": "citizen",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "message": "Profil erfolgreich geladen",
+  "path": "/api/users/profile"
+}

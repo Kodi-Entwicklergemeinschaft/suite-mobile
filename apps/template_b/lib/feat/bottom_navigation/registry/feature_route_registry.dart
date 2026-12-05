@@ -1,6 +1,1 @@
-
-
-Map<String, dynamic> featureRouteRegistry = {
-
-};
-
+Map<String, dynamic> featureRouteRegistry = {};

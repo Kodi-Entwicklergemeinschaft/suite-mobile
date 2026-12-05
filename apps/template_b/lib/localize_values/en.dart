@@ -6,6 +6,7 @@ const Map<String, String> en = {
   'settings': 'Settings',
   'logout': 'Logout',
   'language': 'Language',
+  'change_language': 'Change Language',
   'selectLanguage': 'Select Language',
   'english': 'English',
   'spanish': 'Spanish',
@@ -22,6 +23,7 @@ const Map<String, String> en = {
   // Form Labels
   'account': 'Account',
   'username': 'Username',
+  'display_name': 'Display Name',
   'account_or_email': 'Username or Email',
   'first_name': 'First Name',
   'last_name': 'Last Name',
@@ -49,7 +51,10 @@ const Map<String, String> en = {
   'error_username_lowercase_only':
       'Username must contain only lowercase letters and underscores',
   'error_password_too_short': 'Password must be at least 8 characters long',
-  'error_password_no_spaces': 'Password cannot contain spaces',
+  'error_password_too_long': 'Password must be at most 50 characters long',
+  'error_password_too_weak':
+      'Password must be at least 8 characters long and contain an uppercase letter, a lowercase letter, a digit and a special character',
+  'error_password_no_spaces': 'Password must not contain any spaces',
   'error_passwords_dont_match': 'Passwords do not match',
   'error_invalid_name':
       'Name can only contain letters, spaces, hyphens, and apostrophes',
@@ -58,8 +63,9 @@ const Map<String, String> en = {
 
   // Hints
   'username_hint':
-      '- Minimum length 6 characters\n- Maximum length 15\n- Lowercase letters (a-z) only\n- Avoid spaces, use underscore "_" instead\n- No uppercase letters allowed',
-  'password_hint': '- Minimum length 8 characters\n- Cannot contain spaces',
+      '- Minimum length 6 characters\n- Maximum length 15\n- Lowercase letters (a-z) only\n- No spaces allowed, use underscore "_" instead\n- No uppercase letters allowed',
+  'password_hint':
+      '- Minimum length 8 characters\n- Maximum length 50 characters\n- At least one uppercase letter (A-Z)\n- At least one lowercase letter (a-z)\n- At least one digit (0-9)\n- At least one special character (e.g. !@#\$%&*)\n- Must not contain any spaces',
 
   // Messages
   'error_invalid_credentials': 'Invalid username or password',
@@ -96,20 +102,39 @@ const Map<String, String> en = {
   'clear_filter': 'Clear Filter',
 
   // Profile Screen translation
+  'profile': 'Profile',
   'my_profile': 'My Profile',
   'feedback': 'Feedback',
   'faq': 'FAQ',
+  'contact_form': 'Contact Form',
+  'help_support': 'Help & Support',
 
   // Settings Screen translation
   'notification': 'Notifications',
+  'waste_calendar_notification': 'Waste Calendar Notifications',
   'dark_mode': 'Dark Mode',
+  'analytics_tracking': 'Share Analytics',
   'profile_settings': 'Profile Settings',
   'legal': 'Legal',
+  'version': 'Version',
 
   // Profile Settings Screen translation
   'edit_profile': 'Edit Profile',
   'profile_updated': 'Profile updated successfully',
   'change_password': 'Change Password',
+  'change_email': 'Change Email',
+  'current_email': 'Current email',
+  'new_email': 'New email',
+  'send_verification_code': 'Send Verification Code',
+  'email_change_request_sent':
+      'If the address is valid, check your inbox for a verification code.',
+  'verify_email_code': 'Verification Code',
+  'enter_verification_code_hint':
+      'We sent a code. Enter it below to confirm your new email address.',
+  'resend_code': 'Resend Code',
+  'resend_code_in': 'Resend available in {seconds}s',
+  'email_change_success': 'Your email has been updated successfully',
+  'error_invalid_otp': 'Enter the verification code',
   'delete_account': 'Delete Account',
   'delete_account_confirm':
       'Are you sure you want to delete your account? This action cannot be undone.',
@@ -118,8 +143,17 @@ const Map<String, String> en = {
   'logout_success': 'Logged out successfully',
   'cancel': 'Cancel',
   'delete': 'Delete',
+  'edit': 'Edit',
+  'to': 'to',
   'confirm': 'Confirm',
   'ok': 'OK',
+
+  // Analytics Consent Dialog translation
+  'analytics_consent_title': 'Help us improve',
+  'analytics_consent_message':
+      "To improve app quality and user experience, we'd like to collect anonymous analytics data. No personal information will be collected. This choice cannot be changed later.",
+  'analytics_consent_allow': 'Allow',
+  'analytics_consent_deny': "Don't allow",
 
   // Change Password Screen translation
   'current_password': 'Current Password',
@@ -133,11 +167,24 @@ const Map<String, String> en = {
   'imprint': 'Imprint',
   'privacy_policy': 'Privacy Policy',
   'terms_of_use': 'Terms of Use',
+  'accessibility': 'Accessibility',
+
+  // Onboarding Screen translation
+  'onboarding_terms_of_use':
+      'Please confirm our terms of use. This allows us to provide you with a secure and reliable app.',
+  'onboarding_push_notification':
+      'Please confirm that you would like to receive push notifications.',
+  'onboarding_previous': 'Previous',
 
   // Image Picker
   'select_image_source': 'Select Image Source',
+  'select_upload_source': 'Select Upload Source',
+  'files': 'Files',
   'gallery': 'Gallery',
   'camera': 'Camera',
+  'choose_file_type': 'Choose File Type',
+  'file_type_pdf': 'PDF',
+  'file_type_images': 'Images',
   'image_size_limit': 'Image Size Limit',
   'image_size_exceeded_warning':
       'The image size ({size}MB) exceeds the maximum limit of {limit}MB. Please choose a smaller image.',
@@ -173,6 +220,7 @@ const Map<String, String> en = {
   'search_localities': 'Search localities...',
   'no_localities_found': 'No localities found',
   'maximum_localities_selected': 'You can only select up to {count} localities',
+  'filter_by_locality': 'Filter by locality',
 
   // Quick Actions Widget
   'more': 'More',
@@ -215,9 +263,12 @@ const Map<String, String> en = {
   'clearFilters': 'Clear Filters',
   'applyFilters': 'Apply Filters',
   'noResults': 'No listings found',
+  'localListingsLabel': 'Listings from your locality',
+  'nearbyListingsLabel': 'Listings from nearby',
+  'noPreferredLocalityListings': 'No listings found for selected locality',
 
   // Filter sections
-  'timePeriod': 'Time Period',
+  'time_period': 'Time Period',
 
   // Time period options
   'all': 'All',
@@ -253,17 +304,46 @@ const Map<String, String> en = {
   'shareCount': 'Shares',
   'featured': 'Featured',
 
+  // Locality
+  'city': 'Locality',
+  'cities': 'Localities',
+
+  // Created by / creator profile
+  'createdBy': 'Created By',
+  'profileScreenTitle': 'Profile',
+  'profileListings': 'Profile Listings',
+
   // Contact info
-  'contactInfo': 'Contact Information',
+  'contactInfo': 'Source',
   'phone': 'Phone',
   'website': 'Website',
   'address': 'Address',
   'location': 'Location',
 
+  // Poll
+  'pollOptions': 'Poll Options',
+  'pollVoteSuccess': 'Your vote has been recorded',
+  'pollVoteFailed': 'Could not record your vote — please try again',
+  'pollRetractFailed': 'Could not remove your vote — please try again',
+
   // Event info
   'eventInfo': 'Event Information',
+  'otherInfo': 'More Info',
+  'checkThisListing': 'Check out this listing',
   'startDate': 'Start Date',
   'endDate': 'End Date',
+  'recurringEvent': 'Recurring Event',
+  'calendar_permission_required': 'Calendar access is required.',
+  'calendar_picker_title': 'Select calendar',
+  'calendar_duplicate': 'Event is already in the calendar.',
+  'calendar_event_added': 'Event added to calendar.',
+  'calendar_no_event_date': 'No event date available.',
+  'calendar_events_removed': 'Event removed from calendar.',
+  'calendar_no_events_found': 'No matching events found in calendar.',
+  'add_to_calendar': 'Add to calendar',
+  'remove_from_calendar': 'Remove from calendar',
+  'remove_from_calendar_confirm':
+      'This will remove the entry from your calendar.',
   'venue': 'Venue',
   'organizer': 'Organizer',
   'register': 'Register',
@@ -294,6 +374,7 @@ const Map<String, String> en = {
   'dt_recent_searches': 'Recent Searches',
   'dt_no_links': 'No links available',
   'dt_no_content': 'No content available',
+  'dt_no_search_results': 'No matching links found',
 
   // Accessibility labels
   'back_button_label': 'Back',
@@ -314,13 +395,31 @@ const Map<String, String> en = {
   'common_icon_label': '{itemName} icon',
   'page_count_label': 'Current Page of total Page',
   'reset': 'Reset',
+  'select_from_date_first': 'Please select the From Date first',
   'start_date': 'Start Date',
   'select': 'Select',
   'see_all': 'See all',
   'show_all': 'Show all',
   'show_password_tooltip': 'Show password',
   'hide_password_tooltip': 'Hide password',
+  'signin_info_tooltip':
+      'Creating an account lets you save your favorite events, get personalized suggestions and receive reminders so you never miss out.',
+  'signup_info_tooltip':
+      'Creating an account lets you save your favorite events, get personalized suggestions and receive reminders so you never miss out.',
   'close_label': 'Close',
   'error': 'Something went wrong',
   'comming_soon': 'Coming Soon',
+
+  'favourites': 'Wishlist',
+  'no_favourites': 'No favourites yet',
+
+  // Showcase
+  'download_app': 'Download App',
+  'parking': 'Parking',
+  'parking_free': 'Free ',
+  'parking_total': 'Total :',
+  'no_parking_data_text': 'No parking data available',
+  'open_maps': 'Open Maps',
+  'poi_title': 'Points of Interest',
+  'waste_calendar_title': 'Waste Calendar',
 };

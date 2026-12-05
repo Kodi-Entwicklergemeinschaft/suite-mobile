@@ -92,6 +92,13 @@ class _ContactInfoWidgetState
   }
 
   void _openWebsite(BuildContext context, String url) {
+    trackEvent(
+      AnalyticsEvent(
+        category: 'listing',
+        action: 'listing_website_click',
+        name: widget.listing.title ?? 'listing_${widget.listing.id ?? ''}',
+      ),
+    );
     final webViewHandler = ref.read(webViewHandlerProvider);
     webViewHandler.executeAction(
       context,

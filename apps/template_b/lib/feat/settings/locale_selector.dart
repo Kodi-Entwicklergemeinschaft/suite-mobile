@@ -15,7 +15,7 @@ class LocaleSelector extends BaseStatelessWidget {
     final currentLocale = ref.watch(localizationControllerProvider);
     final registry = TranslationRegistry.instance;
     final availableLocales = registry.getRegisteredLocales();
-    
+
     // Get localizations from provider
     final localizations = ref.watch(localizationProvider(context));
 
@@ -38,9 +38,9 @@ class LocaleSelector extends BaseStatelessWidget {
       children: [
         Text(
           localizations.getTranslatedString('language'),
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         Wrap(
@@ -90,17 +90,9 @@ class LocaleSelector extends BaseStatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (isSelected)
-              Icon(
-                Icons.check_circle,
-                color: Colors.white,
-                size: 18,
-              )
+              Icon(Icons.check_circle, color: Colors.white, size: 18)
             else
-              Icon(
-                Icons.language,
-                color: Colors.grey.shade600,
-                size: 18,
-              ),
+              Icon(Icons.language, color: Colors.grey.shade600, size: 18),
             const SizedBox(width: 8),
             Text(
               label,
@@ -126,7 +118,7 @@ class LocaleSelectorDialog extends BaseStatelessWidget {
     final currentLocale = ref.watch(localizationControllerProvider);
     final registry = TranslationRegistry.instance;
     final availableLocales = registry.getRegisteredLocales();
-    
+
     // Get localizations from provider
     final localizations = ref.watch(localizationProvider(context));
 
@@ -169,4 +161,3 @@ class LocaleSelectorDialog extends BaseStatelessWidget {
     );
   }
 }
-

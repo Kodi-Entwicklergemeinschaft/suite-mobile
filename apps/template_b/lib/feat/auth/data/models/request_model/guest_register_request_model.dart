@@ -20,12 +20,12 @@ class GuestRegisterRequestModel {
 
   /// Convert to JSON for API request
   Map<String, dynamic> toJson() => {
-        'guestUserId': guestUserId,
-        'email': email,
-        'password': password,
-        'username': username,
-        'firstName': firstName,
-        'lastName': lastName,
-        'tenantId': tenantId,
-      };
+    'guestUserId': guestUserId,
+    'email': email,
+    'password': password,
+    'username': username,
+    'firstName': firstName,
+    'lastName': lastName,
+    'tenantId': tenantId,
+  };
 }

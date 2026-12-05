@@ -11,11 +11,16 @@ import '../../data/models/request_model/guest_register_request_model.dart';
 import '../../data/models/respnse_model/guest_register_response_model.dart';
 import '../../data/models/request_model/change_password_request_model.dart';
 import '../../data/models/respnse_model/change_password_response_model.dart';
+import '../../data/models/request_model/email_change_request_model.dart';
+import '../../data/models/request_model/email_change_confirm_request_model.dart';
+import '../../data/models/respnse_model/email_change_response_model.dart';
 
 /// Abstract repository for authentication operations
 abstract class AuthRepository {
   /// Login user with email and password
-  Future<Either<Exception, LoginResponseModel>> login(LoginRequestModel request);
+  Future<Either<Exception, LoginResponseModel>> login(
+    LoginRequestModel request,
+  );
 
   /// Register new user account
   Future<Either<Exception, RegisterResponseModel>> register(
@@ -40,6 +45,16 @@ abstract class AuthRepository {
   /// Change user password
   Future<Either<Exception, ChangePasswordResponseModel>> changePassword(
     ChangePasswordRequestModel request,
+  );
+
+  /// Request an email change — sends a 6-digit OTP to the new email address
+  Future<Either<Exception, EmailChangeResponseModel>> requestEmailChange(
+    EmailChangeRequestModel request,
+  );
+
+  /// Confirm an email change with the OTP sent to the new email address
+  Future<Either<Exception, EmailChangeResponseModel>> confirmEmailChange(
+    EmailChangeConfirmRequestModel request,
   );
 
   /// Logout user
